@@ -1,0 +1,19 @@
+[Unit]
+Description=JWDB-01 - panneau Home Assistant
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Adapter l'utilisateur et le dossier à l'installation.
+User=jwdb
+WorkingDirectory=/opt/jwdb
+ExecStart=/usr/bin/python3 panneau.py --host 0.0.0.0 --port 9142 \
+  --profil /opt/jwdb/data/profil.json \
+  --config /opt/jwdb/data/config.json
+Restart=always
+RestartSec=3
+Environment=PYTHONUNBUFFERED=1
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JWDB-01 : Bienvenue</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root{--fond:#0b1220;--carte:#131d2f;--carte2:#0f1828;--trait:rgba(255,255,255,.08);
+        --texte:#eaf1fb;--doux:#8fa3bf;--accent:#ffb547;--vert:#3ddc97;--rouge:#ff6b6b}
+  *{box-sizing:border-box}
+  [hidden]{display:none !important}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;
+    background:radial-gradient(1200px 700px at 70% -10%, #16233a 0%, var(--fond) 55%);
+    color:var(--texte);font:15px/1.5 "Segoe UI",system-ui,sans-serif;padding:24px}
+  .boite{width:min(520px,100%);background:rgba(19,29,47,.9);border:1px solid var(--trait);
+    border-radius:18px;padding:28px 26px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  h1{margin:0 0 4px;font-size:22px;letter-spacing:.02em}
+  .sous{color:var(--doux);font-size:13.5px;margin:0 0 18px}
+  .alerte{margin:0 0 16px;padding:10px 12px;border-radius:10px;font-size:13px;
+    color:#ffe3b0;background:rgba(255,181,71,.10);border:1px solid rgba(255,181,71,.35)}
+  label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--doux);margin:14px 0 6px}
+  input{width:100%;font:inherit;color:var(--texte);background:var(--carte2);
+    border:1px solid var(--trait);border-radius:10px;padding:11px 12px}
+  input:focus{outline:none;border-color:var(--accent)}
+  .note{margin-top:6px;font-size:12px;color:var(--doux)}
+  .note code{background:var(--carte2);border:1px solid var(--trait);border-radius:6px;padding:1px 5px}
+  button{width:100%;margin-top:20px;font:inherit;font-weight:600;color:#0b1220;
+    background:var(--accent);border:none;border-radius:10px;padding:12px;cursor:pointer}
+  button:disabled{opacity:.6;cursor:progress}
+  .msg{margin-top:14px;font-size:13.5px;min-height:20px}
+  .msg.err{color:var(--rouge)}
+  .msg.ok{color:var(--vert)}
+  .aide{margin-top:18px;font-size:12.5px;color:var(--doux);border-top:1px solid var(--trait);padding-top:14px}
+  .aide code{background:var(--carte2);border:1px solid var(--trait);border-radius:6px;padding:1px 6px}
+</style>
+</head>
+<body>
+<div class="boite">
+  <h1 id="titre">JWDB-01</h1>
+  <p class="sous" id="sous">Panneau Home Assistant. Deux informations et le panneau se construit à partir de ton Home Assistant.</p>
+
+  <div class="alerte" id="alerte" hidden></div>
+
+  <label for="url">Adresse de Home Assistant</label>
+  <input id="url" placeholder="http://192.168.1.10:8123" autocomplete="url" spellcheck="false">
+  <div class="note">Souvent <code>http://homeassistant.local:8123</code>, ou l'adresse IP de la box.</div>
+
+  <label for="token">Jeton d'accès longue durée</label>
+  <input id="token" type="password" placeholder="Colle le jeton ici" autocomplete="new-password">
+  <div class="note" id="note-token">Home Assistant → <b>Profil</b> → <b>Sécurité</b> →
+    <b>Jetons d'accès longue durée</b> → <i>Créer un jeton</i>.</div>
+
+  <div id="code-box">
+    <label for="code">Code d'accès</label>
+    <input id="code" type="password" placeholder="4 caractères minimum" autocomplete="new-password">
+    <div class="note">Protège le panneau : il sera demandé à chaque écran. Sans lui,
+      toute personne du réseau pourrait commander la maison.</div>
+  </div>
+
+  <button id="go">Tester et démarrer</button>
+  <div class="msg" id="msg"></div>
+
+  <div class="aide">
+    Le jeton est enregistré sur cette machine uniquement (<code>config.json</code>, droits 600).
+    Il n'est jamais renvoyé au navigateur.
+    <br><b>Version bêta</b> : l'interface peut encore changer, garde une copie du dossier
+    <code>data/</code> avant de mettre à jour.
+  </div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+document.addEventListener('contextmenu', e => {
+  const t = e.target;
+  if (t instanceof Element && t.closest('input, textarea, [contenteditable="true"]')) return;
+  e.preventDefault();
+});
+const reconfig = new URLSearchParams(location.search).has('reconfig');
+if (reconfig){
+  $('#titre').textContent = 'Changer de Home Assistant';
+  $('#sous').textContent = 'Le panneau va se reconnecter. Le profil et les réglages sont conservés.';
+  $('#alerte').hidden = false;
+  $('#alerte').textContent = "Laisse le jeton vide seulement si l'adresse ne change pas. Pour un autre Home Assistant, saisis son jeton.";
+  $('#code-box').hidden = true;
+  $('#note-token').textContent = 'Laisse vide pour garder le jeton actuel (même adresse).';
+}
+fetch('/api/config', {cache: 'no-store'})
+  .then(r => r.json())
+  .then(d => { if (d && d.url) $('#url').value = d.url; })
+  .catch(() => {});
+
+$('#go').onclick = async () => {
+  const url = $('#url').value.trim();
+  const token = $('#token').value.trim();
+  const msg = $('#msg');
+  if (!url){
+    msg.className = 'msg err';
+    msg.textContent = "Indique l'adresse de Home Assistant.";
+    return;
+  }
+  if (!reconfig && !$('#code').value.trim()){
+    msg.className = 'msg err';
+    msg.textContent = "Choisis un code d'accès (4 caractères minimum).";
+    return;
+  }
+  msg.className = 'msg';
+  msg.textContent = 'Connexion à Home Assistant…';
+  $('#go').disabled = true;
+  try {
+    const corps = {url, token, forcer: reconfig};
+    if (!reconfig) corps.code = $('#code').value.trim();
+    const r = await fetch('/api/configurer', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify(corps),
+    });
+    const d = await r.json();
+    if (d.ok){
+      msg.className = 'msg ok';
+      msg.textContent = 'Connecté' + (d.nom ? ' à ' + d.nom : '') + ' : ouverture du panneau…';
+      setTimeout(() => location.href = '/', 900);
+    } else {
+      msg.className = 'msg err';
+      msg.textContent = d.erreur || 'La connexion a échoué.';
+      $('#go').disabled = false;
+    }
+  } catch (e) {
+    msg.className = 'msg err';
+    msg.textContent = 'Le serveur ne répond pas. Vérifie que le conteneur est démarré.';
+    $('#go').disabled = false;
+  }
+};
+['url', 'token', 'code'].forEach(id => {
+  const el = document.getElementById(id);
+  if (el) el.addEventListener('keydown', e => { if (e.key === 'Enter') $('#go').click(); });
+});
+</script>
+</body>
+</html>

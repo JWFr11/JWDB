@@ -1,0 +1,21 @@
+__pycache__/
+*.pyc
+.venv/
+data/
+
+# Données locales : jamais dans le dépôt (profil, jeton, code, fond, inventaires)
+config.json
+profil-*.json
+fond.jpg
+.fond-*.tmp
+*.token
+decouverte.json
+decouverte-lab.json
+AUDIT.md
+
+# état local des mises à jour (à côté du profil)
+maj-annonce.json
+maj-commit.json
+maj-demande
+maj-auto
+commit

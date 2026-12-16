@@ -1,0 +1,54 @@
+services:
+  jwdb:
+    build: .
+    image: jwdb:1.0
+    container_name: jwdb
+    restart: unless-stopped
+    # L'application tourne sans privilèges : le volume ./data doit appartenir à
+    # cet utilisateur (id -u / id -g sur l'hôte).
+    user: "${PUID:-1000}:${PGID:-1000}"
+    ports:
+      - "9142:9142"
+    environment:
+      # Facultatif : sans HA_URL/HA_TOKEN, l'assistant s'affiche sur http://ip:9142/
+      HA_URL: ${HA_URL:-}
+      HA_TOKEN: ${HA_TOKEN:-}
+      # Code d'accès facultatif (préférer l'assistant : l'environnement est visible
+      # dans `docker inspect`).
+      PANNEAU_CODE: ${PANNEAU_CODE:-}
+      # Droits des fichiers de ./data (id -u / id -g sur l'hôte)
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-Europe/Paris}
+      # Domaines supplémentaires autorisés (reverse proxy), séparés par des virgules
+      JWDB_HOSTS: ${JWDB_HOSTS:-}
+    volumes:
+      - ./data:/data
+    extra_hosts:
+      # permet d'atteindre Home Assistant sur la machine hôte via host.docker.internal
+      - "host.docker.internal:host-gateway"
+    security_opt:
+      - no-new-privileges:true
+    # Aucun privilège Linux : le panneau n'ouvre pas de port réservé, ne change
+    # pas de propriétaire et ne monte rien. Une faille dans l'appli ne donne
+    # donc rien de plus que lire des pages.
+    cap_drop:
+      - ALL
+    read_only: true
+    tmpfs:
+      - /tmp:size=16m
+    pids_limit: 256
+    mem_limit: 512m
+    init: true
+    stop_grace_period: 10s
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    healthcheck:
+      test: ["CMD", "python3", "-c", "import json,urllib.request,sys; d=json.load(urllib.request.urlopen('http://127.0.0.1:9142/api/sante', timeout=3)); sys.exit(0 if (not d.get('configure') or d.get('ha_ok')) else 1)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s

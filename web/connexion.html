@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JWDB-01 : Code d'accès</title>
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<style>
+  :root{--fond:#0b1220;--carte:#131d2f;--carte2:#0f1828;--trait:rgba(255,255,255,.08);
+        --texte:#eaf1fb;--doux:#8fa3bf;--accent:#ffb547;--rouge:#ff6b6b}
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;display:grid;place-items:center;
+    background:radial-gradient(1200px 700px at 70% -10%, #16233a 0%, var(--fond) 55%);
+    color:var(--texte);font:15px/1.5 "Segoe UI",system-ui,sans-serif;padding:24px}
+  .boite{width:min(400px,100%);background:rgba(19,29,47,.9);border:1px solid var(--trait);
+    border-radius:18px;padding:28px 26px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
+  h1{margin:0 0 4px;font-size:22px}
+  .sous{color:var(--doux);font-size:13.5px;margin:0 0 18px}
+  label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;
+    color:var(--doux);margin:0 0 6px}
+  input{width:100%;font:inherit;color:var(--texte);background:var(--carte2);
+    border:1px solid var(--trait);border-radius:10px;padding:12px;font-size:18px;
+    letter-spacing:.2em;text-align:center}
+  input:focus{outline:none;border-color:var(--accent)}
+  button{width:100%;margin-top:18px;font:inherit;font-weight:600;color:#0b1220;
+    background:var(--accent);border:none;border-radius:10px;padding:12px;cursor:pointer}
+  button:disabled{opacity:.6;cursor:progress}
+  .msg{margin-top:12px;font-size:13.5px;min-height:20px;color:var(--rouge)}
+  .clavier-toggle{background:none;border:none;color:var(--accent);cursor:pointer;
+    padding:4px 0;font-size:12px;text-decoration:underline;width:auto;margin-top:6px}
+  body.clavier-on{padding-bottom:300px}
+  .clavier{position:fixed;left:0;right:0;bottom:0;z-index:100;background:var(--carte);
+    border-top:1px solid var(--trait);padding:8px 10px 12px;box-shadow:0 -12px 30px rgba(0,0,0,.45)}
+  .clavier[hidden]{display:none}
+  .clavier-tete{display:flex;align-items:center;justify-content:space-between;
+    color:var(--doux);font-size:12px;margin-bottom:6px}
+  .clavier-tete button{width:30px;height:30px;padding:0;font-size:16px;border-radius:8px;
+    background:var(--carte2);border:1px solid var(--trait);color:var(--texte);cursor:pointer}
+  .clavier-touches{display:flex;flex-direction:column;gap:5px}
+  .clavier-rangee{display:flex;gap:5px;justify-content:center}
+  .clavier-touche{flex:1;min-width:0;height:44px;padding:0;font-size:17px;border-radius:9px;
+    background:var(--carte2);border:1px solid var(--trait);color:var(--texte);cursor:pointer}
+  .clavier-touche:active{background:var(--accent);color:#1b1206}
+  .clavier-touche.espace{flex:4}
+  .clavier-touche.ok{flex:2;background:var(--accent);color:#1b1206;border-color:var(--accent);font-weight:600}
+  .clavier-touche.maj.on{background:var(--accent);color:#1b1206}
+  .clavier-touche.mini{flex:.8;font-size:14px}
+  @media(max-height:520px){.clavier-touche{height:38px;font-size:15px}}
+</style>
+</head>
+<body>
+<div class="boite">
+  <h1>JWDB-01</h1>
+  <p class="sous">Entre le code d'accès du panneau.</p>
+  <label for="code">Code d'accès</label>
+  <input id="code" type="text" inputmode="none" autocomplete="off" spellcheck="false"
+         autocapitalize="off" maxlength="64" autofocus>
+  <button id="go">Entrer</button>
+  <div class="msg" id="msg"></div>
+  <button type="button" id="clavier-toggle" class="clavier-toggle">Afficher le clavier</button>
+</div>
+<div class="clavier" id="clavier" hidden>
+  <div class="clavier-tete">
+    <span>Clavier tactile</span>
+    <button type="button" id="clavier-fermer" title="Fermer">×</button>
+  </div>
+  <div id="clavier-touches"></div>
+</div>
+<script>
+const $ = s => document.querySelector(s);
+document.addEventListener('contextmenu', e => {
+  const t = e.target;
+  if (t instanceof Element && t.closest('input, textarea, [contenteditable="true"]')) return;
+  e.preventDefault();
+});
+const params = new URLSearchParams(location.search);
+let suite = params.get('suite') || '/';
+try {
+  const cible = new URL(suite, location.origin);
+  suite = cible.origin === location.origin
+    ? (cible.pathname + cible.search + cible.hash)
+    : '/';
+} catch (_) {
+  suite = '/';
+}
+if (!suite.startsWith('/') || suite.startsWith('//') || suite.includes('\\')) suite = '/';
+
+$('#go').onclick = async () => {
+  const code = $('#code').value.trim();
+  const msg = $('#msg');
+  if (!code){ msg.textContent = "Entre le code."; return; }
+  msg.textContent = '';
+  $('#go').disabled = true;
+  try {
+    const r = await fetch('/api/connexion', {
+      method: 'POST', headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({code}),
+    });
+    const d = await r.json();
+    if (d.ok){ location.href = suite; return; }
+    msg.textContent = d.erreur || 'Code incorrect.';
+  } catch (e) {
+    msg.textContent = 'Le serveur ne répond pas.';
+  }
+  $('#go').disabled = false;
+  $('#code').select();
+};
+$('#code').addEventListener('keydown', e => { if (e.key === 'Enter') $('#go').click(); });
+
+/* ---------------- clavier tactile (écran sans clavier physique) ---------------- */
+const CLAVIER_LAYOUTS = {
+  abc: [
+    ['a','z','e','r','t','y','u','i','o','p'],
+    ['q','s','d','f','g','h','j','k','l','m'],
+    ['maj','w','x','c','v','b','n',"'",'ret'],
+    ['123','é','espace','ok']
+  ],
+  sym: [
+    ['1','2','3','4','5','6','7','8','9','0'],
+    ['-','/',':',';','(',')','€','&','@','"'],
+    ['#','+','*','=','_','.','?','!','\\',"'"],
+    ['abc','{','}','espace','ok']
+  ],
+  acc: [
+    ['é','è','ê','à','â','ç','ù','î','ô','û'],
+    ['ë','ï','ü','ÿ','œ','æ','«','»'],
+    ['maj','°','²','³','€','£','$','%','ret'],
+    ['abc','123','espace','ok']
+  ]
+};
+let CLAVIER_LAYER = 'abc';
+let CLAVIER_MAJ = false;
+const CLAVIER_LABELS = {maj:'⇧', ret:'⌫', espace:'espace', ok:'OK', '123':'123', abc:'abc'};
+const esc = t => String(t).replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+  .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+function clavierTouche(t){
+  const label = CLAVIER_LABELS[t] || (CLAVIER_MAJ && t.length === 1 ? t.toUpperCase() : t);
+  const cls = ['clavier-touche'];
+  if (t === 'maj') cls.push('mini', CLAVIER_MAJ ? 'on' : '');
+  else if (['ret','123','abc'].includes(t)) cls.push('mini');
+  else if (t === 'espace') cls.push('espace');
+  else if (t === 'ok') cls.push('ok');
+  return `<button type="button" class="${cls.join(' ')}" data-clavier="${esc(t)}">${esc(label)}</button>`;
+}
+function rendreClavier(){
+  const box = document.getElementById('clavier-touches');
+  if (!box) return;
+  const lignes = CLAVIER_LAYOUTS[CLAVIER_LAYER] || CLAVIER_LAYOUTS.abc;
+  box.innerHTML = lignes.map(l =>
+    `<div class="clavier-rangee">${l.map(clavierTouche).join('')}</div>`).join('');
+}
+function clavierInserer(txt){
+  const el = document.getElementById('code');
+  if (!el) return;
+  const debut = el.selectionStart ?? el.value.length;
+  const fin = el.selectionEnd ?? debut;
+  let val = el.value.slice(0, debut) + txt + el.value.slice(fin);
+  if (el.maxLength > 0) val = val.slice(0, el.maxLength);
+  el.value = val;
+  const pos = Math.min(debut + txt.length, val.length);
+  try { el.setSelectionRange(pos, pos); } catch (_) {}
+  el.dispatchEvent(new Event('input', {bubbles: true}));
+  el.focus();
+}
+function clavierRetour(){
+  const el = document.getElementById('code');
+  if (!el) return;
+  const debut = el.selectionStart ?? el.value.length;
+  const fin = el.selectionEnd ?? debut;
+  if (debut !== fin) el.value = el.value.slice(0, debut) + el.value.slice(fin);
+  else if (debut > 0) el.value = el.value.slice(0, debut - 1) + el.value.slice(debut);
+  const pos = Math.max(0, debut - (debut === fin ? 1 : 0));
+  try { el.setSelectionRange(pos, pos); } catch (_) {}
+  el.dispatchEvent(new Event('input', {bubbles: true}));
+  el.focus();
+}
+function ouvrirClavier(){
+  const box = document.getElementById('clavier');
+  if (!box) return;
+  box.hidden = false;
+  document.body.classList.add('clavier-on');
+  rendreClavier();
+  const t = document.getElementById('clavier-toggle');
+  if (t) t.textContent = 'Masquer le clavier';
+}
+function fermerClavier(){
+  const box = document.getElementById('clavier');
+  if (!box) return;
+  box.hidden = true;
+  document.body.classList.remove('clavier-on');
+  const t = document.getElementById('clavier-toggle');
+  if (t) t.textContent = 'Afficher le clavier';
+}
+document.getElementById('clavier').addEventListener('click', e => {
+  const b = e.target.closest('[data-clavier]');
+  if (!b) return;
+  const t = b.dataset.clavier;
+  if (t === 'maj'){ CLAVIER_MAJ = !CLAVIER_MAJ; rendreClavier(); return; }
+  if (t === '123'){ CLAVIER_LAYER = 'sym'; rendreClavier(); return; }
+  if (t === 'abc'){ CLAVIER_LAYER = 'abc'; rendreClavier(); return; }
+  if (t === 'é' && CLAVIER_LAYER === 'abc'){ CLAVIER_LAYER = 'acc'; rendreClavier(); return; }
+  if (t === 'ok'){ fermerClavier(); return; }
+  if (t === 'ret'){ clavierRetour(); return; }
+  if (t === 'espace'){ clavierInserer(' '); return; }
+  const txt = CLAVIER_MAJ && t.length === 1 ? t.toUpperCase() : t;
+  clavierInserer(txt);
+  if (CLAVIER_MAJ && t.length === 1){ CLAVIER_MAJ = false; rendreClavier(); }
+});
+document.getElementById('clavier-fermer').onclick = fermerClavier;
+document.getElementById('clavier-toggle').onclick = () => {
+  document.getElementById('clavier').hidden ? ouvrirClavier() : fermerClavier();
+};
+ouvrirClavier();
+</script>
+</body>
+</html>
