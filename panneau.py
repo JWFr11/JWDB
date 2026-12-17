@@ -41,7 +41,7 @@ import acces
 import decouvrir
 import profil as mod_profil
 
-VERSION = "1.0.0-beta"
+VERSION = "1.0.1-beta"
 DEMARRE = time.time()
 
 RACINE = pathlib.Path(__file__).resolve().parent
@@ -143,6 +143,19 @@ def secret_sessions(chemin) -> str:
 
 def url_valide(u: str) -> bool:
     return bool(re.match(r"^https?://[^\s/]+(:\d+)?(/.*)?$", u.strip()))
+
+
+def _ouvrir(req: urllib.request.Request, timeout: float = 10):
+    """Ouvre une requête dont l'adresse est construite par le panneau.
+
+    `urlopen` accepte aussi `file://` et `ftp://` : une adresse de Home Assistant
+    saisie avec un autre schéma ferait lire un fichier local au serveur. Le
+    schéma est donc contrôlé ici, une fois pour tous les appels.
+    """
+    schema = urllib.parse.urlsplit(req.full_url).scheme.lower()
+    if schema not in ("http", "https"):
+        raise ValueError(f"schéma d'adresse refusé : {schema or 'aucun'}")
+    return urllib.request.urlopen(req, timeout=timeout)  # nosec B310
 
 
 def _hote_interdit(url: str) -> bool:
@@ -409,7 +422,7 @@ def evenements(url: str, token: str, calendriers: list[dict], jours: int = 7,
         u = f"{url.rstrip('/')}/api/calendars/{cal['entity_id']}?{q}"
         req = urllib.request.Request(u, headers={"Authorization": f"Bearer {token}"})
         try:
-            with urllib.request.urlopen(req, timeout=5) as r:
+            with _ouvrir(req, timeout=5) as r:
                 for e in json.loads(r.read().decode()):
                     titre = e.get("summary") or "-"
                     brut = titre.strip()
@@ -604,7 +617,7 @@ def _serie_puissance(url: str, token: str, eid: str, debut: datetime) -> list[tu
     )
     u = f"{url.rstrip('/')}/api/history/period/{urllib.parse.quote(debut.isoformat())}?{q}"
     req = urllib.request.Request(u, headers={"Authorization": f"Bearer {token}"})
-    with urllib.request.urlopen(req, timeout=12) as r:
+    with _ouvrir(req, timeout=12) as r:
         data = json.loads(r.read().decode())
     if not data:
         return []
@@ -922,7 +935,7 @@ def _etat_entite(url: str, token: str, eid: str):
         req = urllib.request.Request(
             f"{url.rstrip('/')}/api/states/{eid}", headers={"Authorization": f"Bearer {token}"}
         )
-        with urllib.request.urlopen(req, timeout=8) as r:
+        with _ouvrir(req, timeout=8) as r:
             return json.loads(r.read().decode()).get("state")
     except Exception:
         return None
@@ -942,7 +955,7 @@ def _historique(url: str, token: str, eids: list[str], debut: datetime, fin: dat
     )
     u = f"{url.rstrip('/')}/api/history/period/{urllib.parse.quote(debut.isoformat())}?{q}"
     req = urllib.request.Request(u, headers={"Authorization": f"Bearer {token}"})
-    with urllib.request.urlopen(req, timeout=25) as r:
+    with _ouvrir(req, timeout=25) as r:
         data = json.loads(r.read().decode())
     series: dict = {}
     for s in data if isinstance(data, list) else []:
@@ -1249,7 +1262,7 @@ def energie_jour(url: str, token: str, dec: dict, profil: dict, jour: str | None
                     "Content-Type": "application/json",
                 },
             )
-            with urllib.request.urlopen(requete, timeout=15) as reponse:
+            with _ouvrir(requete, timeout=15) as reponse:
                 donnees = json.loads(reponse.read().decode())
             for point in (donnees.get("service_response") or {}).get("data") or []:
                 try:
@@ -1571,7 +1584,7 @@ def camera_image(url: str, token: str, eid: str) -> tuple[str, bytes]:
     req = urllib.request.Request(
         f"{url.rstrip('/')}/api/camera_proxy/{eid}", headers={"Authorization": f"Bearer {token}"}
     )
-    with urllib.request.urlopen(req, timeout=12) as r:
+    with _ouvrir(req, timeout=12) as r:
         return (r.headers.get("Content-Type") or "image/jpeg"), r.read()
 
 
@@ -2448,7 +2461,7 @@ EXCLUS_VEHICULE = (
 
 def empreinte_photo(image: str) -> str:
     """Empreinte courte de la photo : sert de version dans l'URL servie."""
-    return hashlib.sha1(image.encode("utf-8")).hexdigest()[:10]
+    return hashlib.sha1(image.encode("utf-8"), usedforsecurity=False).hexdigest()[:10]
 
 
 def vehicule_donnees(dec: dict, etats: dict, profil: dict | None = None) -> dict | None:
@@ -2666,7 +2679,7 @@ def publier(force: bool = False, complet: bool = False, avec_profil: bool = True
     if complet:
         DERNIER_PUSH["empreinte"] = ""      # la poussée allégée suivante repartira
     else:
-        empreinte = hashlib.sha1(corps.encode("utf-8")).hexdigest()
+        empreinte = hashlib.sha1(corps.encode("utf-8"), usedforsecurity=False).hexdigest()
         if not force and empreinte == DERNIER_PUSH["empreinte"]:
             return
         DERNIER_PUSH["empreinte"] = empreinte
@@ -3103,7 +3116,7 @@ def commander_lampe(entite: str, corps: dict | None = None) -> tuple[int, dict]:
         },
     )
     try:
-        with urllib.request.urlopen(req, timeout=8) as r:
+        with _ouvrir(req, timeout=8) as r:
             r.read()
     except Exception as exc:  # noqa: BLE001
         return 502, {"ok": False, "erreur": f"{type(exc).__name__}: {exc}"}
@@ -3168,7 +3181,7 @@ def derniere_version() -> str:
     )
     version = ""
     try:
-        with urllib.request.urlopen(req, timeout=8) as reponse:
+        with _ouvrir(req, timeout=8) as reponse:
             for tag in json.load(reponse) or []:
                 if tag.get("name"):
                     version = str(tag["name"]).lstrip("v")
@@ -3221,7 +3234,7 @@ def _commit_distant() -> str:
     )
     commit = ""
     try:
-        with urllib.request.urlopen(req, timeout=8) as reponse:
+        with _ouvrir(req, timeout=8) as reponse:
             commit = str((json.load(reponse) or {}).get("sha") or "")[:7]
     except Exception as exc:  # noqa: BLE001
         print(f"[jwdb] commit distant illisible ({exc})", flush=True)
@@ -3260,7 +3273,7 @@ def _commits_entre(avant: str, apres: str) -> list[dict]:
         headers={"User-Agent": "JWDB-01", "Accept": "application/vnd.github+json"},
     )
     try:
-        with urllib.request.urlopen(req, timeout=10) as reponse:
+        with _ouvrir(req, timeout=10) as reponse:
             data = json.load(reponse) or {}
     except Exception as exc:  # noqa: BLE001
         print(f"[jwdb] comparaison distante illisible ({exc})", flush=True)
@@ -3418,6 +3431,32 @@ def etat_maj(frais: bool = False) -> dict:
 CODE_TARBALL = "https://codeload.github.com/JWFr11/JWDB/tar.gz/refs/heads/main"
 
 
+def _extraire_archive(tar: tarfile.TarFile, dest: pathlib.Path) -> None:
+    """Extrait une archive sans laisser un membre sortir de `dest`.
+
+    `filter="data"` (Python 3.12 et plus) refuse déjà les chemins absolus, les
+    « .. » et les liens. Sur un Python plus ancien le paramètre n'existe pas :
+    les mêmes contrôles sont refaits à la main plutôt que d'extraire n'importe
+    quoi dans /data.
+    """
+    dest = dest.resolve()
+    try:
+        tar.extractall(dest, filter="data")
+        return
+    except TypeError:                            # Python < 3.12
+        pass
+    membres = []
+    for m in tar.getmembers():
+        cible = (dest / m.name).resolve()
+        if cible != dest and dest not in cible.parents:
+            raise ValueError(f"chemin hors de la destination : {m.name}")
+        if m.issym() or m.islnk() or m.ischr() or m.isblk() or m.isfifo():
+            raise ValueError(f"lien ou périphérique refusé : {m.name}")
+        membres.append(m)
+    for m in membres:
+        tar.extract(m, dest)
+
+
 def _maj_par_code() -> tuple[int, dict]:
     """Met à jour le code dans /data/app, sans reconstruire l'image.
 
@@ -3432,12 +3471,11 @@ def _maj_par_code() -> tuple[int, dict]:
     try:
         travail.mkdir(parents=True)
         archive = travail / "code.tar.gz"
-        urllib.request.urlretrieve(CODE_TARBALL, archive)
+        with _ouvrir(urllib.request.Request(CODE_TARBALL), timeout=60) as rep:
+            with open(archive, "wb") as fichier:
+                shutil.copyfileobj(rep, fichier)
         with tarfile.open(archive, "r:gz") as tar:
-            try:
-                tar.extractall(travail / "src", filter="data")
-            except TypeError:                        # Python < 3.12
-                tar.extractall(travail / "src")
+            _extraire_archive(tar, travail / "src")
         racines = [p for p in (travail / "src").iterdir() if p.is_dir()]
         if not racines:
             return 500, {"ok": False, "erreur": "Archive vide."}

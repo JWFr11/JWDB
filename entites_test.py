@@ -92,7 +92,8 @@ class HA:
             },
         )
         try:
-            with urllib.request.urlopen(req, timeout=15) as r:
+            # Script de test lancé à la main : l'adresse vient de l'option --url.
+            with urllib.request.urlopen(req, timeout=15) as r:  # nosec B310
                 return json.loads(r.read().decode())
         except urllib.error.HTTPError as exc:
             corps = exc.read().decode(errors="replace")[:400]
