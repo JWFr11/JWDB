@@ -3,45 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JWDB-01 : panneau Home Assistant</title>
+<title>JWDB-02 : panneau Home Assistant</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
-<meta name="theme-color" content="#0b1220">
+<meta name="theme-color" content="#121416">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="JWDB">
 <style>
   :root{
     color-scheme:dark;
-    --fond:#0b1220; --fond-couleur:#0b1220; --fond-voile:#0b1220; --fond-image:none; --carte:#131d2e; --carte-couleur:#131d2e; --carte-rgb:19,29,46; --carte2:#182539; --trait:#243449;
-    --texte:#e8eef7; --doux:#8ea3bd; --accent:#ffb861; --ok:#67e0a3; --alerte:#f0745f;
-    --tempo-bleu:rgb(30 30 255); --tempo-rouge:rgb(255 30 30);
-    --rayon:14px;
-    --chevron-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23ffb861' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
-    --echelle:1; --voile:0; --voile-couleur:#03070e; --voile-rgb:3,7,14; --police:Inter; --intensite:.78; --ep:1;
+    /* socle sobre et tactile : voir le skill design-sobre-tactile */
+    --fond:#121416; --fond-couleur:#121416; --fond-voile:#121416; --fond-image:none; --carte:#191C1F; --carte-couleur:#191C1F; --carte-rgb:25,28,31; --carte2:#1F2429; --trait:#2B2F34;
+    --texte:#ECEDEE; --doux:#9DA3AA; --accent:#5FD6C1; --ok:#5FD39B; --alerte:#F08C80;
+    --bord-champ:#6B737C; --sur-accent:#08201C; --cible:44px;
+    --tempo-bleu:rgb(110 140 255); --tempo-rouge:rgb(255 95 85);
+    --rayon:8px;
+    --chevron-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235FD6C1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    --echelle:1; --voile:0; --voile-couleur:#000000; --voile-rgb:0,0,0; --police:Segoe UI; --intensite:1; --ep:1;
     --ombre:0; --ombre-flou:22px; --ombre-etale:0px; --ombre-x:0px; --ombre-y:12px;
     /* échelle typographique : chaque niveau est réglable dans Apparence */
-    --t1:15px; --t2:10.5px; --t3:32px; --t4:24px; --t5:19px; --t6:13px; --t7:11.5px; --t8:10.5px;
+    --t1:15px; --t2:12px; --t3:32px; --t4:24px; --t5:20px; --t6:13px; --t7:12px; --t8:12px;
     --marge-carte:12px;
     --f-t1:var(--police); --f-t2:var(--police); --f-t3:var(--police); --f-t4:var(--police);
     --f-t5:var(--police); --f-t6:var(--police); --f-t7:var(--police); --f-t8:var(--police);
   }
-  @font-face{font-family:'Inter'; font-style:normal; font-weight:300 700; font-display:swap;
-    src:url('/fonts/inter-latin.woff2') format('woff2');
-    unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
-  @font-face{font-family:'Inter'; font-style:normal; font-weight:300 700; font-display:swap;
-    src:url('/fonts/inter-latin-ext.woff2') format('woff2');
-    unicode-range:U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF}
   *{box-sizing:border-box}
   html,body{margin:0;height:100%}
   body{
-    background-color:#0b1220;
-    background-image:linear-gradient(var(--fond-voile), var(--fond-voile)), radial-gradient(1200px 600px at 20% -10%, rgba(22,35,58,.55) 0%, transparent 60%), var(--fond-image, none);
-    background-size:auto, auto, cover;
-    background-position:center, center, center;
-    background-repeat:no-repeat, no-repeat, no-repeat;
-    background-attachment:fixed, fixed, fixed;
-    color:var(--texte); font-family:var(--police), Inter, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+    background-color:var(--fond-couleur);
+    background-image:linear-gradient(var(--fond-voile), var(--fond-voile)), var(--fond-image, none);
+    background-size:auto, cover;
+    background-position:center, center;
+    background-repeat:no-repeat, no-repeat;
+    background-attachment:fixed, fixed;
+    color:var(--texte); font-family:var(--police), "Segoe UI", "Liberation Sans", system-ui, -apple-system, Verdana, sans-serif;
     display:flex; flex-direction:column; height:100%; overflow:hidden;
     -webkit-user-select:none; user-select:none; -webkit-touch-callout:none;
   }
@@ -77,7 +73,7 @@
   main#pages{order:2}
   body.bandeau-bas main#pages{order:1}
   body.bandeau-bas #bandeau-pages{order:3; padding:10px 20px 16px}
-  header .sous{color:var(--doux); font-size:var(--t7); font-family:var(--f-t7)}
+  header .sous{color:var(--doux); font-size:11.5px; font-family:var(--f-t7)}
   header .pousse{margin-left:auto; display:flex; align-items:center; gap:10px}
   .pastille{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 8px var(--ok)}
   .pastille.off{background:var(--alerte);box-shadow:0 0 8px var(--alerte)}
@@ -102,7 +98,7 @@
   .carte-g[data-id="plan"] > .carte{padding:var(--marge-carte, 12px)}
   .page-grille.edition .carte-g{cursor:grab}
   .page-grille.edition .carte-g::after{
-    content:''; position:absolute; inset:0; border:2px dashed rgba(255,183,97,.55);
+    content:''; position:absolute; inset:0; border:2px dashed rgba(95,214,193,.55);
     border-radius:var(--rayon); pointer-events:none; z-index:4}
   .page-grille.edition .carte-g.sel{z-index:3}
   .page-grille.edition .carte-g.sel::after{border-style:solid; border-color:var(--accent)}
@@ -111,7 +107,7 @@
   .carte-g .poignee-g::after{content:''; position:absolute; right:8px; bottom:8px; width:18px; height:18px;
     border-radius:4px; background:var(--accent)}
   .carte-g .suppr-g{display:none; position:absolute; right:2px; top:2px; width:30px; height:30px;
-    border-radius:50%; background:rgba(10,16,26,.85); color:var(--texte); border:1px solid var(--trait);
+    border-radius:50%; background:rgba(25,28,31,.9); color:var(--texte); border:1px solid var(--trait);
     cursor:pointer; z-index:5; line-height:1; font-size:15px; padding:0; touch-action:none}
   .page-grille.edition .carte-g .poignee-g,
   .page-grille.edition .carte-g .suppr-g{display:block}
@@ -119,7 +115,7 @@
     justify-content:center; color:var(--doux); font-size:13px}
   .palette{display:flex; flex-wrap:wrap; gap:6px}
   .palette-item{font-size:12.5px; padding:6px 10px}
-  .palette-item.on{background:var(--accent); color:#1b1206; border-color:var(--accent)}
+  .palette-item.on{background:var(--accent); color:#08201C; border-color:var(--accent)}
   .palette-toggle{display:flex; align-items:center; justify-content:space-between; width:100%;
     background:var(--carte2); border:1px solid var(--trait); border-radius:9px; padding:7px 10px;
     color:var(--texte); font-size:12.5px}
@@ -132,7 +128,7 @@
   .pastille-page, .pastille-carte{display:inline-flex; align-items:center; gap:4px; padding:5px 9px;
     border-radius:999px; border:1px solid var(--trait); background:var(--carte2); color:var(--texte);
     font-size:12px; cursor:pointer}
-  .pastille-page.on, .pastille-carte.on{background:var(--accent); color:#1b1206;
+  .pastille-page.on, .pastille-carte.on{background:var(--accent); color:#08201C;
     border-color:var(--accent); font-weight:600}
   .pastille-page button, .pastille-carte button{border:0; background:transparent; color:inherit;
     font-size:14px; line-height:1; padding:0 2px; cursor:pointer}
@@ -191,25 +187,51 @@
     color:var(--doux); padding:0 0 2px}
   .cal-entete span:nth-child(n+2){text-align:center}
   .carte-libre{position:relative}
-  .carte-libre > *{position:absolute; margin:0 !important}
-  .placement-elements .carte-libre > *{outline:1px dashed rgba(255,183,97,.45); cursor:grab}
-  .carte-libre > .el-sel{outline:2px solid var(--accent) !important}
+  /* pièces nommées : les conteneurs gardent leur place dans le flux, seules les
+     pièces sont posées ; sans pièces nommées, les enfants directs sont posés */
+  .carte-libre:not([data-pieces="1"]) > *{position:absolute; margin:0 !important}
+  /* pièces nommées posées : leur marge de flux s'ajouterait à la position
+     enregistrée (une marge haute décale la pièce deux fois, et la légende de la
+     courbe sortait du bas de la carte) */
+  .carte-libre[data-pieces="1"] > [data-piece]{margin:0}
+  .placement-elements .carte-libre > *, .placement-elements .carte-libre [data-piece]{cursor:grab; pointer-events:auto}
+  /* l'élément survolé passe devant les autres : sa poignée reste cliquable
+     même si une barre ou une ligne le recouvre */
+  .placement-elements .carte-libre > *:hover,
+  .placement-elements .carte-libre [data-piece]:hover{z-index:5; outline:1px solid rgba(95,214,193,.5); outline-offset:-1px}
+  .carte-libre > .piece-objet.el-sel{outline:2px solid var(--accent) !important; outline-offset:-1px; z-index:6}
+  /* poignée : petit carré posé dans l'élément (pas un pseudo-élément, la
+     citation utilise déjà ::after pour son guillemet de fermeture) */
+  .placement-elements .poignee-el{display:none; position:absolute; right:5px; bottom:5px;
+    width:14px; height:14px; border-radius:4px; background:var(--accent);
+    border:1px solid rgba(0,0,0,.4); cursor:nwse-resize; z-index:3}
+  .placement-elements .carte-libre > *:hover > .poignee-el,
+  .placement-elements .carte-libre [data-piece]:hover > .poignee-el,
+  .placement-elements .carte-libre .el-sel > .poignee-el{display:block}
+  .carte-g > .reset-el{position:absolute; top:6px; right:6px; z-index:4; padding:2px 8px; font-size:11px;
+    line-height:1.2; border-radius:8px; border:1px solid var(--trait); background:rgba(25,28,31,.88);
+    color:var(--doux); cursor:pointer}
+  .carte-g > .reset-el:hover{color:var(--accent); border-color:var(--accent)}
+  #guide-el-x, #guide-el-y{position:fixed; z-index:47; display:none; pointer-events:none;
+    background:var(--accent); opacity:.85}
+  #guide-el-x{top:0; width:1px; height:100vh}
+  #guide-el-y{left:0; height:1px; width:100vw}
   #btn-reglages{padding:8px; border-radius:50%; display:grid; place-items:center; line-height:0;
     position:relative}
   #btn-reglages.maj-dispo::after{content:''; position:absolute; top:1px; right:1px;
     width:9px; height:9px; border-radius:50%; background:var(--accent);
-    box-shadow:0 0 0 2px rgba(3,7,14,.55)}
+    box-shadow:0 0 0 2px rgba(0,0,0,.55)}
   .ligne-theme{display:flex; gap:6px; margin-top:6px}
   .ligne-theme input{flex:1; min-width:0}
   .ligne-style{display:flex; gap:8px; align-items:center}
   .ligne-style select{flex:0 0 50%; width:50%}
   .ligne-style input[type=number]{width:56px; text-align:center}
   .dialogue{position:fixed; inset:0; z-index:60; display:none; align-items:center; justify-content:center;
-    background:rgba(3,7,14,.62)}
+    background:rgba(0,0,0,.62)}
   .dialogue.on{display:flex}
   .dialogue .boite{width:min(430px,90vw); background:var(--carte); border:1px solid var(--trait);
     border-radius:14px; padding:20px 22px; box-shadow:0 24px 60px rgba(0,0,0,.55)}
-  .dialogue p{margin:0 0 16px; font-size:var(--t6); line-height:1.45}
+  .dialogue p{margin:0 0 16px; font-size:13px; line-height:1.45}
   .dialogue .actions{display:flex; gap:8px; justify-content:flex-end}
   .dialogue .actions button{min-width:88px}
   .maj-boutons{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:6px 0}
@@ -219,9 +241,9 @@
   .maj-boite h3{margin:0 0 2px; font-size:19px}
   .maj-liste{max-height:44vh; overflow:auto; margin:10px 0; display:flex;
     flex-direction:column; gap:9px; padding-right:4px}
-  .maj-item{display:flex; gap:8px; align-items:baseline; font-size:var(--t6); line-height:1.35}
-  .maj-item .sha{color:var(--doux); font-size:var(--t7); flex:none}
-  .maj-item .quand{color:var(--doux); font-size:var(--t7); margin-left:auto; flex:none}
+  .maj-item{display:flex; gap:8px; align-items:baseline; font-size:13px; line-height:1.35}
+  .maj-item .sha{color:var(--doux); font-size:11.5px; flex:none}
+  .maj-item .quand{color:var(--doux); font-size:11.5px; margin-left:auto; flex:none}
   .maj-item .sujet{min-width:0}
   .maj-plus{display:none}
   .maj-plus.on{display:flex; gap:14px; align-items:center; justify-content:flex-start}
@@ -237,13 +259,13 @@
 
   /* réglage d'une lampe (appui long sur le plan) */
   .lampe-boite{width:min(380px,92vw)}
-  .lampe-boite h3{margin:0 0 2px; font-size:var(--t4); font-family:var(--f-t4)}
-  .lampe-boite .etat{font-size:var(--t7); font-family:var(--f-t7); color:var(--doux); margin:0 0 14px}
-  .l-lab{display:flex; justify-content:space-between; align-items:baseline; font-size:var(--t7);
+  .lampe-boite h3{margin:0 0 2px; font-size:24px; font-family:var(--f-t4)}
+  .lampe-boite .etat{font-size:11.5px; font-family:var(--f-t7); color:var(--doux); margin:0 0 14px}
+  .l-lab{display:flex; justify-content:space-between; align-items:baseline; font-size:11.5px;
     font-family:var(--f-t7); color:var(--doux); margin:14px 0 6px}
   .l-lab b{color:var(--accent); font-weight:600}
   .l-marche{width:100%; padding:11px; border-radius:11px; border:1px solid var(--trait);
-    background:var(--carte2); color:var(--texte); font-size:var(--t6); font-family:var(--f-t6)}
+    background:var(--carte2); color:var(--texte); font-size:13px; font-family:var(--f-t6)}
   .l-marche.on{border-color:var(--accent); color:var(--accent)}
   .l-couleurs{display:grid; grid-template-columns:repeat(6,1fr); gap:8px; margin-top:6px}
   .l-couleurs button{height:38px; border-radius:10px; border:0; padding:0; cursor:pointer;
@@ -258,35 +280,33 @@
   .lampe-boite input[type=range]::-webkit-slider-thumb{width:24px; height:24px; margin-top:-7px}
   .lampe-boite input[type=range]::-moz-range-track{height:10px; border-radius:5px}
   .lampe-boite input[type=range]::-moz-range-thumb{width:22px; height:22px}
-  .deux-champs{display:flex; align-items:center; gap:7px; font-size:var(--t7);
+  .deux-champs{display:flex; align-items:center; gap:7px; font-size:11.5px;
     font-family:var(--f-t7); color:var(--doux)}
   .deux-champs input{width:64px; text-align:center}
   .l-blancs{display:grid; grid-template-columns:repeat(5,1fr); gap:8px; margin-top:6px}
   .l-blancs button{height:38px; border-radius:10px; border:0; padding:0; cursor:pointer;
-    font-size:var(--t8); font-family:var(--f-t8); font-weight:600; color:#12202f;
+    font-size:10.5px; font-family:var(--f-t8); font-weight:600; color:#08201C;
     box-shadow:0 0 0 1px rgba(255,255,255,.10), inset 0 0 0 1px rgba(0,0,0,.24)}
   .l-blancs button.choisi{outline:2px solid var(--accent); outline-offset:2px}
   .lampe-boite .fermer{margin-top:18px; width:100%; padding:10px; border-radius:11px;
     border:1px solid var(--trait); background:transparent; color:var(--doux);
-    font-size:var(--t6); font-family:var(--f-t6)}
+    font-size:13px; font-family:var(--f-t6)}
 
   .carte{
-    background-color:#0b1220;
+    background-color:var(--carte-couleur);
     background-image:
-      linear-gradient(180deg, rgba(var(--carte-rgb,19,29,46),var(--intensite)) 0%, rgba(var(--carte-rgb,19,29,46),calc(var(--intensite) * .88)) 100%),
-      linear-gradient(var(--fond-voile), var(--fond-voile)),
-      radial-gradient(1200px 600px at 20% -10%, rgba(22,35,58,.55) 0%, transparent 60%),
+      linear-gradient(180deg, rgba(var(--carte-rgb,25,28,31),var(--intensite)) 0%, rgba(var(--carte-rgb,25,28,31),var(--intensite)) 100%),
       var(--fond-image, none);
-    background-attachment:scroll, fixed, fixed, fixed;
-    background-size:auto, auto, auto, cover;
-    background-position:center, center, center, center;
-    background-repeat:no-repeat, no-repeat, no-repeat, no-repeat;
+    background-attachment:scroll, fixed;
+    background-size:auto, cover;
+    background-position:center, center;
+    background-repeat:no-repeat, no-repeat;
     background-origin:border-box;
     border:1px solid var(--trait); border-radius:var(--rayon);
     /* une seule marge intérieure pour toutes les cartes, sur les quatre côtés */
-    padding:var(--marge-carte, 12px); display:flex; flex-direction:column; gap:6px; overflow:hidden;
+    padding:var(--marge-carte, 12px); display:flex; flex-direction:column; gap:8px; overflow:hidden;
     position:relative; z-index:3;
-    box-shadow:inset 0 0 0 1000px rgba(var(--voile-rgb,3,7,14),var(--voile));
+    box-shadow:inset 0 0 0 1000px rgba(var(--voile-rgb,0,0,0),var(--voile));
   }
   #ombres-cartes{position:absolute; inset:0; pointer-events:none; z-index:2; overflow:visible}
   .ombre-carte{position:absolute; border-radius:var(--rayon);
@@ -301,7 +321,7 @@
   .note{margin-top:auto; color:var(--doux); font-size:var(--t7); font-family:var(--f-t7)}
   .lignes{display:flex; flex-direction:column; gap:4px; margin-top:2px; overflow:hidden}
   .ligne{display:flex; justify-content:space-between; gap:10px; font-size:var(--t6); font-family:var(--f-t6);
-         border-top:1px solid rgba(255,255,255,.05); padding-top:4px}
+         border-top:1px solid var(--trait); padding-top:4px}
   .ligne b{font-weight:500; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .ligne span{color:var(--doux); white-space:nowrap}
   .vide{color:var(--doux); font-size:var(--t6); font-family:var(--f-t6); margin:auto 0}
@@ -312,11 +332,11 @@
      tailles sont en em pour que ajusterPiles() puisse tout réduire d'un coup */
   .piles{display:grid; grid-template-columns:1fr; gap:0 6px; min-height:0; flex:1;
     overflow-y:auto; overflow-x:hidden; font-size:var(--t6); font-family:var(--f-t6);
-    scrollbar-width:thin; scrollbar-color:#2b3f5a transparent}
+    scrollbar-width:thin; scrollbar-color:#3A4047 transparent}
   .piles::-webkit-scrollbar{width:6px}
-  .piles::-webkit-scrollbar-thumb{background:#2b3f5a; border-radius:3px}
+  .piles::-webkit-scrollbar-thumb{background:#3A4047; border-radius:3px}
   .pile{display:flex; align-items:center; gap:.35em; padding:.18em 0; font-size:inherit;
-    min-width:0; border-top:1px solid rgba(255,255,255,.05)}
+    min-width:0; border-top:1px solid var(--trait)}
   .pile-nom{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .pile b{flex:0 0 auto; font-weight:600; font-variant-numeric:tabular-nums; min-width:3.1em; text-align:right}
   .pile-ico{position:relative; flex:0 0 auto; width:1.8em; height:.95em; border:.1em solid currentColor;
@@ -324,21 +344,21 @@
   .pile-ico::after{content:''; position:absolute; right:-.3em; top:.24em; width:.14em; height:.38em;
     background:currentColor; border-radius:0 .1em .1em 0}
   .pile-ico i{display:block; height:100%; background:currentColor; border-radius:.06em}
-  .pile.vert .pile-ico, .pile.vert b{color:#4ade80}
-  .pile.jaune .pile-ico, .pile.jaune b{color:#fbbf24}
-  .pile.rouge .pile-ico, .pile.rouge b{color:#f87171}
-  .pile.rouge .pile-nom{color:#f87171}
+  .pile.vert .pile-ico, .pile.vert b{color:#5FD39B}
+  .pile.jaune .pile-ico, .pile.jaune b{color:#E3A64B}
+  .pile.rouge .pile-ico, .pile.rouge b{color:#F08C80}
+  .pile.rouge .pile-nom{color:#F08C80}
 
   /* cartes Lampes et Prises : un bouton par appareil */
   .carte-cmds{container-type:inline-size}
   @container (max-width:260px){ .cmds{grid-template-columns:1fr} }
   .cmds{display:grid; grid-template-columns:repeat(auto-fill, minmax(112px, 1fr));
     gap:6px; min-height:0; flex:1; overflow-y:auto; overflow-x:hidden; align-content:start;
-    scrollbar-width:thin; scrollbar-color:#2b3f5a transparent}
+    scrollbar-width:thin; scrollbar-color:#3A4047 transparent}
   .cmds::-webkit-scrollbar{width:6px}
-  .cmds::-webkit-scrollbar-thumb{background:#2b3f5a; border-radius:3px}
+  .cmds::-webkit-scrollbar-thumb{background:#3A4047; border-radius:3px}
   .cmd{position:relative; display:flex; align-items:center; gap:.45em; min-width:0;
-    font:inherit; font-size:clamp(11px, var(--t7), 15px); color:var(--texte);
+    font:inherit; font-size:var(--t7); color:var(--texte);
     background:rgba(255,255,255,.04); border:1px solid var(--trait); border-radius:9px;
     padding:.5em .6em; text-align:left; cursor:pointer; -webkit-tap-highlight-color:transparent;
     touch-action:manipulation; transition:background .15s, border-color .15s}
@@ -376,12 +396,12 @@
     overflow:hidden}
   .veh-bar i{position:absolute; inset:0 auto 0 0; border-radius:0 99px 99px 0;
     background:var(--accent); transition:width .45s ease}
-  .veh.rouge .veh-bar i{background:#f87171}
-  .veh.jaune .veh-bar i{background:#fbbf24}
-  .veh.vert .veh-bar i{background:#4ade80}
-  .veh.rouge .veh-soc b{color:#f87171}
-  .veh.jaune .veh-soc b{color:#fbbf24}
-  .veh.vert .veh-soc b{color:#4ade80}
+  .veh.rouge .veh-bar i{background:#F08C80}
+  .veh.jaune .veh-bar i{background:#E3A64B}
+  .veh.vert .veh-bar i{background:#5FD39B}
+  .veh.rouge .veh-soc b{color:#F08C80}
+  .veh.jaune .veh-soc b{color:#E3A64B}
+  .veh.vert .veh-soc b{color:#5FD39B}
   .veh-bar b{position:absolute; top:-2px; bottom:-2px; width:2px; margin-left:-1px;
     background:var(--texte); opacity:.45}
   .veh-etat{font-size:clamp(9px, min(3.1cqw, 8.5cqh), 21px); display:flex; align-items:center; gap:.28em;
@@ -398,7 +418,7 @@
 
   /* carte Citation du jour */
   .carte-citation{justify-content:flex-start; container-type:inline-size}
-  .cit{flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; gap:8px; overflow:hidden}
+  .cit{flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; gap:8px; overflow:visible}
   /* la taille suit la largeur de la carte (7,2 cqw) et ne dépasse pas le titre :
      une carte étroite garde un texte lisible sans déborder */
   .cit-texte{margin:0; font-size:clamp(14px, 6.2cqw, calc(var(--t3) * .9)); font-family:var(--f-t3); font-weight:300;
@@ -426,13 +446,13 @@
   .cit-item span{font-size:calc(var(--t3) * .28); line-height:1.3}
   .cit-item em{font-style:italic; font-size:calc(var(--t3) * .24); color:var(--doux)}
   .cit-item:hover{background:rgba(255,255,255,.04)}
-  .cit-item.on{border-left-color:var(--accent); background:rgba(255,184,97,.07)}
+  .cit-item.on{border-left-color:var(--accent); background:rgba(95,214,193,.07)}
   .cit-bas{display:flex; align-items:center; justify-content:space-between; gap:10px}
   .cit-auteur{color:var(--doux); font-size:var(--t7); font-family:var(--f-t7); font-style:italic;
     overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .cit-autre{flex:0 0 auto; border:1px solid var(--trait); background:transparent; color:var(--doux);
     border-radius:999px; padding:4px 10px; font-size:12px; font-family:var(--f-t7); cursor:pointer}
-  .cit-autre:hover{color:var(--texte); border-color:#31465c}
+  .cit-autre:hover{color:var(--texte); border-color:#40474F}
 
   /* navigation entre pages */
   .nav-pages{display:flex; flex-wrap:wrap; justify-content:center; gap:8px;
@@ -440,8 +460,8 @@
   .nav-pages button{border:1px solid var(--trait); background:transparent; color:var(--doux);
     font-size:13px; font-family:var(--f-t6); padding:7px 15px; border-radius:999px;
     cursor:pointer; transition:color .2s, border-color .2s, background .2s}
-  .nav-pages button:hover{color:var(--texte); border-color:#31465c}
-  .nav-pages button.on{background:var(--texte); color:#0a0f16; border-color:var(--texte); font-weight:600}
+  .nav-pages button:hover{color:var(--texte); border-color:#40474F}
+  .nav-pages button.on{background:var(--texte); color:#08201C; border-color:var(--texte); font-weight:600}
 
   #pages{flex:1; min-height:0; display:flex; position:relative; z-index:3}
   .page{display:none; flex:1; min-height:0; flex-direction:column}
@@ -454,15 +474,20 @@
   .entete-courbe{display:flex; align-items:baseline; justify-content:space-between; gap:12px;
     flex-wrap:wrap}
   .entete-courbe h2{margin:0}
-  .jour-libelle{position:absolute; right:8px; top:2px; z-index:2; pointer-events:none; opacity:.8}
+  /* la date du graphique est une pièce à part (data-piece="date") : déplaçable
+     et redimensionnable ; sans fond, juste le texte (légère ombre pour rester
+     lisible quand la courbe passe derrière) */
+  .jour-libelle{position:absolute; right:10px; top:8px; z-index:3; pointer-events:none;
+    background:none; border-radius:0; padding:0; color:var(--texte); white-space:nowrap;
+    text-shadow:0 1px 3px rgba(0,0,0,.55)}
   .zone-courbe{position:relative; flex:1; min-height:200px; margin-top:8px;
     display:flex; align-items:center; justify-content:space-between}   /* flèches centrées en hauteur */
   .courbe{position:absolute; inset:0}
   .courbe svg{width:100%; height:100%; display:block; overflow:visible}
-  .courbe .grille{stroke:#26374a; stroke-width:1}
-  .courbe .pointille{stroke:#1b2733; stroke-width:1; stroke-dasharray:3 4}
-  .courbe .zero{stroke:#31465c; stroke-width:1.2}
-  .courbe .axe{fill:var(--doux); font-size:10.5px; font-family:var(--police), Inter, sans-serif;
+  .courbe .grille{stroke:#2B2F34; stroke-width:1}
+  .courbe .pointille{stroke:#23272B; stroke-width:1; stroke-dasharray:3 4}
+  .courbe .zero{stroke:#40474F; stroke-width:1.2}
+  .courbe .axe{fill:var(--doux); font-size:var(--t8); font-family:var(--police), "Segoe UI", "Liberation Sans", Verdana, sans-serif;
     font-variant-numeric:tabular-nums}
   .courbe .barre-conso{fill:var(--accent); opacity:.9}
   .courbe .barre-auto{fill:#3fa97a}
@@ -472,10 +497,10 @@
     stroke-linecap:round}
   .courbe .maintenant{stroke:var(--doux); stroke-width:1; stroke-dasharray:4 4; opacity:.65}
   .fleche-jour{position:relative; z-index:2; width:34px; height:34px; padding:0; border-radius:50%;
-    border:1px solid rgba(139,160,182,.28); background:rgba(16,24,35,.82); backdrop-filter:blur(6px);
+    border:1px solid rgba(139,160,182,.28); background:rgba(25,28,31,.86); backdrop-filter:blur(6px);
     color:var(--texte); opacity:.75; cursor:pointer; display:flex; align-items:center;
     justify-content:center; transition:opacity .15s, background .15s, border-color .15s; flex:none}
-  .fleche-jour:hover:not(:disabled){opacity:1; background:rgba(30,44,62,.94); border-color:#31465c}
+  .fleche-jour:hover:not(:disabled){opacity:1; background:rgba(31,36,41,.96); border-color:#40474F}
   .fleche-jour:disabled{opacity:.34; cursor:default}
   .fleche-jour svg{width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:5;
     stroke-linecap:round; stroke-linejoin:round}
@@ -517,12 +542,12 @@
     margin-left:auto}
   .direct-now b.negatif{color:var(--ok)}
   .rep-bas{flex:1; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:6px;
-    margin-top:2px; padding-right:4px; scrollbar-width:thin; scrollbar-color:#2b3f5a transparent}
+    margin-top:2px; padding-right:4px; scrollbar-width:thin; scrollbar-color:#3A4047 transparent}
   #tempo-reperes{margin-top:0}
   #tempo-reperes .ev span{white-space:normal}
   .rep-plus{flex:none; overflow:visible; padding-right:0}
   .e-vide{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    text-align:center; color:var(--doux); font-size:13px; padding:0 40px}
+    text-align:center; color:var(--doux); font-size:var(--t6); padding:0 40px}
 
   /* page agenda */
   .a-grille{flex:1; display:grid; grid-template-columns:minmax(0,1fr) 380px; gap:12px;
@@ -556,19 +581,41 @@
     top:3px; bottom:3px; width:6px; border-radius:3px; background:transparent}
   .agj:last-child{border-bottom:0}
   /* carte « Au programme » : la pastille reste à gauche, seules les tâches défilent */
-  .ag-une{position:relative; display:grid; grid-template-columns:auto minmax(0,1fr); gap:11px;
-    align-items:start; flex:1; min-height:0}
+  /* carte « Au programme » : en flux (mobile, sans disposition), la carte
+     elle-même est une grille et remet la pastille et les tâches côte à côte */
+  .carte-g[data-id="agenda"] .carte.a-semaine{display:grid;
+    grid-template-columns:auto minmax(0,1fr); gap:0 11px;
+    align-items:start; align-content:start}
+  .carte-g[data-id="agenda"] .carte.a-semaine > h2,
+  .carte-g[data-id="agenda"] .carte.a-semaine > .agj-vide{grid-column:1/-1}
   /* barre Tempo : portée par la carte, donc toute la hauteur du bord gauche */
   .carte.a-semaine::before{content:''; position:absolute; left:0; top:var(--marge-carte);
     bottom:var(--marge-carte); width:6px; border-radius:0 3px 3px 0; background:transparent; z-index:1}
   /* aujourd'hui garde la pastille accent, et elle est 1,5 fois plus grande ici */
-  .ag-une.on .agj-date{background:var(--accent)}
-  .ag-une.on .agj-date b, .ag-une.on .agj-date span, .ag-une.on .agj-date i{color:#101a2b}
-  .ag-une .agj-date{min-width:0; width:60px; height:78px; padding:0; gap:0;
+  .agj-date.ag-une-pastille.on{background:var(--accent)}
+  .agj-date.ag-une-pastille.on b, .agj-date.ag-une-pastille.on span, .agj-date.ag-une-pastille.on i{color:#08201C}
+  /* la pastille du jour suit son texte : la taille globale l'agrandit sans le
+     faire sortir (largeur et hauteur mini proportionnelles à --t6) */
+  .agj-date.ag-une-pastille{min-width:calc(var(--t6) * 4.6); min-height:calc(var(--t6) * 6);
+    width:auto; height:auto; padding:.15em .2em; gap:0;
     justify-content:center; align-items:center; text-align:center}
-  .ag-une .agj-date b{font-size:calc(var(--t6) * 1.17); font-weight:700}
-  .ag-une .agj-date span{font-size:calc(var(--t6) * 1.92); font-weight:700}
-  .ag-une .agj-date i{font-size:calc(var(--t6) * 1.08); font-weight:700}
+  /* pièce positionnée : la taille choisie (largeur et hauteur en %) fait foi,
+     même plus petite que le texte ; les textes ne changent pas de taille */
+  .carte-libre > .agj-date.ag-une-pastille{min-width:0; min-height:0}
+  .agj-date.ag-une-pastille b{font-size:calc(var(--t6) * 1.17 * var(--p-sc, 1)); font-weight:700}
+  .agj-date.ag-une-pastille span{font-size:calc(var(--t6) * 1.92 * var(--p-sc, 1)); font-weight:700}
+  .agj-date.ag-une-pastille i{font-size:calc(var(--t6) * 1.08 * var(--p-sc, 1)); font-weight:700}
+  /* paysage : jour, numéro et mois sur une seule ligne */
+  .agj-date.ag-une-pastille.paysage{flex-direction:row; align-items:baseline; gap:.28em;
+    padding:.18em .55em; min-width:0; min-height:0; white-space:nowrap}
+  /* « Aujourd'hui » dans la pastille */
+  .agj-date.ag-une-pastille.mot{padding:.35em .5em}
+  .agj-date.ag-une-pastille .agj-auj{font-size:calc(var(--t6) * 1.3 * var(--p-sc, 1)); font-weight:700;
+    white-space:nowrap}
+  /* masquée : absente du panneau, mais visible en pointillé léger dans
+     l'éditeur pour pouvoir régler sa place */
+  .agj-date.ag-une-pastille.masquee{display:none}
+  body.edition-carte .agj-date.ag-une-pastille.masquee{display:flex; opacity:.45}
   .carte.a-semaine.t-rouge::before{background:var(--tempo-rouge); animation:pouls 2.4s cubic-bezier(.4,0,.6,1) infinite}
   .carte.a-semaine.t-blanc::before{background:#f4f7fb}
   .carte.a-semaine.t-bleu::before{background:var(--tempo-bleu)}
@@ -578,7 +625,7 @@
   .agj.t-rouge::before{background:var(--tempo-rouge)}
   .agj.t-blanc::before{background:#f4f7fb}
   .agj.t-bleu::before{background:var(--tempo-bleu)}
-  .agj.on .agj-date span{color:#101a2b}
+  .agj.on .agj-date span{color:#08201C}
   /* pastille compacte : elle doit tenir dans une petite carte (Au programme) */
   .agj-date{display:flex; flex-direction:column; align-items:center; gap:0; line-height:1;
     min-width:42px; padding:4px 6px; border-radius:7px; background:rgba(255,255,255,.04)}
@@ -592,7 +639,7 @@
     letter-spacing:.04em; color:var(--doux)}
   .agj.on .agj-date{background:var(--accent)}
   /* texte sombre sur la pastille accent : `--fond` porte l'alpha du voile */
-  .agj.on .agj-date b, .agj.on .agj-date span, .agj.on .agj-date i{color:#101a2b}
+  .agj.on .agj-date b, .agj.on .agj-date span, .agj.on .agj-date i{color:#08201C}
   .agj-evs{display:flex; flex-direction:column; gap:6px; min-width:0; padding-top:1px}
   .agj-ev{min-width:0}
   .agj-t{margin:0; font-size:var(--t6); font-family:var(--f-t6); font-weight:600; color:var(--accent);
@@ -612,7 +659,7 @@
   .agj-vide{font-size:var(--t7); color:var(--doux)}
   .day{display:grid; grid-template-columns:112px minmax(0,1fr); gap:12px; padding:6px 10px;
     border-left:2px solid var(--trait); border-radius:0 8px 8px 0}
-  .day.on{border-left-color:var(--accent); background:rgba(255,184,97,.06)}
+  .day.on{border-left-color:var(--accent); background:rgba(95,214,193,.06)}
   .day > b{font-size:var(--t7); font-family:var(--f-t7); text-transform:none; letter-spacing:0;
     color:var(--accent); font-weight:600; white-space:nowrap}
   .day .evs{display:flex; flex-direction:column; gap:3px; min-width:0}
@@ -642,7 +689,7 @@
   .dev-choix button.on{background:transparent; color:var(--accent);
     border-color:var(--accent); font-weight:600}
   .dev{display:grid; grid-template-columns:70px minmax(0,1fr); gap:8px; padding:6px 8px;
-    border:1px solid var(--trait); border-radius:8px; background:rgba(24,37,57,.45)}
+    border:1px solid var(--trait); border-radius:8px; background:rgba(25,28,31,.55)}
   .dev .quand{font-size:var(--t7); font-family:var(--f-t7); color:var(--accent); white-space:nowrap}
   .dev .quoi{font-size:var(--t6); font-family:var(--f-t6); line-height:1.3; min-width:0}
   .dev .quoi b{display:block; font-size:var(--t8); font-family:var(--f-t8); color:var(--doux);
@@ -650,25 +697,25 @@
   .dev.fait{opacity:.5}
   .dev.fait .quoi{text-decoration:line-through}
   .dev-vide{color:var(--doux); font-size:var(--t7); font-family:var(--f-t7)}
-  .week, .devoirs-liste{scrollbar-width:thin; scrollbar-color:#2b3f5a transparent}
+  .week, .devoirs-liste{scrollbar-width:thin; scrollbar-color:#3A4047 transparent}
   .week::-webkit-scrollbar, .devoirs-liste::-webkit-scrollbar{width:8px}
   .week::-webkit-scrollbar-thumb, .devoirs-liste::-webkit-scrollbar-thumb{
-    background:#2b3f5a; border-radius:4px}
+    background:#3A4047; border-radius:4px}
   .week::-webkit-scrollbar-track, .devoirs-liste::-webkit-scrollbar-track{background:transparent}
 
   /* page caméras */
   .c-grille{flex:1; display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr));
     gap:12px; padding:12px 16px 16px; align-content:start; overflow:auto; min-height:0}
   .cam{position:relative; border:1px solid var(--trait); border-radius:var(--rayon);
-    overflow:hidden; background:#0d1626; aspect-ratio:16/9; min-height:180px}
+    overflow:hidden; background:#121416; aspect-ratio:16/9; min-height:180px}
   .cam img{width:100%; height:100%; object-fit:cover; display:block}
   .cam .nom{position:absolute; left:10px; bottom:8px; font-size:var(--t7); font-family:var(--f-t7);
-    background:rgba(6,12,22,.72); padding:3px 9px; border-radius:6px}
+    background:rgba(12,13,14,.78); padding:3px 9px; border-radius:6px}
   .cam .live{position:absolute; top:8px; left:10px; font-size:var(--t8); font-family:var(--f-t8); letter-spacing:.1em;
-    color:#ffd9d2; background:rgba(240,116,95,.18); border:1px solid rgba(240,116,95,.5);
+    color:var(--texte); background:rgba(240,140,128,.18); border:1px solid rgba(240,140,128,.5);
     padding:2px 7px; border-radius:6px; text-transform:uppercase}
   .cam .vide{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
-    color:var(--doux); font-size:13px; text-align:center; padding:0 24px}
+    color:var(--doux); font-size:var(--t6); text-align:center; padding:0 24px}
   .c-grille .carte{grid-column:1/-1; align-self:start; min-height:180px; justify-content:center}
 
   /* énergie */
@@ -698,36 +745,37 @@
     .carte-g[data-id="agenda"] .trow-agenda{grid-template-columns:minmax(0,1fr) 150px}
   }
   .trow{display:grid; grid-template-columns:82px minmax(0,1fr) minmax(0,1fr); gap:8px;
-        align-items:baseline; font-size:clamp(12px, var(--t7), 14px); font-family:var(--f-t6)}
+        align-items:baseline; font-size:var(--t6); font-family:var(--f-t6)}
+  .trow .repos{font-size:var(--t7)}
   .trow.thead{color:var(--doux); font-size:var(--t8); font-family:var(--f-t8); text-transform:uppercase; letter-spacing:.08em}
   .trow b{color:var(--accent); font-weight:500; white-space:nowrap; min-width:0; overflow:hidden; text-overflow:ellipsis}
   .trow span{white-space:nowrap; min-width:0; overflow:hidden; text-overflow:ellipsis}
   .trow span.repos{color:var(--doux)}
   .trow span.repos-jour{color:var(--accent)}
   @media (max-width: 520px){
-    .trow{grid-template-columns:70px minmax(0,1fr) minmax(0,1fr); font-size:12px}
-    .trow.thead{font-size:10px}
+    .trow{grid-template-columns:70px minmax(0,1fr) minmax(0,1fr); font-size:calc(var(--t7) * .9)}
+    .trow.thead{font-size:calc(var(--t8) * .9)}
   }
 
   /* la maison parle */
   .feed{display:flex; flex-direction:column; gap:6px; overflow-y:auto; overflow-x:hidden;
     margin-top:2px; min-height:0; flex:1; padding-right:4px; scrollbar-width:thin;
-    scrollbar-color:#2b3f5a transparent}
+    scrollbar-color:#3A4047 transparent}
   .feed::-webkit-scrollbar{width:6px}
-  .feed::-webkit-scrollbar-thumb{background:#2b3f5a; border-radius:3px}
+  .feed::-webkit-scrollbar-thumb{background:#3A4047; border-radius:3px}
   .msg{padding-left:11px; border-left:3px solid var(--trait); font-size:var(--t7); font-family:var(--f-t7); line-height:1.25}
   .msg.vehicule{border-left-color:var(--accent)}
   .msg.robot{border-left-color:var(--ok)}
-  .msg.rdv{border-left-color:#5a718c}
-  .msg.perso{border-left-color:#b58cff}
-  .msg.citation{border-left-color:#7fd1c7}
-  .msg.pile{border-left-color:#f87171}
+  .msg.rdv{border-left-color:#9DA3AA}
+  .msg.perso{border-left-color:#5FD6C1}
+  .msg.citation{border-left-color:#9DA3AA}
+  .msg.pile{border-left-color:#F08C80}
   .mico{display:inline-block; width:1.05em; height:1.05em; margin-right:.4em; vertical-align:-.14em}
   .mico svg{width:100%; height:100%; fill:none; stroke:currentColor; stroke-width:1.5;
     stroke-linecap:round; stroke-linejoin:round}
   .mico svg .plein{fill:currentColor; stroke:none}
   /* charge en cours : toute l'icône voiture en vert, pulsation lente */
-  .mico.pulse{color:#4ade80; animation:pouls 2.4s cubic-bezier(.4,0,.6,1) infinite;
+  .mico.pulse{color:#5FD39B; animation:pouls 2.4s cubic-bezier(.4,0,.6,1) infinite;
     transform-origin:50% 50%; will-change:opacity, transform}
   /* la voiture est plus grande que les autres pictos de la ligne */
   .mico.mico-vehicule{width:1.9em; height:1.9em; vertical-align:-.45em; margin-right:.45em}
@@ -741,17 +789,27 @@
   /* carte d'accueil composite : météo | bonjour | heure, puis Tempo */
   .accueil{display:grid; grid-template-columns:1.1fr 1fr 1fr; grid-template-rows:1fr auto;
            gap:2px 14px; align-items:center}
+  /* les libellés de l'accueil restent sur une ligne : au-delà de 100 % du
+     curseur de texte ils débordent proprement au lieu de se couper en deux */
+  .accueil [data-piece]{white-space:nowrap}
   .a-temp{font-size:var(--t3); font-family:var(--f-t3); font-weight:250; line-height:1.05}
   .a-cond,.a-vent,.a-date,.a-lampes{color:var(--doux); font-size:var(--t7); font-family:var(--f-t7)}
   .a-cond{color:var(--accent)}
-  .a-bonjour{font-size:var(--t5); font-family:var(--f-t5); text-align:center}
+  /* message d'accueil : même TAILLE que les grands chiffres (rôle t3), mais
+     sa propre police (rôle t5, « Message » dans le volet de la carte) */
+  .a-bonjour{font-size:var(--t3); font-family:var(--f-t5); line-height:1.05; text-align:center}
   .a-heure{font-size:var(--t3); font-family:var(--f-t3); font-weight:250; text-align:right; line-height:1.05}
   .a-date{text-align:right}
   .a-lampes{text-align:center}
-  .a-tempo{grid-column:1/4; border-top:1px solid var(--trait); padding-top:5px;
+  .a-tempo{grid-column:1/4; padding-top:5px;
            display:grid; grid-template-columns:1fr auto 1fr; align-items:baseline; gap:10px;
            font-size:var(--t7); font-family:var(--f-t7); color:var(--doux);
            text-transform:uppercase; letter-spacing:.08em}
+  /* le filet du bandeau Tempo est un élément à part : il se déplace et se
+     redimensionne comme les lignes de texte. Neuf pixels de haut pour être
+     saisissable, le trait visible reste en haut de la boîte */
+  .a-ligne{grid-column:1/4; display:block; height:9px; min-height:9px;
+    border-top:1px solid var(--trait); background:transparent}
   .a-t-gauche{display:flex; gap:7px; align-items:baseline}
   .a-t-milieu{text-align:center; text-transform:none; letter-spacing:.02em}
   .a-t-milieu b{color:var(--accent); font-size:var(--t7); font-family:var(--f-t7)}
@@ -765,7 +823,7 @@
 
   /* plan */
   .plan-svg{width:100%; height:100%; display:block;
-    --piece-couleur:color-mix(in srgb, var(--carte-couleur) 90%, #000);
+    --piece-couleur:color-mix(in srgb, var(--texte) 8%, var(--carte-couleur));
     --piece-nuit:color-mix(in srgb, var(--piece-couleur) calc((1 - var(--voile)) * 100%), var(--voile-couleur))}
   .plan-wrap{position:relative; flex:1; min-height:0; min-width:0; display:flex; gap:6px}
   .plan-wrap > .vide{flex:1; display:flex; align-items:center; justify-content:center;
@@ -775,25 +833,25 @@
     gap:4px; padding:2px 0; max-height:100%; overflow:auto; scrollbar-width:thin}
   .pastille-etage{width:35px; height:35px; min-height:0; padding:0; border-radius:10px;
     display:flex; align-items:center; justify-content:center; position:relative;
-    background:rgba(16,24,38,.86); border:1px solid var(--trait); color:var(--doux);
+    background:rgba(25,28,31,.86); border:1px solid var(--trait); color:var(--doux);
     font:inherit; cursor:pointer; backdrop-filter:blur(4px)}
-  .pastille-etage .etage-maison{width:31px; height:31px; fill:#b9bdc3; flex:none}
+  .pastille-etage .etage-maison{width:31px; height:31px; fill:#9DA3AA; flex:none}
   .pastille-etage .etage-num{position:absolute; inset:0; z-index:1; display:flex;
     align-items:center; justify-content:center; padding-top:5px;
-    color:#101a2b; font-size:14px; font-weight:700; line-height:1; text-align:center}
+    color:#08201C; font-size:14px; font-weight:700; line-height:1; text-align:center}
   .pastille-etage .etage-num-large{font-size:12px; letter-spacing:-.04em}
   .pastille-etage .etage-carre{width:23px; height:23px; border:2px solid var(--doux);
     border-radius:5px; display:flex; align-items:center; justify-content:center;
     font-size:14px; font-weight:700; line-height:1; color:var(--doux)}
   .pastille-etage:hover{border-color:var(--accent); color:var(--accent)}
-  .pastille-etage.on{background:var(--accent); border-color:var(--accent); color:#101a2b; font-weight:600}
+  .pastille-etage.on{background:var(--accent); border-color:var(--accent); color:#08201C; font-weight:600}
   .pastille-etage.on .etage-maison{fill:#f8fafc}
-  .pastille-etage.on .etage-carre{color:#101a2b; border-color:#101a2b}
+  .pastille-etage.on .etage-carre{color:#08201C; border-color:#08201C}
   .plan-svg .piece{fill:var(--piece-nuit); fill-opacity:var(--intensite);
-    stroke:color-mix(in srgb, var(--carte-couleur) 70%, #fff 30%); stroke-width:2}
-  .plan-svg text{fill:var(--texte); font-family:var(--police), Inter, sans-serif}
+    stroke:color-mix(in srgb, var(--texte) 22%, var(--carte-couleur)); stroke-width:2}
+  .plan-svg text{fill:var(--texte); font-family:var(--police), "Segoe UI", "Liberation Sans", Verdana, sans-serif}
   .plan-svg .nom{font-size:calc(15px * var(--ep)); fill:var(--doux)}
-  .plan-svg .temp{font-size:calc(42px * var(--ep)); font-weight:300}
+  .plan-svg .temp{font-size:calc(42px * var(--ep)); font-weight:400}
   .plan-svg .hum{font-size:calc(16px * var(--ep)); fill:var(--doux)}
   .plan-svg .note-lampes{font-size:calc(13px * var(--ep)); fill:var(--doux)}
   .plan-svg .note-lampes.on{fill:var(--accent)}
@@ -804,13 +862,13 @@
   .plan-svg #lit-grad .lit-b{stop-color:color-mix(in srgb, var(--accent) 12%, var(--piece-nuit))}
   .plan-svg circle.on{filter:url(#glow-lampe)}
   .plan-svg circle.on{fill:var(--accent)}
-  .plan-svg circle.off{fill:#3a4b63}
+  .plan-svg circle.off{fill:#3A4047}
   .plan-svg circle[data-entite]:not(.lamp-hit):hover{stroke:var(--accent); stroke-width:3}
   /* zone de survol large : anneau discret comme sur le panneau mural */
   .plan-svg .lamp-hit{fill:transparent; stroke:transparent; stroke-width:2;
     transition:fill .15s, stroke .15s; cursor:pointer; touch-action:none}
   .plan-svg .lampe-g circle{ touch-action:none }
-  .plan-svg .lampe-g:hover .lamp-hit{fill:rgba(242,178,99,.10); stroke:rgba(242,178,99,.55)}
+  .plan-svg .lampe-g:hover .lamp-hit{fill:rgba(95,214,193,.10); stroke:rgba(95,214,193,.55)}
   .plan-svg.edition .piece-g{cursor:move}
   .plan-svg.edition .piece{stroke-dasharray:6 4}
   .plan-svg .piece-g.sel .piece{stroke:var(--accent); stroke-width:3; stroke-dasharray:none}
@@ -821,12 +879,12 @@
   .plan-svg .grille-ligne{stroke:rgba(255,255,255,.06); stroke-width:1}
 
   /* tiroir */
-  .voile{position:fixed; inset:0; background:rgba(3,7,14,.55); display:none; z-index:47}
+  .voile{position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; z-index:47}
   .voile.on{display:block}
   .voile.apercu{background:transparent}
   .tiroir{
     position:fixed; top:0; right:0; bottom:0; width:460px; max-width:94vw;
-    background:rgba(16,24,38,.98); border-left:1px solid var(--trait);
+    background:rgba(25,28,31,.98); border-left:1px solid var(--trait);
     display:none; flex-direction:column; z-index:50;
     border-radius:18px 0 0 18px; overflow:hidden;
   }
@@ -837,33 +895,73 @@
   #bande-droite{position:fixed; top:50%; right:0; transform:translateY(-50%);
     width:30px; height:108px; z-index:52; display:none; align-items:center; justify-content:center;
     border-radius:12px 0 0 12px; border:1px solid var(--trait); border-right:none;
-    background:rgba(16,24,38,.96); color:var(--doux); cursor:pointer;
+    background:rgba(25,28,31,.96); color:var(--doux); cursor:pointer;
     writing-mode:vertical-rl; font-size:11.5px; letter-spacing:.06em;
     box-shadow:-6px 0 18px rgba(0,0,0,.35)}
   #bande-droite:hover{color:var(--accent); border-color:var(--accent)}
   body.placement-elements #bande-droite{display:flex}
   /* la poignée disparaît quand le volet est ouvert */
   body:has(#tiroir.on:not(.escamote)) #bande-droite{display:none}
-  body.edition-plan .carte-g[data-id="plan"]{position:fixed; inset:0; z-index:44; padding:0}
-  body.edition-plan .carte-g[data-id="plan"] .carte{border-radius:0; border:none; background:var(--carte-couleur);
-    padding:14px 18px}
+  /* modification d'une carte : la carte reste à gauche, ses réglages passent dans un panneau à droite */
+  body.edition-plan, body.edition-carte{--plan-panneau-l:min(400px, 42vw)}
+  body.edition-plan .carte-g[data-id="plan"]{position:fixed; top:12px; left:12px; bottom:12px;
+    right:calc(var(--plan-panneau-l) + 24px); z-index:44; padding:0}
+  body.edition-plan .carte-g[data-id="plan"] .carte{border-radius:16px; border:1px solid var(--trait);
+    background:var(--carte-couleur); padding:14px 18px; overflow:hidden}
+  /* modification d'une carte : la carte est agrandie au centre de la zone de
+     gauche (taille posée par JS, facteur d'échelle dans transform) */
+  body.edition-carte .carte-g.en-edition{position:fixed; top:0; left:0; bottom:64px;
+    right:calc(var(--plan-panneau-l) + 12px); z-index:44; padding:0; margin:0;
+    display:flex; align-items:center; justify-content:center;
+    background:var(--fond-couleur); border-radius:0; box-shadow:none}
+  body.edition-carte .carte-g.en-edition .carte{flex:none; transform-origin:center center}
+  /* pièces : déplacement à la main, sans cadre pour les textes (la taille vient
+     des rôles et du curseur) ; les objets non textuels gardent cadre et poignée */
+  body.edition-carte .carte-libre [data-piece],
+  body.edition-carte .carte-libre > *{cursor:grab; pointer-events:auto}
+  body.edition-carte .carte-libre [data-piece]:hover,
+  body.edition-carte .carte-libre > *:hover{z-index:5}
+  body.edition-carte .carte-libre [data-piece]:active,
+  body.edition-carte .carte-libre > *:active{cursor:grabbing}
+  body.edition-carte .piece-objet{outline:1px dashed color-mix(in srgb, var(--accent) 45%, transparent);
+    outline-offset:-1px; cursor:grab}
+  body.edition-carte .piece-objet:hover{outline:1px solid var(--accent)}
+  body.edition-carte .piece-objet.el-sel{outline:2px solid var(--accent); outline-offset:-1px}
+  body.edition-carte .calque-poignees{position:absolute; inset:0; pointer-events:none; z-index:9}
+  body.edition-carte .calque-poignees .poignee-el{position:absolute; width:15px; height:15px;
+    border-radius:4px; background:var(--accent); border:1px solid rgba(0,0,0,.45);
+    cursor:nwse-resize; pointer-events:auto; opacity:.6; box-shadow:0 1px 4px rgba(0,0,0,.4)}
+  body.edition-carte .calque-poignees .poignee-el:hover{opacity:1}
+  #plan-edition-panneau, #carte-edition-panneau{position:fixed; top:12px; right:12px; bottom:12px;
+    width:var(--plan-panneau-l);
+    z-index:48; display:none; overflow:auto; padding:12px 16px 18px;
+    background:var(--carte2); border:1px solid var(--trait); border-radius:18px;
+    box-shadow:-8px 0 28px rgba(0,0,0,.35)}
+  body.edition-plan #plan-edition-panneau, body.edition-carte #carte-edition-panneau{display:block}
+  #plan-edition-panneau .ligne-editer-plan, #carte-edition-panneau .ligne-editer-accueil, #carte-edition-panneau .ligne-editer-carte{display:none}
+  #carte-edition-panneau .typo-carte{padding-top:6px; border-top:1px solid var(--trait)}
+  /* deux colonnes de pièces dans 330 px : on resserre les marges plutôt que la police */
+  #plan-edition-panneau .p-ligne{padding:6px; gap:4px}
+  #plan-edition-panneau #p-liste{gap:5px}
+  /* l'aimantation et la taille du texte ne vivent que dans le panneau de modification */
+  #tiroir .edition-seul{display:none}
   /* options ou édition du plan : carte opaque pour lire les pièces sans l'image de fond */
   body:has(#tiroir.on):has(#plan-panneau:not([hidden])) .carte-g[data-id="plan"] .carte{background:var(--carte-couleur)}
   #barre-plan{position:fixed; left:18px; bottom:18px; z-index:46; display:none; gap:8px; align-items:center;
-    background:rgba(16,24,38,.92); border:1px solid var(--trait); border-radius:12px; padding:8px 10px}
-  body.edition-plan #barre-plan{display:flex}
+    background:rgba(25,28,31,.92); border:1px solid var(--trait); border-radius:12px; padding:8px 10px}
+  body.edition-plan #barre-plan, body.edition-carte #barre-plan{display:flex}
   #barre-plan button{min-width:34px}
   #barre-plan .val{color:var(--doux); font-size:12.5px; min-width:52px; text-align:center}
   /* pendant la modification, le voile ne doit pas intercepter les clics sur les cartes */
-  body.edition-grille .voile, body.edition-plan .voile{display:none}
+  body.edition-grille .voile, body.edition-plan .voile, body.edition-carte .voile{display:none}
   #barre-grille{position:fixed; left:18px; bottom:18px; z-index:46; display:none; gap:10px; align-items:center;
-    background:rgba(16,24,38,.92); border:1px solid var(--trait); border-radius:12px; padding:8px 10px}
+    background:rgba(25,28,31,.92); border:1px solid var(--trait); border-radius:12px; padding:8px 10px}
   body.edition-grille #barre-grille{display:flex}
   /* placement des éléments : tiroir escamoté, le panneau reste entier */
   body.placement-elements #bande-droite{display:flex}
   body.placement-elements .voile{display:none}
   #barre-elements{position:fixed; left:18px; bottom:18px; z-index:46; display:none; gap:10px; align-items:center;
-    background:rgba(16,24,38,.92); border:1px solid var(--trait); border-radius:12px; padding:8px 10px}
+    background:rgba(25,28,31,.92); border:1px solid var(--trait); border-radius:12px; padding:8px 10px}
   body.placement-elements #barre-elements{display:flex}
   #barre-elements .val{color:var(--doux); font-size:12.5px}
   #barre-grille .val{color:var(--doux); font-size:12.5px}
@@ -889,8 +987,16 @@
   .item .txt small{display:block; color:var(--doux); font-size:11.5px; margin-top:2px}
   .titre-section{font-size:11px; letter-spacing:.12em; text-transform:uppercase; color:var(--doux); margin:12px 0 4px}
   .titre-section.option-ecole{text-align:center; margin:12px 0 6px}
+  /* onglet Cartes : un bloc par carte de la page, séparés et titrés lisiblement */
+  .bloc-options{display:flex; flex-direction:column; gap:6px; margin-top:10px; padding-top:8px;
+    border-top:1px solid var(--trait)}
+  .bloc-options[hidden]{display:none}
+  .bloc-options > .titre-section{margin:0; color:var(--accent); font-weight:600}
+  .typo-carte{display:flex; flex-direction:column; gap:6px; margin-top:8px}
+  .typo-carte > .titre-section{color:var(--accent); font-weight:600; margin:4px 0 0}
+  .typo-valeur{font-variant-numeric:tabular-nums; color:var(--doux)}
   .bandeau{display:none; margin:0 10px; padding:9px 13px; border-radius:10px; font-size:13px;
-           background:rgba(240,116,95,.12); border:1px solid rgba(240,116,95,.4); color:#ffd9d2}
+           background:rgba(240,140,128,.12); border:1px solid rgba(240,140,128,.4); color:var(--texte)}
   .bandeau.on{display:flex; align-items:center; justify-content:space-between; gap:10px}
   .bandeau span{min-width:0}
   .bandeau button{flex:none; min-width:110px; padding:6px 14px; font-size:12.5px;
@@ -921,15 +1027,15 @@
   input[type=range]::-webkit-slider-runnable-track{
     height:6px; border-radius:3px;
     background:linear-gradient(90deg, var(--accent) 0%, var(--accent) var(--p,50%),
-                                        #2a3a52 var(--p,50%), #2a3a52 100%);}
+                                        #2B2F34 var(--p,50%), #2B2F34 100%);}
   input[type=range]::-webkit-slider-thumb{
     -webkit-appearance:none; width:15px; height:15px; border-radius:50%;
-    background:var(--accent); border:2px solid #0b1220; margin-top:-4.5px;
+    background:var(--accent); border:2px solid #121416; margin-top:-4.5px;
     box-shadow:0 0 0 1px rgba(255,255,255,.18);}
-  input[type=range]::-moz-range-track{height:6px; border-radius:3px; background:#2a3a52}
+  input[type=range]::-moz-range-track{height:6px; border-radius:3px; background:#2B2F34}
   input[type=range]::-moz-range-progress{height:6px; border-radius:3px; background:var(--accent)}
   input[type=range]::-moz-range-thumb{width:15px; height:15px; border-radius:50%;
-    background:var(--accent); border:2px solid #0b1220}
+    background:var(--accent); border:2px solid #121416}
   input[type=color]{-webkit-appearance:none; appearance:none; width:44px; height:30px;
     border:1px solid var(--trait); border-radius:8px; padding:0; background:none; cursor:pointer}
   input[type=color]::-webkit-color-swatch-wrapper{padding:3px}
@@ -957,16 +1063,16 @@
     background-repeat:no-repeat; background-size:12px 8px; transition:transform .15s ease}
   .chevron.ouvert{transform:rotate(180deg)}
   .piles-choix{display:flex; flex-direction:column; gap:2px; max-height:280px; overflow-y:auto;
-    margin:6px 0 8px; scrollbar-width:thin; scrollbar-color:#2b3f5a transparent}
+    margin:6px 0 8px; scrollbar-width:thin; scrollbar-color:#3A4047 transparent}
   .pile-choix{display:flex; align-items:center; gap:9px; padding:6px 9px; border-radius:8px;
     font-size:12.5px; font-family:var(--f-t7); cursor:pointer; border:1px solid transparent}
   .pile-choix:hover{background:var(--carte2); border-color:var(--trait)}
   .pile-choix input{accent-color:var(--accent); flex:0 0 auto}
   .pile-choix .nom{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
   .pile-choix b{font-weight:600; font-variant-numeric:tabular-nums; min-width:3.2em; text-align:right}
-  .pile-choix.vert b{color:#4ade80}
-  .pile-choix.jaune b{color:#fbbf24}
-  .pile-choix.rouge b{color:#f87171}
+  .pile-choix.vert b{color:#5FD39B}
+  .pile-choix.jaune b{color:#E3A64B}
+  .pile-choix.rouge b{color:#F08C80}
   .p-ligne{display:flex; align-items:center; gap:6px; padding:8px; border:1px solid var(--trait);
     border-radius:8px; background:var(--carte2); font-size:13px; min-height:46px; cursor:pointer}
   .p-ligne.on{border-color:var(--accent)}
@@ -980,12 +1086,12 @@
   .etiq{display:block; font-size:11px; text-transform:uppercase; letter-spacing:.08em;
     color:var(--doux); margin:10px 0 4px}
   select[multiple]{height:auto; padding:4px}
-  .reglage{padding:7px 0; border-bottom:1px solid rgba(255,255,255,.05)}
+  .reglage{padding:7px 0; border-bottom:1px solid var(--trait)}
   .reglage.sans-separateur{border-bottom:none}
   .reglage .ligne-reglage{display:flex; justify-content:space-between; align-items:center;
     font-size:12.5px; color:var(--doux); margin-bottom:3px}
   .reglage .valeur{color:var(--accent); font-variant-numeric:tabular-nums}
-  details.avance{margin-top:4px; border-top:1px solid rgba(255,255,255,.05); padding-top:8px}
+  details.avance{margin-top:4px; border-top:1px solid var(--trait); padding-top:8px}
   details.avance summary{display:flex; align-items:center; justify-content:space-between;
     cursor:pointer; font-size:11px; letter-spacing:.12em;
     text-transform:uppercase; color:var(--doux); margin:6px 0 4px; list-style:none}
@@ -1004,7 +1110,7 @@
   .lien-bouton.danger{color:var(--alerte)}
   .lien-bouton.danger:hover{color:#fff}
   .connexion-url{font-size:12px; color:var(--doux); word-break:break-all; margin-bottom:8px}
-  #voile-nuit{position:fixed; inset:0; background:var(--voile-couleur,#03070e); opacity:var(--voile);
+  #voile-nuit{position:fixed; inset:0; background:var(--voile-couleur,#000000); opacity:var(--voile);
     pointer-events:none; z-index:2}
   /* flocons de neige : au-dessus des cartes, sous le voile et le tiroir */
   #neige{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:4; display:block}
@@ -1026,6 +1132,14 @@
       border-radius:16px;
       box-shadow:-8px -10px 30px rgba(0,0,0,.40);
     }
+    /* modification du plan : le clavier reste du côté du plan, le panneau
+       des réglages à droite demeure visible et cliquable */
+    body.edition-plan #clavier-tactile{
+      left:12px; right:calc(var(--plan-panneau-l) + 24px); bottom:12px;
+      border:1px solid var(--trait);
+      border-radius:16px;
+      box-shadow:-8px -10px 30px rgba(0,0,0,.40);
+    }
   }
   .clavier-tete{display:flex; align-items:center; justify-content:space-between; gap:10px;
     color:var(--doux); font-size:11px; text-transform:uppercase; letter-spacing:.12em; padding:2px 2px 6px}
@@ -1035,10 +1149,10 @@
   .clavier-touche{flex:1; min-width:0; height:44px; padding:0; font-size:17px; border-radius:9px;
     background:var(--carte2); border:1px solid var(--trait); color:var(--texte);
     touch-action:manipulation}
-  .clavier-touche:active{background:var(--accent); color:#1b1206}
+  .clavier-touche:active{background:var(--accent); color:#08201C}
   .clavier-touche.espace{flex:4}
-  .clavier-touche.ok{flex:2; background:var(--accent); color:#1b1206; border-color:var(--accent); font-weight:600}
-  .clavier-touche.maj.on{background:var(--accent); color:#1b1206}
+  .clavier-touche.ok{flex:2; background:var(--accent); color:#08201C; border-color:var(--accent); font-weight:600}
+  .clavier-touche.maj.on{background:var(--accent); color:#08201C}
   .clavier-touche.mini{flex:.8; font-size:14px}
 
   @media (max-width:820px){
@@ -1088,6 +1202,14 @@
     /* les positions en % sont calculées pour le grand écran : sur mobile on repart du flux */
     .carte-libre > *{position:static !important; left:auto !important; top:auto !important;
                      width:auto !important; height:auto !important}
+    .carte-libre [data-piece]{position:static !important; left:auto !important; top:auto !important;
+                              width:auto !important; height:auto !important}
+    #ligne-e-edit{display:none}
+    #tiroir .ligne-editer-accueil, #tiroir .ligne-editer-carte{display:none}
+    body.edition-plan #plan-edition-panneau, body.edition-carte #carte-edition-panneau{
+      top:auto; left:10px; right:10px; bottom:10px; width:auto; height:44vh}
+    body.edition-plan .carte-g[data-id="plan"]{left:10px; right:10px; top:10px; bottom:calc(44vh + 22px)}
+    body.edition-plan #barre-plan{bottom:calc(44vh + 30px)}
   }
 
   @media (max-width:420px){
@@ -1110,14 +1232,110 @@
     font-variant-numeric:tabular-nums; min-height:44px; overflow:hidden}
   .pave-grille{display:grid; grid-template-columns:repeat(3, 1fr); gap:6px}
   .pave-grille button{height:56px; font-size:22px; font-weight:500; border-radius:12px; padding:0}
-  .pave-grille button:active{background:var(--accent); color:#1b1206}
+  .pave-grille button:active{background:var(--accent); color:#08201C}
   .pave-grille #pave-zero{grid-column:span 2}
   .pave-valeur.vide{color:var(--doux)}
   .pave-valeur small{display:block; font-size:12px; font-weight:400; color:var(--doux);
     text-transform:none; letter-spacing:0}
   .pave-pied{display:flex; gap:8px; margin-top:8px}
   .pave-pied button{flex:1; height:46px; font-size:15px}
-  .pave-pied .valider{background:var(--accent); color:#1b1206; border-color:var(--accent); font-weight:600}
+  .pave-pied .valider{background:var(--accent); color:#08201C; border-color:var(--accent); font-weight:600}
+
+  /* ===== socle sobre et tactile (skill design-sobre-tactile) ===== */
+  body{font-size:15px; line-height:1.45}
+  button, input, select, textarea{touch-action:manipulation}
+  button{-webkit-tap-highlight-color:transparent; border-radius:var(--rayon);
+    transition:background .15s ease, border-color .15s ease, color .15s ease}
+  button:hover{border-color:var(--bord-champ); color:var(--texte)}
+  button:active{background:color-mix(in srgb, var(--texte) 10%, var(--carte2))}
+  button:disabled{opacity:.45; cursor:not-allowed}
+  button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible, [tabindex]:focus-visible{
+    outline:2px solid var(--accent); outline-offset:2px}
+  header h1, #bandeau-pages h1{font-size:15px; letter-spacing:0; text-transform:none; font-weight:600; color:var(--texte)}
+  .carte h2{text-transform:none; letter-spacing:0; font-weight:600}
+  .gros, .a-temp, .a-heure, .a-bonjour, .c-energy .kwh{font-weight:400}
+  .gros, .a-temp, .a-heure, .c-energy .kwh, .valeur b, .kpi b, .veh-soc b{font-variant-numeric:tabular-nums}
+  .titre-section, .etiq, .cal-entete, .trow.thead, .veh-nom{text-transform:none; letter-spacing:0}
+  .titre-section{font-size:12px; font-weight:600}
+  .cal-entete{font-size:12px}
+  .nav-pages button{min-height:var(--cible); padding:0 18px; font-size:13.5px; font-weight:500;
+    border-radius:var(--rayon); color:var(--doux);
+    background-color:rgba(var(--carte-rgb,25,28,31), var(--intensite));
+    background-image:none; border:1px solid var(--trait)}
+  .nav-pages button:hover{color:var(--texte); border-color:var(--bord-champ)}
+  .nav-pages button.on{background:var(--accent); color:var(--sur-accent); border-color:var(--accent); font-weight:600}
+  #btn-reglages{width:var(--cible); height:var(--cible); padding:0; color:var(--doux);
+    background-color:rgba(var(--carte-rgb,25,28,31), var(--intensite)); border:1px solid var(--trait)}
+  .pastille, .pastille.off{box-shadow:none}
+  .voile{background:rgba(0,0,0,.6)}
+  .tiroir{border-radius:var(--rayon) 0 0 var(--rayon); background:var(--carte-couleur)}
+  .tiroir header{padding:16px 18px}
+  .tiroir .tete h1{font-size:16px}
+  .tiroir .tete button{min-width:var(--cible); min-height:var(--cible); padding:0; font-size:18px}
+  .onglets button{min-height:var(--cible); padding:0 10px; font-size:13px}
+  .onglets button:hover{color:var(--texte); border-color:var(--bord-champ)}
+  .tiroir footer button{min-height:var(--cible); flex:1}
+  .item{padding:10px 12px; border-radius:var(--rayon); background:var(--carte2)}
+  .item .txt b{font-size:14px; font-weight:600}
+  .item .txt small{font-size:12px}
+  input[type=text], input[type=number], input[type=password], select{
+    min-height:var(--cible); padding:0 12px; font-size:14px; color:var(--texte);
+    background:var(--carte2); border:1px solid var(--bord-champ); border-radius:var(--rayon)}
+  input[type=text]:hover, input[type=number]:hover, select:hover{border-color:var(--doux)}
+  select:focus{outline:2px solid var(--accent); outline-offset:2px}
+  input[type=color]{width:44px; height:44px}
+  .reglage{padding:10px 0; border-bottom-color:var(--trait)}
+  .reglage .ligne-reglage{min-height:var(--cible)}
+  .page-ligne, .carte-ligne{min-height:var(--cible)}
+  .page-ligne button, .carte-ligne button, .p-ligne button{width:44px; height:44px; font-size:15px; padding:0}
+  .carte-titre{width:44px; height:44px; min-height:44px; font-size:14px}
+  .page-grip{width:44px; height:44px; flex:0 0 44px}
+  .p-ligne{padding:8px; border-radius:var(--rayon); gap:8px}
+  .pile-choix{min-height:var(--cible); padding:8px 10px}
+  .cmd{min-height:var(--cible); padding:0 10px; border-radius:var(--rayon)}
+  .cit-autre{min-height:var(--cible); padding:0 14px; font-size:13px; white-space:nowrap}
+  .fleche-jour{width:44px; height:44px}
+  .cit{gap:4px}
+  .pastille-etage{width:44px; height:44px}
+  .pave-tete button, .clavier-tete button{width:44px; height:44px}
+  .l-couleurs button, .l-blancs button{height:44px}
+  .l-marche, .lampe-boite .fermer{min-height:var(--cible)}
+  .dialogue .boite{border-radius:var(--rayon); padding:18px}
+  .dialogue .actions button{min-height:var(--cible); min-width:96px}
+  .dialogue p{font-size:14px}
+  .bandeau{border-radius:var(--rayon); font-size:13.5px}
+  .maj-boite h3{font-size:20px}
+  .agj-date.ag-une-pastille.on b, .agj-date.ag-une-pastille.on span, .agj-date.ag-une-pastille.on i,
+  .agj.on .agj-date span, .agj.on .agj-date b, .agj.on .agj-date i{color:var(--sur-accent)}
+  .palette-item.on, .pastille-page.on, .pastille-carte.on, .clavier-touche.ok, .clavier-touche.maj.on,
+  .pave-pied .valider, .clavier-touche:active, .pave-grille button:active{color:var(--sur-accent)}
+  /* plancher de lisibilité : aucun texte sous 12 px */
+  header .sous, .page-ordre-ref, .cal-ordre, .cal-entete, .carte-g > .reset-el, .maj-item .sha,
+  .maj-item .quand, .lampe-boite .etat, .l-lab, .deux-champs, .cit-case em, .cit-ligne-a,
+  .ag-vues button, .item .txt small, .etiq, .pave-tete span, .agj-date b, .agj-date i{
+    font-size:12px}
+  .page-ordre-ref, .etiq, .pave-tete span{text-transform:none; letter-spacing:0}
+  .trow{font-size:max(12px, calc(var(--t7) * .9))}
+  .trow.thead{font-size:max(12px, calc(var(--t8) * .9))}
+  .agj-date span{font-size:max(12px, calc(var(--t6) * 1.28))}
+  .maj-boutons button{min-height:var(--cible)}
+  .lien-bouton{min-height:var(--cible); display:inline-flex; align-items:center; padding:0 8px; font-size:13px}
+  .page-ligne input, .carte-ligne input{padding:0 10px; font-size:13px}
+  .ligne-grande{min-height:var(--cible); font-size:14px}
+  .page-grip{font-size:16px}
+  #tiroir button{min-height:var(--cible)}
+  .ligne-theme button{min-width:var(--cible)}
+  .carte-ligne button, .page-ligne button, .p-ligne button{flex:none}
+  input[type=range]{height:var(--cible)}
+  input[type=checkbox]{width:22px; height:22px}
+  /* mobile : plancher de 12 px sur les textes secondaires (le ratio de carte les réduisait) */
+  @media (max-width:820px){
+    .a-cond, .a-vent, .a-date, .a-lampes, .a-tempo, .a-tempo b, .a-tempo em, .carte h2,
+    .msg, .msg b, .msg small, .cit-auteur, .sub, .kwh span{font-size:max(12px, var(--t7)) !important}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *, *::before, *::after{animation:none !important; transition:none !important}
+  }
 </style>
 </head>
 <body>
@@ -1166,9 +1384,11 @@
 </main>
 
 <div class="voile" id="voile"></div>
+<div id="guide-el-x"></div>
+<div id="guide-el-y"></div>
 <div id="bande-droite" title="Réglages">Réglages</div>
 <div id="barre-elements">
-  <span class="val">Placement des éléments - glisse les titres et les chiffres</span>
+  <span class="val">Glisse pour déplacer, coin bas-droit pour la taille, ↺ remet la carte d'origine, Alt : sans aimant</span>
   <button id="elements-terminer">Terminer</button>
 </div>
 <div id="barre-plan">
@@ -1177,6 +1397,8 @@
   <button data-zoom="1" title="Zoomer">+</button>
   <button id="plan-terminer">Terminer</button>
 </div>
+<aside id="plan-edition-panneau" hidden></aside>
+<aside id="carte-edition-panneau" hidden></aside>
 <div id="barre-grille">
   <span class="val" id="grille-nom">Modification</span>
   <button id="grille-terminer">Terminer</button>
@@ -1248,12 +1470,6 @@
       <div class="reglage">
         <label class="ligne-reglage ligne-grande"><span>Modifier la page « <b id="page-nom">Dashboard</b> »</span>
           <input type="checkbox" id="g-edit"></label>
-        <label class="ligne-reglage ligne-grande ligne-suite"><span>Modifier l'agencement d'une carte</span>
-          <input type="checkbox" id="e-edit"></label>
-      </div>
-      <div class="reglage">
-        <div class="ligne-reglage"><span>Disposition des éléments</span></div>
-        <button id="e-reset">Réinitialiser</button>
       </div>
       <div class="titre-section">Connexion</div>
       <div class="connexion-url" id="connexion-url">-</div>
@@ -1302,8 +1518,8 @@
       <div class="reglage">
         <div class="ligne-reglage"><span>Police globale</span></div>
         <select id="r-police">
-          <option>Inter</option><option>Segoe UI</option><option>Roboto</option><option>Arial</option>
-          <option>Calibri</option><option>Verdana</option><option>Trebuchet MS</option><option>Georgia</option>
+          <option>Verdana</option><option>Segoe UI</option><option>Georgia</option><option>Trebuchet MS</option>
+          <option>Calibri</option><option>Cambria</option><option>Arial</option><option>Courier New</option>
         </select>
       </div>
       <div class="reglage">
@@ -1327,14 +1543,10 @@
         <div class="ligne-reglage"><span>Taille globale</span><span class="valeur" id="v-taille">100 %</span></div>
         <input type="range" id="r-taille" min="80" max="140" step="5" value="100">
       </div>
-      <details class="avance">
-        <summary><span>Styles de texte</span><span class="chevron-liste" aria-hidden="true"></span></summary>
-        <div id="r-styles"></div>
-      </details>
       <div class="titre-section">Ambiance</div>
       <div class="reglage">
         <div class="ligne-reglage"><span>Couleur de fond</span></div>
-        <input type="color" id="r-fond-couleur" value="#0b1220">
+        <input type="color" id="r-fond-couleur" value="#121416">
       </div>
       <div class="reglage">
         <div class="ligne-reglage"><span>Opacité de la couleur de fond</span><span class="valeur" id="v-fond-alpha">100 %</span></div>
@@ -1347,7 +1559,7 @@
       </div>
       <div class="reglage">
         <div class="ligne-reglage"><span>Couleur de fond des cartes</span></div>
-        <input type="color" id="r-carte-couleur" value="#131d2e">
+        <input type="color" id="r-carte-couleur" value="#191C1F">
       </div>
       <div class="reglage">
         <div class="ligne-reglage"><span>Image de fond</span></div>
@@ -1384,7 +1596,7 @@
         <input type="range" id="r-voile" min="0" max="90" step="5" value="0">
         <div class="sous">Le mode automatique remplace ce voile pendant la plage de nuit.</div>
         <div class="ligne-reglage"><span>Couleur du voile</span></div>
-        <input type="color" id="r-voile-couleur" value="#03070e">
+        <input type="color" id="r-voile-couleur" value="#000000">
       </div>
       <div class="reglage">
         <label class="ligne-reglage"><span>Mode nuit automatique</span><input type="checkbox" id="r-nuit-auto"></label>
@@ -1399,7 +1611,7 @@
       </div>
       <div class="reglage">
         <div class="ligne-reglage"><span>Couleur d'accent</span></div>
-        <input type="color" id="r-accent" value="#ffb861">
+        <input type="color" id="r-accent" value="#5FD6C1">
       </div>
       <div class="reglage">
         <label class="ligne-reglage"><span>Mode Noël</span><input type="checkbox" id="r-noel"></label>
@@ -1419,6 +1631,7 @@
       <div class="titre-section">Cartes de cette page</div>
       <div id="cartes-liste"></div>
 
+      <div class="bloc-options" data-pour="energie">
       <div class="titre-section">Options · Énergie</div>
       <button class="palette-toggle" id="energie-toggle" aria-expanded="false">
         <span>Capteurs et tarifs</span><span class="chevron" id="energie-chevron"></span>
@@ -1478,12 +1691,23 @@
       </div>
 
       </div>
+      </div>
 
+      <div class="bloc-options" data-pour="agenda">
       <div class="titre-section">Options · Agenda</div>
       <button class="palette-toggle" id="agenda-toggle" aria-expanded="false">
         <span>Calendriers et horaires d'école</span><span class="chevron" id="agenda-chevron"></span>
       </button>
       <div class="palette-panneau" id="agenda-panneau" hidden>
+      <div class="reglage">
+        <div class="ligne-reglage"><span>Pastille du jour</span></div>
+        <select id="agenda-pastille-mode">
+          <option value="jour">Jour (Ven 18 DÉC)</option>
+          <option value="paysage">Paysage (une seule ligne)</option>
+          <option value="aujourdhui">« Aujourd'hui »</option>
+          <option value="aucune">Masquer la pastille</option>
+        </select>
+      </div>
       <div class="sous">À afficher dans :</div>
       <div id="calendriers" class="calendriers"></div>
       <div class="sous" id="calendriers-vide" style="display:none">Aucun calendrier détecté dans Home Assistant.</div>
@@ -1491,7 +1715,9 @@
       <div id="enfants"></div>
 
       </div>
+      </div>
 
+      <div class="bloc-options" data-pour="maison">
       <div class="titre-section">Options · La maison parle</div>
       <button class="palette-toggle" id="maison-toggle" aria-expanded="false">
         <span>Ce que la carte affiche</span><span class="chevron" id="maison-chevron"></span>
@@ -1515,7 +1741,9 @@
         <div id="m-lignes"></div>
         <datalist id="m-entites"></datalist>
       </div>
+      </div>
 
+      <div class="bloc-options" data-pour="reperes">
       <div class="titre-section">Options · Repères</div>
       <button class="palette-toggle" id="reperes-toggle" aria-expanded="false">
         <span>Consommation et lignes</span><span class="chevron" id="reperes-chevron"></span>
@@ -1530,7 +1758,9 @@
       <datalist id="r-entites"></datalist>
 
       </div>
+      </div>
 
+      <div class="bloc-options" data-pour="piles">
       <div class="titre-section">Options · Piles</div>
       <button class="palette-toggle" id="piles-toggle" aria-expanded="false">
         <span>Capteurs affichés</span><span class="chevron" id="piles-chevron"></span>
@@ -1540,7 +1770,9 @@
         <div id="piles-choix" class="piles-choix"></div>
         <button class="page-ligne ajout" id="piles-tout">Tout afficher</button>
       </div>
+      </div>
 
+      <div class="bloc-options" data-pour="vehicule">
       <div class="titre-section">Options · Véhicule</div>
       <button class="palette-toggle" id="vehicule-toggle" aria-expanded="false">
         <span>Capteurs et photo</span><span class="chevron" id="vehicule-chevron"></span>
@@ -1566,19 +1798,25 @@
           <div class="sous">Réduite à 1000 px au plus, stockée dans le profil.</div>
         </div>
       </div>
+      </div>
 
+      <div class="bloc-options" data-pour="citation">
       <div class="titre-section">Options · Citation</div>
       <button class="palette-toggle" id="citation-toggle" aria-expanded="false">
         <span>Liste affichée et mes citations</span><span class="chevron" id="citation-chevron"></span>
       </button>
       <div class="palette-panneau" id="citation-panneau" hidden>
-        <div class="reglage">
-          <div class="ligne-reglage"><span>Listes utilisées</span></div>
+        <button class="palette-toggle" id="cit-listes-toggle" aria-expanded="false">
+          <span>Listes utilisées</span><span class="chevron" id="cit-listes-chevron"></span>
+        </button>
+        <div class="palette-panneau" id="cit-listes-panneau" hidden>
           <div id="cit-listes" class="cit-listes"></div>
           <div class="sous">Coche une ou plusieurs listes : la citation du jour et « ↻ Autre » piochent dans leur ensemble.</div>
         </div>
-        <div class="reglage">
-          <div class="ligne-reglage"><span>Citations</span><span class="valeur" id="cit-perso-nb"></span></div>
+        <button class="palette-toggle" id="cit-perso-toggle" aria-expanded="false">
+          <span>Citations <span id="cit-perso-nb"></span></span><span class="chevron" id="cit-perso-chevron"></span>
+        </button>
+        <div class="palette-panneau" id="cit-perso-panneau" hidden>
           <div id="cit-perso-liste" class="cit-perso-liste"></div>
           <input type="text" id="cit-new-texte" placeholder="La citation…" maxlength="200">
           <input type="text" id="cit-new-auteur" placeholder="Auteur (facultatif)" maxlength="60">
@@ -1586,19 +1824,43 @@
           <div class="sous">La croix retire une citation : celles d'origine sont masquées, les tiennes sont supprimées.</div>
         </div>
       </div>
+      </div>
 
+      <div class="bloc-options" data-pour="accueil">
+      <div class="titre-section">Options · Accueil</div>
+      <button class="palette-toggle" id="accueil-toggle" aria-expanded="false">
+        <span>Modifier la carte et ses textes</span><span class="chevron" id="accueil-chevron"></span>
+      </button>
+      <div class="palette-panneau" id="accueil-panneau" hidden>
+      <div class="reglage sans-separateur">
+        <label class="ligne-reglage ligne-grande ligne-editer-accueil"><span>Modifier l'accueil</span>
+          <input type="checkbox" id="a-edit" data-edit-carte="accueil"></label>
+        <label class="ligne-reglage ligne-grande edition-seul"><span>Aimantation aux bords</span>
+          <input type="checkbox" id="a-aimant" checked></label>
+      </div>
+      <div class="reglage sans-separateur edition-seul">
+        <div class="ligne-reglage"><span>Taille du texte</span><span class="valeur" id="v-a-texte">100 %</span></div>
+        <input type="range" id="a-texte" min="60" max="300" step="5" value="100">
+      </div>
+      <div class="reglage sans-separateur">
+        <button id="a-reset">Réinitialiser la disposition</button>
+      </div>
+      </div>
+      </div>
+
+      <div class="bloc-options" data-pour="plan">
       <div class="titre-section">Options · Plan</div>
       <button class="palette-toggle" id="plan-toggle" aria-expanded="false">
         <span>Édition et pièces</span><span class="chevron" id="plan-chevron"></span>
       </button>
       <div class="palette-panneau" id="plan-panneau" hidden>
       <div class="reglage sans-separateur">
-        <label class="ligne-reglage ligne-grande"><span>Modifier le plan</span>
+        <label class="ligne-reglage ligne-grande ligne-editer-plan"><span>Modifier le plan</span>
           <input type="checkbox" id="p-edit"></label>
-        <label class="ligne-reglage ligne-grande"><span>Aimantation aux bords</span>
+        <label class="ligne-reglage ligne-grande edition-seul"><span>Aimantation aux bords</span>
           <input type="checkbox" id="p-aimant" checked></label>
       </div>
-      <div class="reglage sans-separateur">
+      <div class="reglage sans-separateur edition-seul">
         <div class="ligne-reglage"><span>Taille du texte</span><span class="valeur" id="v-p-texte">100 %</span></div>
         <input type="range" id="p-texte" min="60" max="300" step="5" value="100">
       </div>
@@ -1622,6 +1884,8 @@
         <div id="p-sel-lampes" class="calendriers"></div>
       </div>
       </div>
+      </div>
+      <div id="typo-panneaux"></div>
     </div>
   </div>
   <footer>
@@ -1674,6 +1938,8 @@ const CLAVIER_LAYOUTS = {
 let CLAVIER_LAYER = 'abc';
 let CLAVIER_MAJ = false;
 let CLAVIER_CIBLE = null;
+let CLAVIER_AVANT = null;   // valeur du champ à l'ouverture : la croix et un clic à côté annulent la saisie
+const CLAVIER_ANNULE = '[data-plan-nom], [data-etage-nom]';
 const CLAVIER_LABELS = {maj:'⇧', ret:'⌫', espace:'espace', ok:'OK', '123':'123', abc:'abc'};
 
 function clavierMode(){
@@ -1734,6 +2000,7 @@ function ouvrirClavier(el, force = false){
   if (['range','checkbox','color','file','date','time'].includes(el.type)) return;
   if (paveNombre(el)) return;      // les cases de nombre ont leur pavé de chiffres
   CLAVIER_CIBLE = el;
+  CLAVIER_AVANT = el.matches?.(CLAVIER_ANNULE) ? {el, valeur: el.value} : null;
   const box = document.getElementById('clavier-tactile');
   if (!box) return;
   const titre = el.getAttribute('aria-label') || el.placeholder || 'Clavier tactile';
@@ -1743,11 +2010,18 @@ function ouvrirClavier(el, force = false){
   if (!document.getElementById('clavier-touches').children.length) rendreClavier();
   setTimeout(() => el.scrollIntoView({block:'center', behavior:'smooth'}), 80);
 }
-function fermerClavier(){
+function fermerClavier(annuler = false){
   const box = document.getElementById('clavier-tactile');
   if (box) box.hidden = true;
   const el = CLAVIER_CIBLE;
   CLAVIER_CIBLE = null;
+  const av = CLAVIER_AVANT;
+  CLAVIER_AVANT = null;
+  // croix ou clic à côté du clavier : la saisie non validée est annulée
+  if (annuler && av && av.el === el && el.value !== av.valeur){
+    el.value = av.valeur;
+    el.dispatchEvent(new Event('input', {bubbles:true}));
+  }
   if (el && document.activeElement === el) el.blur();
 }
 document.addEventListener('focusin', e => {
@@ -1762,7 +2036,7 @@ document.addEventListener('focusout', e => {
     if (!CLAVIER_CIBLE) return;
     const a = document.activeElement;
     if (a === CLAVIER_CIBLE || a?.closest?.('#clavier-tactile')) return;
-    fermerClavier();
+    fermerClavier(true);
   }, 150);
 });
 document.addEventListener('pointerdown', e => {
@@ -1783,9 +2057,9 @@ document.addEventListener('click', e => {
   clavierInserer(txt);
   if (CLAVIER_MAJ && t.length === 1){ CLAVIER_MAJ = false; rendreClavier(); }
 });
-document.getElementById('clavier-fermer')?.addEventListener('click', fermerClavier);
+document.getElementById('clavier-fermer')?.addEventListener('click', () => fermerClavier(true));
 const SLOTS = ['gauche1','gauche2','gauche3','gauche4','accueil','plan'];
-const POLICES = ['Inter','Segoe UI','Roboto','Arial','Calibri','Verdana','Trebuchet MS','Georgia'];
+const POLICES = ['Verdana','Segoe UI','Georgia','Trebuchet MS','Calibri','Cambria','Arial','Courier New'];
 let ETAT = null;
 let BROUILLON = null;   // {cartes, ordre, emplacements, layout, theme, plan} pendant l'édition
 let FOND_APERCU = null; // URL locale de l'image choisie, avant Enregistrer
@@ -1970,16 +2244,17 @@ function carteHTML(c, titre){
     const total = l.total ?? 0;
     const motPieces = `lumière${n > 1 ? 's' : ''} allumée${n > 1 ? 's' : ''}`;
     return `<section class="carte accueil">
-      <div><div class="a-temp">${fr(m.temperature)}°</div>
-           <div class="a-cond">${echapper(m.etat || '-')}</div>
-           <div class="a-vent">vent ${fr(m.vent)} km/h</div></div>
-      <div><div class="a-bonjour">${bonjour}</div></div>
-      <div><div class="a-heure">${heure}</div>
-           <div class="a-date">${echapper(date)}</div></div>
+      <div><div class="a-temp" data-piece="temp">${fr(m.temperature)}°</div>
+           <div class="a-cond" data-piece="cond">${echapper(m.etat || '-')}</div>
+           <div class="a-vent" data-piece="vent">vent ${fr(m.vent)} km/h</div></div>
+      <div><div class="a-bonjour" data-piece="bonjour">${bonjour}</div></div>
+      <div><div class="a-heure" data-piece="heure">${heure}</div>
+           <div class="a-date" data-piece="date">${echapper(date)}</div></div>
       <div class="a-tempo">
-        <div class="a-t-gauche">Tempo <b class="tempo-${echapper(couleur)}">${echapper(tempo.jour || '-')}</b></div>
-        <div class="a-t-milieu">${total ? `<b>${n}</b> ${motPieces}` : ''}</div>
-        <div class="a-t-demain"><em>demain</em> <b class="tempo-${echapper((tempo.demain || '').toLowerCase())}">${echapper(tempo.demain || '-')}</b></div>
+        <i class="a-ligne" data-piece="ligne"></i>
+        <div class="a-t-gauche" data-piece="tempo-jour">Tempo <b class="tempo-${echapper(couleur)}">${echapper(tempo.jour || '-')}</b></div>
+        <div class="a-t-milieu" data-piece="tempo-milieu">${total ? `<b>${n}</b> ${motPieces}` : ''}</div>
+        <div class="a-t-demain" data-piece="tempo-demain"><em>Demain</em> <b class="${(() => { const d = String(tempo.demain ?? '').trim(); const vide = !d || /^(unavailable|indisponible|inconnu|unknown|-+)$/i.test(d); return vide ? '' : 'tempo-' + echapper(d.toLowerCase()); })()}">${(() => { const d = String(tempo.demain ?? '').trim(); return /^(unavailable|indisponible|inconnu|unknown|-+)$/i.test(d) ? '--' : (d || '--'); })()}</b></div>
       </div>
     </section>`;
   }
@@ -1997,9 +2272,9 @@ function carteHTML(c, titre){
     const prev = e.prevision !== null && e.prevision !== undefined ? `prévision ${fr(e.prevision, 1)} kWh` : '';
     const wNeg = Number(String(e.w ?? '').replace(',', '.')) < 0;
     return `<section class="carte c-energy">${t}
-      <div class="kwh${wNeg ? ' negatif' : ''}"><b>${fr(e.w, 0)}</b><span>W</span></div>
-      <div class="sub">${[sol, prev].filter(Boolean).join(' · ') || '-'}</div>
-      <div class="chart">${bars}</div>
+      <div class="kwh${wNeg ? ' negatif' : ''}" data-piece="kwh"><b>${fr(e.w, 0)}</b><span>W</span></div>
+      <div class="sub" data-piece="sub">${[sol, prev].filter(Boolean).join(' · ') || '-'}</div>
+      <div class="chart" data-piece="chart">${bars}</div>
     </section>`;
   }
   if (c.type === 'agenda'){
@@ -2012,11 +2287,14 @@ function carteHTML(c, titre){
     const sansTempo = !optionsEffectives('agenda').tempo_programme;
     const jour = jours[0];
     const tempoCarte = jour && jour.tempo && !sansTempo ? ' t-' + echapper(jour.tempo) : '';
+    // la pastille du jour et la liste des tâches sont deux pièces directes de
+    // la carte : la pastille est un objet redimensionnable (police comprise),
+    // ses textes gardent les rôles et suivent le curseur de la carte
+    const modePastille = String(optionsEffectives('agenda').pastille || 'jour');
     const corps = jour
-      ? `<div class="ag-une${jour.aujourdhui ? ' on' : ''}">` +
-        pastilleJourHTML(jour) +
-        `<div class="ag-une-taches">${(jour.evenements || []).map(evenementHTML).join('') ||
-          '<div class="agj-vide">Rien de prévu</div>'}</div></div>`
+      ? pastilleAgendaHTML(jour, modePastille) +
+        `<div class="ag-une-taches" data-piece="taches">${(jour.evenements || []).map(evenementHTML).join('') ||
+          '<div class="agj-vide">Rien de prévu</div>'}</div>`
       : '<div class="agj-vide">Rien de prévu</div>';
 
     return `<section class="carte a-semaine${tempoCarte}">${t}${corps}</section>`;
@@ -2055,17 +2333,17 @@ function carteHTML(c, titre){
       v.km ? `${v.km} km` : '',
     ].filter(Boolean).join(' · ');
     const srcPhoto = v.image_url || v.image || '';
-    const silhouette = `<svg class="veh-img veh-vierge"${srcPhoto ? ' style="display:none"' : ''} viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l1.5-4.5h11L19 11m-1.5 5a1.5 1.5 0 0 1-1.5-1.5 1.5 1.5 0 0 1 1.5-1.5 1.5 1.5 0 0 1 1.5 1.5 1.5 1.5 0 0 1-1.5 1.5m-11 0A1.5 1.5 0 0 1 6 14.5 1.5 1.5 0 0 1 7.5 13 1.5 1.5 0 0 1 9 14.5 1.5 1.5 0 0 1 7.5 16m11.5-9l-2-5H7L5 7a3 3 0 0 0-3 3v8h2a3 3 0 0 0 6 0h4a3 3 0 0 0 6 0h2v-8a3 3 0 0 0-3-3z"/></svg>`;
-    const image = (srcPhoto ? `<img class="veh-img" src="${echapper(srcPhoto)}" alt="">` : '') + silhouette;
+    const silhouette = `<svg class="veh-img veh-vierge" data-piece="media"${srcPhoto ? ' style="display:none"' : ''} viewBox="0 0 24 24" aria-hidden="true"><path d="M5 11l1.5-4.5h11L19 11m-1.5 5a1.5 1.5 0 0 1-1.5-1.5 1.5 1.5 0 0 1 1.5-1.5 1.5 1.5 0 0 1 1.5 1.5 1.5 1.5 0 0 1-1.5 1.5m-11 0A1.5 1.5 0 0 1 6 14.5 1.5 1.5 0 0 1 7.5 13 1.5 1.5 0 0 1 9 14.5 1.5 1.5 0 0 1 7.5 16m11.5-9l-2-5H7L5 7a3 3 0 0 0-3 3v8h2a3 3 0 0 0 6 0h4a3 3 0 0 0 6 0h2v-8a3 3 0 0 0-3-3z"/></svg>`;
+    const image = (srcPhoto ? `<img class="veh-img" data-piece="photo" src="${echapper(srcPhoto)}" alt="">` : '') + silhouette;
     return `<section class="carte veh${classe}${v.en_charge ? ' charge' : ''}">
       ${image}
       <div class="veh-corps">
-        <div class="veh-nom">${echapper(v.nom || 'Véhicule')}</div>
-        <div class="veh-soc"><b>${soc === null ? '-' : echapper(v.soc || String(Math.round(soc)))}</b><span>%</span></div>
-        <div class="veh-etat">${ico}<span>${etat}</span></div>
-        ${sous ? `<div class="veh-sous">${echapper(sous)}</div>` : ''}
+        <div class="veh-nom" data-piece="nom">${echapper(v.nom || 'Véhicule')}</div>
+        <div class="veh-soc" data-piece="soc"><b>${soc === null ? '-' : echapper(v.soc || String(Math.round(soc)))}</b><span>%</span></div>
+        <div class="veh-etat" data-piece="etat">${ico}<span>${etat}</span></div>
+        ${sous ? `<div class="veh-sous" data-piece="sous">${echapper(sous)}</div>` : ''}
       </div>
-      <div class="veh-bar"><i style="width:${pct}%"></i>${marque}</div>
+      <div class="veh-bar" data-piece="bar"><i style="width:${pct}%"></i>${marque}</div>
     </section>`;
   }
   if (c.type === 'boutons'){
@@ -2080,8 +2358,8 @@ function carteHTML(c, titre){
       </button>`;
     }).join('');
     return `<section class="carte carte-cmds"><h2>${echapper(titre || (genre === 'prises' ? 'Prises' : 'Lampes'))}</h2>
-      <div class="sous">${echapper(c.sous || '')}</div>
-      <div class="cmds">${boutons || '<div class="vide">Aucun appareil détecté.</div>'}</div>
+      <div class="sous" data-piece="sous">${echapper(c.sous || '')}</div>
+      <div class="cmds" data-piece="cmds">${boutons || '<div class="vide">Aucun appareil détecté.</div>'}</div>
     </section>`;
   }
   if (c.type === 'piles'){
@@ -2103,8 +2381,8 @@ function carteHTML(c, titre){
       ? `${piles.length} capteur${piles.length > 1 ? 's' : ''} à pile${faibles ? ` · ${faibles} sous le seuil` : ''}`
       : 'aucune pile détectée';
     return `<section class="carte"><h2>${echapper(titre || 'Piles')}</h2>
-      <div class="sous">${echapper(sous)}</div>
-      <div class="piles">${rows || '<div class="vide">Aucune entité à pile.</div>'}</div>
+      <div class="sous" data-piece="sous">${echapper(sous)}</div>
+      <div class="piles" data-piece="piles">${rows || '<div class="vide">Aucune entité à pile.</div>'}</div>
     </section>`;
   }
   if (c.type === 'maison'){
@@ -2130,24 +2408,24 @@ function carteHTML(c, titre){
         ${f.detail ? `<small>${detailMaison(f)}</small>` : ''}
       </div>`;
     }).join('');
-    return `<section class="carte">${t}<div class="feed">${rows || '<div class="vide">Rien à signaler</div>'}</div></section>`;
+    return `<section class="carte">${t}<div class="feed" data-piece="feed">${rows || '<div class="vide">Rien à signaler</div>'}</div></section>`;
   }
   if (c.type === 'valeur'){
     const lignes = (c.lignes || []).map(([k,v]) =>
       `<div class="ligne"><b>${echapper(k)}</b><span>${echapper(v)}</span></div>`).join('');
     return `<section class="carte">${t}
-      <div class="gros">${echapper(c.gros || '-')}</div>
-      <div class="sous">${echapper(c.sous || '')}</div>
-      ${lignes ? `<div class="lignes">${lignes}</div>` : ''}
-      ${c.note ? `<div class="note">${echapper(c.note)}</div>` : ''}
+      <div class="gros" data-piece="gros">${echapper(c.gros || '-')}</div>
+      <div class="sous" data-piece="sous">${echapper(c.sous || '')}</div>
+      ${lignes ? `<div class="lignes" data-piece="lignes">${lignes}</div>` : ''}
+      ${c.note ? `<div class="note" data-piece="note">${echapper(c.note)}</div>` : ''}
     </section>`;
   }
   if (c.type === 'liste'){
     const lignes = (c.lignes || []).map(([k,v]) =>
       `<div class="ligne"><b>${echapper(k)}</b><span>${echapper(v)}</span></div>`).join('');
     return `<section class="carte">${t}
-      ${c.sous ? `<div class="sous">${echapper(c.sous)}</div>` : ''}
-      <div class="lignes">${lignes || '<div class="vide">rien à afficher</div>'}</div>
+      ${c.sous ? `<div class="sous" data-piece="sous">${echapper(c.sous)}</div>` : ''}
+      <div class="lignes" data-piece="lignes">${lignes || '<div class="vide">rien à afficher</div>'}</div>
     </section>`;
   }
   if (c.type === 'plan'){
@@ -2247,6 +2525,9 @@ document.addEventListener('click', e => {
 /* ---------------- pages : grilles de cartes 20 × 20 ---------------- */
 let MODE_GRILLE = false;
 let MODE_ELEMENTS = false;   // placement des titres/chiffres à l'intérieur des cartes
+let MODE_CARTE = null;       // type de la carte en cours de modification (plein écran, façon plan)
+let ZOOM_CARTE = 1;          // échelle d'affichage de la carte en modification
+let CARTE_TAILLE = null;     // {l, h} taille réelle de la carte à l'entrée
 let SELECTION_CARTE = null;
 
 /* ---------------- citations ---------------- */
@@ -2481,10 +2762,10 @@ function carteCitation(titre){
   return `<section class="carte carte-citation">
     <h2>${echapper(titre || 'Citation du jour')}</h2>
     <div class="cit">
-      <p class="cit-texte">${echapper(c.texte)}</p>
+      <p class="cit-texte" data-piece="texte">${echapper(c.texte)}</p>
       <div class="cit-bas">
-        <span class="cit-auteur">${echapper(c.auteur)}</span>
-        <button class="cit-autre" data-citation-autre title="Autre citation">↻ Autre</button>
+        <span class="cit-auteur" data-piece="auteur">${echapper(c.auteur)}</span>
+        <button class="cit-autre" data-piece="autre" data-citation-autre title="Autre citation">↻ Autre</button>
       </div>
     </div></section>`;
 }
@@ -2497,9 +2778,20 @@ function ajusterCitation(carte){
   if (!p || !zone) return;
   p.style.fontSize = '';
   if (window.innerWidth <= 820) return;   // sur mobile la carte grandit avec le texte
-  let taille = parseFloat(getComputedStyle(p).fontSize) || 20;
+  // La taille vient de la police naturelle (clamp sur la largeur de la carte)
+  // multipliée par le facteur sc du mode « placement des éléments », puis on
+  // réduit juste ce qu'il faut pour que le texte tienne dans le cadre. Avant,
+  // le facteur était appliqué APRÈS l'ajustement : un cadre agrandi à la souris
+  // (sc > 1) faisait sortir la citation du cadre.
+  const sc = Math.max(0.3, Math.min(3, parseFloat(p.dataset.sc) || 1));
+  const base = parseFloat(getComputedStyle(p).fontSize) || 20;
+  let taille = Math.max(12, base * sc);
+  p.style.fontSize = taille + 'px';
+  // La pièce a un cadre fixe (largeur et hauteur en % de la carte) et
+  // `overflow:hidden` : c'est ELLE qui déborde quand la police est trop grande.
+  const deborde = () => p.scrollHeight > p.clientHeight + 1 || p.scrollWidth > p.clientWidth + 1;
   let garde = 0;
-  while (zone.scrollHeight > zone.clientHeight + 1 && taille > 12 && garde++ < 60){
+  while (deborde() && taille > 12 && garde++ < 80){
     taille -= 1;
     p.style.fontSize = taille + 'px';
   }
@@ -2527,6 +2819,12 @@ function ajusterPiles(carte){
     taille -= 0.5;
     zone.style.fontSize = taille + 'px';
   }
+  // même règle que la citation : la taille choisie à la main multiplie l'ajustée
+  const sc = parseFloat(zone.dataset.sc) || 1;
+  if (sc !== 1){
+    const base = parseFloat(getComputedStyle(zone.parentElement).fontSize) || 16;
+    zone.style.fontSize = (taille / base * sc).toFixed(3) + 'em';
+  }
 }
 
 function ajusterCitations(racine){
@@ -2553,15 +2851,15 @@ function ajusterCartesVariables(racine){
 function carteCourbe(titre){
   return `<section class="carte e-courbe">
     <div class="entete-courbe"><h2>${echapper(titre || 'Consommation et production')}</h2></div>
-    <div class="zone-courbe">
-      <span class="sous jour-libelle" id="jour-libelle">-</span>
+    <div class="zone-courbe" data-piece="graphique">
       <div class="courbe" id="chart-jour"></div>
       <button class="fleche-jour" id="jour-avant" aria-label="Jour précédent" title="Jour précédent">
         <svg viewBox="0 0 24 24"><path d="M15.5 5.5 L9 12 L15.5 18.5"/></svg></button>
       <button class="fleche-jour" id="jour-apres" aria-label="Jour suivant" title="Jour suivant">
         <svg viewBox="0 0 24 24"><path d="M8.5 5.5 L15 12 L8.5 18.5"/></svg></button>
     </div>
-    <div class="legend">
+    <span class="sous jour-libelle" id="jour-libelle" data-piece="date"><span class="jour-texte">-</span></span>
+    <div class="legend" data-piece="legende">
       <span><i class="puce conso"></i>consommé (réseau)</span>
       <span><i class="puce auto"></i>depuis le solaire</span>
       <span><i class="puce inj"></i>injecté au réseau</span>
@@ -2572,25 +2870,25 @@ function carteCourbe(titre){
 function carteJournee(titre){
   return `<section class="carte"><h2>${echapper(titre || 'Journée')}</h2>
     <div class="valeurs">
-      <div class="valeur conso"><b id="vj-conso">-</b><span>kWh consommés au réseau</span></div>
-      <div class="valeur auto"><b id="vj-auto">-</b><span>kWh depuis le solaire</span></div>
-      <div class="valeur inj"><b id="vj-injecte">-</b><span id="lib-injecte">kWh injectés au réseau</span>
+      <div class="valeur conso" data-piece="conso"><b id="vj-conso">-</b><span>kWh consommés au réseau</span></div>
+      <div class="valeur auto" data-piece="auto"><b id="vj-auto">-</b><span>kWh depuis le solaire</span></div>
+      <div class="valeur inj" data-piece="injecte"><b id="vj-injecte">-</b><span id="lib-injecte">kWh injectés au réseau</span>
         <em class="rachat" id="vj-rachat" hidden></em></div>
-      <div class="valeur prev"><b id="vj-prev">-</b><span>kWh prévus</span></div>
+      <div class="valeur prev" data-piece="prevu"><b id="vj-prev">-</b><span>kWh prévus</span></div>
     </div></section>`;
 }
 
 function carteReperes(titre){
   return `<section class="carte"><h2>${echapper(titre || 'Repères')}</h2>
-    <div class="direct-now" id="rep-direct">
+    <div class="direct-now" id="rep-direct" data-piece="direct">
       <b id="k-direct">-</b><span>W en direct</span>
       <em id="k-direct-solaire" hidden></em>
     </div>
     <div class="kpis">
-      <div class="kpi"><b id="k-cout">-</b><span id="lib-cout">coût estimé de la journée</span></div>
-      <div class="kpi"><b id="k-demain">-</b><span>Solaire prévu demain</span></div>
+      <div class="kpi" data-piece="cout"><b id="k-cout">-</b><span id="lib-cout">coût estimé de la journée</span></div>
+      <div class="kpi" data-piece="demain"><b id="k-demain">-</b><span>Solaire prévu demain</span></div>
     </div>
-    <div class="rep-bas">
+    <div class="rep-bas" data-piece="plus">
       <div class="agenda" id="tempo-reperes"></div>
       <div class="feed rep-plus" id="reperes-plus"></div>
     </div>
@@ -2736,7 +3034,7 @@ function contenuCarte(page, id){
 }
 
 /* Cartes retirées du produit : un profil ancien peut encore en garder une place. */
-const CARTES_RETIREES = new Set(['presence', 'climat', 'aspirateur', 'medias']);
+const CARTES_RETIREES = new Set(['presence', 'climat', 'aspirateur', 'medias', 'meteo', 'tempo']);
 
 function cartesDe(page){
   const tiroirOuvert = document.getElementById('tiroir')?.classList.contains('on');
@@ -2767,54 +3065,367 @@ function positionsDe(id){
   return defaut ? JSON.parse(JSON.stringify(defaut)) : null;
 }
 
+/* Taille de la carte pour laquelle la disposition a été posée. Les positions sont
+   en % de la carte, mais la police est en px : rapportée à cette taille, elle
+   suit la carte pour que la carte garde ses proportions à toute taille d'écran.
+   0 = pas de référence connue (anciennes dispositions) : la police ne suit pas. */
+function refCarteDe(id){
+  const cartes = sourceCartes();
+  const c = cartes[id] || cartes[typeDe(id)] || {};
+  const o = c.options || {};
+  return {l: Number(o.refLargeur) || 0, h: Number(o.refHauteur) || 0};
+}
+
+/* Pose la référence de taille d'une carte (sa taille à l'écran où elle est
+   affichée) sur une disposition qui n'en a pas encore. */
+function poserRefCarte(id, l, h){
+  const cartes = sourceCartes();
+  const c = cartes[id] || cartes[typeDe(id)];
+  if (!c || !l || !h) return;
+  c.options = c.options || {};
+  if (!(Number(c.options.refLargeur) > 0) && !(Number(c.options.refHauteur) > 0)){
+    c.options.refLargeur = l;
+    c.options.refHauteur = h;
+  }
+}
+
+/* Les positions en % sont calculées pour la taille d'un grand écran : sous
+   820 px la page repasse au flux (une carte par ligne, hauteur naturelle). */
+function grandEcran(){
+  return !window.matchMedia('(max-width: 820px)').matches;
+}
+
+/* Une « pièce » est un élément marqué data-piece dans le gabarit de la carte :
+   un chiffre, une ligne, un graphique, une image. À défaut, les enfants directs
+   servent de pièces avec leur rang pour clé (ancien modèle, conservé pour les
+   cartes non marquées). */
+function piecesDeCarte(carte){
+  const marquees = [...carte.querySelectorAll('[data-piece]')];
+  if (marquees.length){
+    // les titres de carte sont des pièces comme les autres (sauf s'ils sont
+    // déjà dans un conteneur marqué)
+    const titres = [...carte.querySelectorAll('.ag-tete, .entete-courbe, h2')]
+      .filter(t => !(t.tagName === 'H2' && t.closest('.ag-tete, .entete-courbe')))
+      .filter(t => !t.closest('[data-piece]'));
+    const liste = titres.map((el, i) => ({cle: i ? 'titre' + i : 'titre', el}));
+    return [...liste, ...marquees.map(el => ({cle: el.dataset.piece, el}))];
+  }
+  return [...carte.children].map((el, i) => ({cle: String(i), el}));
+}
+
+/* Référentiel d'une pièce : le premier ancêtre positionné. Les pourcentages
+   enregistrés sont ceux de la carte, on les convertit pour ce référentiel. */
+function referentielDe(el, carte){
+  let n = el.parentElement;
+  while (n && n !== carte){
+    const p = getComputedStyle(n).position;
+    if (p === 'absolute' || p === 'relative' || p === 'fixed' || p === 'sticky') return n;
+    n = n.parentElement;
+  }
+  return carte;
+}
+
+function boiteDe(ref){
+  const r = ref.getBoundingClientRect();
+  const c = getComputedStyle(ref);
+  return {
+    gauche: r.left + (parseFloat(c.borderLeftWidth) || 0),
+    haut: r.top + (parseFloat(c.borderTopWidth) || 0),
+    largeur: ref.clientWidth,
+    hauteur: ref.clientHeight,
+  };
+}
+
+/* % de la carte -> % du référentiel */
+function pourcentRef(valeur, carte, ref, axe){
+  if (ref === carte) return valeur;
+  const c = boiteDe(carte), r = boiteDe(ref);
+  const tailleR = axe === 'x' ? r.largeur : r.hauteur;
+  if (!tailleR) return valeur;
+  const tailleC = axe === 'x' ? c.largeur : c.hauteur;
+  const origineC = axe === 'x' ? c.gauche : c.haut;
+  const origineR = axe === 'x' ? r.gauche : r.haut;
+  return (origineC + valeur / 100 * tailleC - origineR) / tailleR * 100;
+}
+
+function longueurRef(valeur, carte, ref, axe){
+  if (ref === carte) return valeur;
+  const c = boiteDe(carte), r = boiteDe(ref);
+  const tailleR = axe === 'x' ? r.largeur : r.hauteur;
+  const tailleC = axe === 'x' ? c.largeur : c.hauteur;
+  return tailleR ? valeur * tailleC / tailleR : valeur;
+}
+
+/* Pose une pièce : position, taille et facteur de police, tous enregistrés en %
+   de la carte et convertis pour le référentiel réel de la pièce. */
+function poserPiece(el, carte, p){
+  // Carte accueil : le cadre invisible épouse le texte (largeur et hauteur
+  // automatiques, texte sur une ligne) ; les autres cartes gardent leur cadre
+  // en % quand la position en a un. Seul le filet `.a-ligne` garde sa largeur.
+  const accueil = carte.dataset.harmonise === '1';
+  const gardeTaille = !accueil || el.matches('.a-ligne');
+  poserStylePiece(el, carte, p[0], p[1],
+    gardeTaille && p.length > 2 ? p[2] : null,
+    gardeTaille && p.length > 3 ? p[3] : null);
+  const sc = (p.length > 4 && p[4]) ? p[4] : 1;
+  el.dataset.sc = accueil ? 1 : sc;
+  // la pastille du jour grossit ses polices avec sa boîte (facteur sc)
+  if (el.matches('.ag-une-pastille')) el.style.setProperty('--p-sc', String(sc));
+  // La taille du texte vient des variables --tN de la carte (rôles du thème ×
+  // rapport de carte × curseur « Taille du texte ») : plus de police px par pièce.
+  const gId = (carte.closest('.carte-g') || {}).dataset?.id || '';
+  const enEd = MODE_ELEMENTS || (MODE_CARTE && typeDe(gId) === MODE_CARTE);
+  if (enEd && pieceResizable(el, gId)) el.classList.add('piece-objet');
+}
+
+/* Un objet non textuel (image, graphique, barre, bouton, conteneur de liste…)
+   garde la main sur sa taille dans l'éditeur ; un texte pur (feuille sans bloc
+   enfant) prend sa taille du rôle et du curseur, sans redimensionnement. */
+function pieceResizable(el, gId){
+  const t = typeDe(gId);
+  if (t === 'accueil' || t === 'plan') return false;
+  if (el.matches('img, svg, canvas, video, input, button, .ag-une-pastille, .legend')) return true;
+  const blocs = [...el.children].some(c => !['B', 'STRONG', 'EM', 'I', 'SMALL', 'SPAN', 'BR'].includes(c.tagName));
+  if (blocs) return true;
+  return !(el.textContent || '').trim();
+}
+
+/* Une pièce qui déborde de son cadre (carte rétrécie, texte agrandi) descend
+   par paliers jusqu'à tenir : c'est le seul cas où elle rétrécit. */
+function retenirTexte(cibles, bases, sc){
+  const el = cibles[0];
+  let px = bases.map(v => v * (sc || 1));
+  const poser = () => cibles.forEach((x, i) => {
+    if (bases[i]) x.style.fontSize = px[i].toFixed(1) + 'px';
+  });
+  poser();   // la taille suit le geste même quand rien ne déborde
+  let garde = 0;
+  while ((el.scrollWidth > el.clientWidth + 2 || el.scrollHeight > el.clientHeight + 2)
+         && px[0] > 7 && garde++ < 40){
+    px = px.map(v => v * 0.94);
+    poser();
+  }
+}
+
+function poserStylePiece(el, carte, x, y, w, h){
+  const ref = referentielDe(el, carte);
+  el.style.position = 'absolute';
+  el.style.gridColumn = 'auto';   // sinon la zone de grille sert de repère
+  el.style.gridRow = 'auto';
+  el.style.left = pourcentRef(x, carte, ref, 'x').toFixed(3) + '%';
+  el.style.top = pourcentRef(y, carte, ref, 'y').toFixed(3) + '%';
+  if (w !== null) el.style.width = longueurRef(w, carte, ref, 'x').toFixed(3) + '%';
+  if (h !== null) el.style.height = longueurRef(h, carte, ref, 'y').toFixed(3) + '%';
+}
+
+function effacerStylesPiece(el){
+  el.style.position = '';
+  el.style.left = '';
+  el.style.top = '';
+  el.style.width = '';
+  el.style.height = '';
+  el.style.fontSize = '';
+  el.style.padding = '';
+  delete el.dataset.sc;
+  // les enfants qui imposent leur taille (chiffre d'un kwh, d'un « N lumières »)
+  // avaient reçu une police en px : sans cela elle survivrait au retour au flux
+  el.querySelectorAll('b, strong, em, i, small, span').forEach(x => { x.style.fontSize = ''; });
+}
+
 function appliquerPositionsCartes(el){
   el.querySelectorAll('.carte-g').forEach(g => {
     const id = g.dataset.id;
     if (typeDe(id) === 'plan') return;                 // le plan a son propre éditeur
     const carte = g.querySelector('.carte');
     if (!carte) return;
+    // mise en scène AVANT de poser les pièces : le rapport d'échelle des
+    // polices se mesure sur la taille réelle de la carte (sinon il tombe faux)
+    if (MODE_CARTE && typeDe(id) === MODE_CARTE) appliquerSceneCarte(el);
+    // multiplicateur de texte de la carte (curseur « Taille du texte » de son volet)
+    if (typeDe(id) === 'accueil') carte.dataset.harmonise = '1';
+    carte.dataset.texte = String(Number(optionsEffectives(typeDe(id)).texte) || 1);
     // même placement dans les deux modes : édition et visu doivent s'accorder
-    // Titre masqué : les positions enregistrées ont été prises AVEC le titre,
-    // elles laisseraient un trou en haut de la carte. On rend la carte au flux
-    // normal pour que le contenu occupe l'espace libéré.
     const sansTitre = !!optionsEffectives(typeDe(id)).sans_titre;
-    let pos = sansTitre ? null : positionsDe(id);
-    if (!pos && MODE_ELEMENTS && BROUILLON && !sansTitre){
-      // première entrée en modification : on fige la disposition existante pour
-      // que les éléments ne sautent pas, et qu'ils restent déplaçables ensuite
-      pos = capturerPositions(carte);
-      const type = typeDe(id);
-      const entree = BROUILLON.cartes[type] =
-        BROUILLON.cartes[type] || {actif: true, options: {}};
-      entree.options = entree.options || {};
-      entree.options.positions = pos;
+    const pieces = piecesDeCarte(carte);
+    const nommees = pieces.some(x => x.el.dataset.piece);
+    if (nommees) carte.dataset.pieces = '1';
+    const refCarte = refCarteDe(id);
+    carte._refLargeur = refCarte.l;
+    carte._refHauteur = refCarte.h;
+    let pos = grandEcran() ? positionsDe(id) : null;
+    // une disposition sans référence (antérieure à la règle) prend la taille de
+    // la carte à ce premier affichage ; « Enregistrer » la rend définitive
+    if (!BROUILLON && pos && !refCarte.l && carte.clientWidth > 0 && carte.clientHeight > 0){
+      poserRefCarte(id, Math.round(carte.clientWidth), Math.round(carte.clientHeight));
+      carte._refLargeur = Math.round(carte.clientWidth);
+      carte._refHauteur = Math.round(carte.clientHeight);
+    }
+    appliquerEchelleTexteCarte(carte, typeDe(id));
+    if (pos) pos = Object.assign({}, pos);   // jamais modifier l'objet du profil
+    // ancienne entrée de la ligne de séparation (posée en 0,0 sur la carte) :
+    // en affichage on la laisse au flux, la prochaine modification la recale
+    const pl = pos && pos['ligne'];
+    if (!MODE_ELEMENTS && Array.isArray(pl)
+        && pl[0] === 0 && pl[1] === 0 && pl[2] === 100 && pl[3] === 1){
+      delete pos['ligne'];
+    }
+    // Reprise de disposition : les clés enregistrées ne correspondent plus aux
+    // pièces (gabarit enrichi de pièces nommées, titre masqué après coup, pièce
+    // nouvelle). En modification seulement, on reprend la disposition réelle.
+    const incomplet = pos && (
+      Object.keys(pos).some(k => !pieces.some(x => x.cle === k))
+      || (nommees && !Object.keys(pos).length)
+      || (!nommees && sansTitre && Array.isArray(pos['0']))
+      || pieces.some(({cle, el}) => {
+        const b = el.getBoundingClientRect();
+        return b.width > 1 && !(cle in pos);
+      })
+    );
+    if (pos && BROUILLON && incomplet
+        && (MODE_ELEMENTS || (MODE_CARTE && typeDe(id) === MODE_CARTE))){
+      pos = capturerEtGarderEchelles(carte, pos);
+      assurerCarte(id).positions = pos;
     }
     carte.classList.toggle('carte-libre', !!pos);
+
+    // bouton de réinitialisation, à côté de la carte : il n'entre pas dans ses enfants
+    const bouton = g.querySelector('.reset-el');
+    if (MODE_ELEMENTS && pos && typeDe(id) !== 'accueil'){
+      if (!bouton){
+        const b = document.createElement('button');
+        b.className = 'reset-el';
+        b.dataset.resetEl = '1';
+        b.textContent = '↺';
+        b.title = 'Réinitialiser la disposition de cette carte';
+        g.appendChild(b);
+      }
+    } else if (bouton){
+      bouton.remove();
+    }
+
     if (!pos){
       // retour au flux : effacer les styles posés lors d'un affichage précédent
-      if (carte.classList.contains('carte-libre') === false){
-        [...carte.children].forEach(enfant => {
-          enfant.style.position = '';
-          enfant.style.left = '';
-          enfant.style.top = '';
-          enfant.style.width = '';
-          enfant.style.height = '';
-        });
-      }
+      pieces.forEach(({el}) => effacerStylesPiece(el));
+      [...carte.children].forEach(effacerStylesPiece);
       return;
     }
-    [...carte.children].forEach((enfant, i) => {
-      const p = pos[String(i)];
+
+    // Disposition enregistrée avant les pièces nommées : on garde l'ancien
+    // rendu (enfants directs posés) jusqu'à la prochaine entrée en
+    // modification, qui la convertira en pièces sans changer l'allure.
+    const anciennesCles = Object.keys(pos);
+    if (nommees && !MODE_ELEMENTS && anciennesCles.length
+        && anciennesCles.every(k => /^\d+$/.test(k))){
+      [...carte.children].forEach((enfant, i) => {
+        const p = pos[String(i)];
+        if (!Array.isArray(p)) return;
+        poserPiece(enfant, carte, p);
+        enfant.style.margin = '0';       // comme l'ancienne règle .carte-libre > *
+      });
+      // la ligne Tempo ajoutée depuis ne doit pas décaler la bande d'une
+      // disposition de l'ancien modèle : elle se pose en haut de la bande
+      carte.querySelectorAll('.a-tempo > .a-ligne').forEach(l => {
+        l.style.position = 'absolute'; l.style.left = '0'; l.style.right = '0'; l.style.top = '0';
+      });
+      return;
+    }
+
+    // Figer les conteneurs qui servent de référentiel (veh-corps, cellules de
+    // la grille d'accueil) avant que leurs enfants ne quittent le flux : sinon
+    // ils se replient à zéro et les pourcentages tomberaient faux.
+    const cb = boiteDe(carte);
+    [...new Set(pieces.map(({el}) => referentielDe(el, carte)))]
+      .filter(ref => ref !== carte)
+      .forEach(ref => {
+        const rb = boiteDe(ref);
+        if (cb.hauteur > 0) ref.style.height = (rb.hauteur / cb.hauteur * 100).toFixed(3) + '%';
+        const part = cb.largeur ? rb.largeur / cb.largeur : 1;
+        if (Math.abs(part - 1) > 0.01) ref.style.width = (part * 100).toFixed(3) + '%';
+      });
+
+    pieces.forEach(({cle, el: enfant}) => {
+      const p = pos[cle];
       if (!Array.isArray(p)) return;
-      enfant.style.position = 'absolute';
-      enfant.style.gridColumn = 'auto';   // sinon la zone de grille sert de repère
-      enfant.style.gridRow = 'auto';
-      enfant.style.left = p[0] + '%';
-      enfant.style.top = p[1] + '%';
-      if (p.length > 2) enfant.style.width = p[2] + '%';
-      if (p.length > 3) enfant.style.height = p[3] + '%';
+      poserPiece(enfant, carte, p);
     });
   });
+}
+
+/* Mise en scène de la carte accueil en modification : la carte garde sa taille
+   réelle (et donc ses proportions), simplement agrandie au centre de la zone
+   de gauche. Les positions restent en % de la carte : ce qu'on voit est ce
+   qu'affichera le dashboard. */
+function appliquerSceneCarte(el){
+  if (!MODE_CARTE || !CARTE_TAILLE) return;
+  const gs = [...el.querySelectorAll('.carte-g')];
+  const g = gs.find(x => typeDe(x.dataset.id) === MODE_CARTE);
+  const carte = g && g.querySelector('.carte');
+  if (!carte) return;
+  // La carte est encore dans la grille normale : c'est là que sa taille
+  // naturelle se lit. Elle peut grandir après l'entrée (calendrier rempli,
+  // données reçues) : on la relit et on recadre le zoom pour que la carte et
+  // ses poignées restent entières à l'écran.
+  const nat = {l: carte.offsetWidth, h: carte.offsetHeight};
+  if (nat.l > 0 && nat.h > 0
+      && (Math.abs(nat.l - CARTE_TAILLE.l) > 2 || Math.abs(nat.h - CARTE_TAILLE.h) > 2)){
+    CARTE_TAILLE = nat;
+    ZOOM_CARTE = Math.round(zoomCarteAjuste() * 100) / 100;
+    const zv = document.getElementById('zoom-val');
+    if (zv) zv.textContent = Math.round(ZOOM_CARTE * 100) + ' %';
+  }
+  // la mise en scène n'arrive qu'après la mesure
+  gs.forEach(x => x.classList.toggle('en-edition', x === g));
+  g.style.bottom = margeBasEditionCarte() + 'px';
+  carte.style.width = CARTE_TAILLE.l + 'px';
+  carte.style.height = CARTE_TAILLE.h + 'px';
+  carte.style.transform = `scale(${ZOOM_CARTE})`;
+}
+
+/* Tailles de texte d'une carte : les rôles du thème (même échelle pour toutes
+   les cartes), multipliés par le rapport de taille de la carte (taille de
+   référence refLargeur/refHauteur) et par le curseur « Taille du texte » propre
+   à la carte. Posées en variables --tN sur .carte : tout le texte de la carte
+   (y compris dans les conteneurs) suit, sans police px par pièce. */
+function appliquerEchelleTexteCarte(carte, type){
+  const roles = rolesTypo(type);
+  if (!roles.length) return;
+  const ech = Number(THEME_COURANT && THEME_COURANT.taille) || 1;
+  const styles = (THEME_COURANT && THEME_COURANT.styles) || {};
+  const rl = Number(carte._refLargeur) || 0, rh = Number(carte._refHauteur) || 0;
+  let ratio = 1;
+  if (rl > 0 && rh > 0 && carte.clientWidth > 0 && carte.clientHeight > 0)
+    ratio = Math.min(carte.clientWidth / rl, carte.clientHeight / rh);
+  const multi = Number(optionsEffectives(type).texte) || 1;
+  roles.forEach(r => {
+    const st = STYLES_TEXTE.find(x => x.cle === r);
+    const base = (styles[r] && Number(styles[r].taille) > 0) ? Number(styles[r].taille) : (st ? st.defaut : 12);
+    carte.style.setProperty('--' + r, (base * ech * ratio * multi).toFixed(2) + 'px');
+  });
+}
+
+/* Boîte d'une pièce : pour une ligne de texte, c'est la boîte du texte
+   (Range), pas celle du bloc qui peut être pleine largeur. Un conteneur avec
+   des blocs garde sa boîte. */
+function boitePiece(el){
+  if (el.matches('img, svg, canvas, video, input, button, .a-ligne')) return el.getBoundingClientRect();
+  // un paragraphe ou une liste se mesure sur son bloc : réduire à la largeur
+  // du texte le ferait passer à la ligne
+  if (el.matches('.cit-texte, .feed, .piles, .chart, .zone-courbe, .ecole, .devoirs-liste, .week, .ag-une-pastille, .ag-une-taches, .legend, .cmds, .lignes, .valeurs, .rep-bas, .kpis, .kpi'))
+    return el.getBoundingClientRect();
+  const blocs = [...el.children].some(c => !['B', 'STRONG', 'EM', 'I', 'SMALL', 'SPAN', 'BR'].includes(c.tagName));
+  if (!blocs && (el.textContent || '').trim()){
+    try {
+      const r = document.createRange();
+      r.selectNodeContents(el);
+      const b = r.getBoundingClientRect();
+      // 8 px de marge : arrondi au dixième de pour cent et pseudo-guillemets
+      // ne doivent pas faire passer le texte à la ligne
+      if (b.width > 1 && b.height > 1){
+        return {left: b.left - 3, top: b.top - 2, width: b.width + 8, height: b.height + 4};
+      }
+    } catch (_) { /* nœuds non mesurables */ }
+  }
+  return el.getBoundingClientRect();
 }
 
 function capturerPositions(carte){
@@ -2825,21 +3436,32 @@ function capturerPositions(carte){
   const w = carte.clientWidth, h = carte.clientHeight;
   const pos = {};
   if (w <= 0 || h <= 0) return pos;
-  [...carte.children].forEach((enfant, i) => {
-    const e = enfant.getBoundingClientRect();
-    if (!e.width) return;
+  piecesDeCarte(carte).forEach(({cle, el}) => {
+    const e = boitePiece(el);
+    if (e.width < 1) return;
     const y = Math.round((e.top - r.top - bt) / h * 1000) / 10;
+    const hh = Math.max(1, Math.round(e.height / h * 1000) / 10);
     if (e.width >= w - 2){
       // bandeau pleine largeur : on le recolle aux bords de la carte
-      pos[String(i)] = [0, y, 100, Math.round(e.height / h * 1000) / 10];
+      pos[cle] = [0, y, 100, hh];
       return;
     }
-    pos[String(i)] = [
+    pos[cle] = [
       Math.round((e.left - r.left - bl) / w * 1000) / 10,
       y,
       Math.round(e.width / w * 1000) / 10,
-      Math.round(e.height / h * 1000) / 10,
+      hh,
     ];
+  });
+  return pos;
+}
+
+function capturerEtGarderEchelles(carte, anciennes){
+  // Une reprise de disposition garde les tailles de police déjà choisies.
+  const pos = capturerPositions(carte);
+  Object.keys(anciennes || {}).forEach(k => {
+    const a = (anciennes || {})[k];
+    if (Array.isArray(a) && Array.isArray(pos[k]) && a[4] !== undefined) pos[k][4] = a[4];
   });
   return pos;
 }
@@ -2852,18 +3474,71 @@ function assurerCarte(id){
 }
 
 function entrerPlacementElements(){
+  if (!grandEcran()){ MODE_ELEMENTS = false; return; }
   if (MODE_GRILLE) quitterEditionGrille();
   MODE_ELEMENTS = true;
   document.body.classList.add('placement-elements');
   $('#tiroir').classList.add('escamote');   // le volet se ferme pour voir tout le panneau
   const el = document.getElementById('grille-' + PAGE_ACTIVE);
   if (el){
-    // mesurer la disposition naturelle des cartes qui n'en ont pas encore
+    // Reprendre la disposition des cartes dont les clés ne correspondent plus
+    // aux pièces du gabarit : la première entrée en modification fige ce qui
+    // est affiché, une nouvelle pièce ou un titre masqué ne bloque plus rien.
     el.querySelectorAll('.carte-g').forEach(g => {
-      if (g.dataset.id === 'plan' || positionsDe(g.dataset.id)) return;
+      if (typeDe(g.dataset.id) === 'plan') return;
+      if (typeDe(g.dataset.id) === 'accueil') return;   // la carte accueil a son propre éditeur
       const carte = g.querySelector('.carte');
       if (!carte) return;
-      assurerCarte(g.dataset.id).positions = capturerPositions(carte);
+      const o = assurerCarte(g.dataset.id);
+      // la taille de la carte à cet instant devient la référence de sa
+      // disposition : ensuite elle garde ses proportions sur tout écran
+      if ((!o.refLargeur || !o.refHauteur) && carte.clientWidth > 0 && carte.clientHeight > 0){
+        o.refLargeur = Math.round(carte.clientWidth);
+        o.refHauteur = Math.round(carte.clientHeight);
+      }
+      let pos = positionsDe(g.dataset.id) || {};
+      // première entrée après la refonte : les anciens cadres étaient ceux des
+      // blocs (pleine largeur). On les recale une fois sur la boîte du texte,
+      // puis les tailles choisies à la main sont conservées.
+      if (!o.positionsTexte){
+        pos = capturerEtGarderEchelles(carte, pos);
+        o.positions = pos;
+        o.positionsTexte = true;
+      } else {
+        const pieces = piecesDeCarte(carte);
+        const clefs = Object.keys(pos);
+        const manque = !clefs.length
+          || clefs.some(k => !pieces.some(x => x.cle === k))
+          || pieces.some(({cle, el}) => {
+            const b = el.getBoundingClientRect();
+            return b.width > 1 && !clefs.includes(cle);
+          });
+        if (manque){
+          pos = capturerEtGarderEchelles(carte, pos);
+          o.positions = pos;
+        }
+      }
+      // la ligne de séparation avait été enregistrée posée en absolu sur la
+      // carte : une seule reprise, depuis sa place au flux sous le bandeau
+      if (pos['ligne'] && !o.ligneFlux){
+        const ligne = carte.querySelector('[data-piece="ligne"]');
+        if (ligne){
+          const mem = [ligne.style.position, ligne.style.left, ligne.style.top,
+                       ligne.style.width, ligne.style.height];
+          effacerStylesPiece(ligne);
+          const rc = carte.getBoundingClientRect();
+          const cs = getComputedStyle(carte);
+          const bh = carte.clientHeight;
+          const b = ligne.getBoundingClientRect();
+          if (b.width > 1 && bh > 0){
+            const y = Math.round((b.top - rc.top - (parseFloat(cs.borderTopWidth) || 0)) / bh * 1000) / 10;
+            pos['ligne'] = [0, y, 100, Math.max(1, Math.round(b.height / bh * 1000) / 10)];
+          }
+          [ligne.style.position, ligne.style.left, ligne.style.top,
+           ligne.style.width, ligne.style.height] = mem;
+        }
+        o.ligneFlux = true;
+      }
     });
   }
   rendrePage(PAGE_ACTIVE);
@@ -2876,11 +3551,33 @@ function quitterPlacementElements(){
   rendrePage(PAGE_ACTIVE);
 }
 
+const SEUIL_ELEMENTS = 6;   // px : écart sous lequel un bord s'aimante à un autre
+/* grille de la carte accueil en modification (en % de la carte) : 1 % en
+   largeur, 2 % en hauteur, comme la grille du plan ramenée à ce format */
+const GRILLE_ACCUEIL_X = 1;
+const GRILLE_ACCUEIL_Y = 2;
+/* Disposition de référence de la carte accueil, calée sur les tailles
+   harmonisées : grands chiffres et message (t3), textes secondaires (t7).
+   Sert au bouton « Réinitialiser la disposition » et à une carte accueil
+   jamais éditée. Chaque pièce n'a que sa position [x, y] (en % de la carte,
+   coin haut-gauche du texte) : son cadre épouse le texte au rendu. Le filet
+   de séparation (`ligne`) garde en plus sa largeur 100 %. */
+const ACCUEIL_POSITIONS_DEFAUT = {
+  temp: [2, 0.5], bonjour: [30.6, 0.5], heure: [70.7, 0.5],
+  vent: [2, 43.5], date: [70.8, 43.5], cond: [2, 59],
+  ligne: [0, 74.2, 100],
+  'tempo-jour': [1.5, 80.5], 'tempo-milieu': [34.7, 80.5], 'tempo-demain': [74.6, 80.5],
+};
+
 function brancherElements(el){
   if (!el || el.dataset.brancheEl) return;
   el.dataset.brancheEl = '1';
   let drag = null;
   const enfantDe = cible => {
+    // une pièce nommée (chiffre, ligne, image) l'emporte sur son conteneur
+    const piece = cible.closest?.('[data-piece]');
+    const carte = cible.closest?.('.carte');
+    if (piece && carte && carte.contains(piece)) return piece;
     let n = cible;
     while (n && n.parentElement){
       if (n.parentElement.classList.contains('carte-libre')) return n;
@@ -2888,49 +3585,258 @@ function brancherElements(el){
     }
     return null;
   };
+
+  // Repli géométrique : une image en pointer-events:none laisse le clic arriver
+  // à la carte ; on prend la plus petite pièce qui contient le point.
+  const pieceAuPoint = (x, y) => {
+    let best = null;
+    el.querySelectorAll('[data-piece]').forEach(cand => {
+      const b = cand.getBoundingClientRect();
+      if (b.width < 1 || b.height < 1) return;
+      if (x < b.left || x > b.right || y < b.top || y > b.bottom) return;
+      const aire = b.width * b.height;
+      if (!best || aire < best.aire) best = {el: cand, aire};
+    });
+    return best ? best.el : null;
+  };
+
+  // Bords de tous les éléments placés et de toutes les cartes de la page : les
+  // repères traversent les cartes, un chiffre peut donc se caler sur le chiffre
+  // d'une autre carte (même hauteur, même gauche).
+  const cibles = sauf => {
+    const xs = [], ys = [];
+    el.querySelectorAll('.carte-g').forEach(g => {
+      if (MODE_CARTE && typeDe(g.dataset.id) !== MODE_CARTE) return;
+      const carte = g.querySelector('.carte');
+      if (!carte) return;
+      const rc = carte.getBoundingClientRect();
+      xs.push(rc.left, rc.right);
+      ys.push(rc.top, rc.bottom);
+      const vus = new Set();
+      const candidats = MODE_CARTE
+        ? (carte.querySelector('[data-piece]') ? [...carte.querySelectorAll('[data-piece]')] : [...carte.children])
+        : [...carte.children, ...carte.querySelectorAll('[data-piece]')];
+      candidats.forEach(enfant => {
+        if (enfant === sauf || vus.has(enfant)) return;
+        vus.add(enfant);
+        const b = enfant.getBoundingClientRect();
+        if (b.width < 2 || b.height < 2) return;
+        xs.push(b.left, b.right);
+        ys.push(b.top, b.bottom);
+      });
+    });
+    return {xs, ys};
+  };
+
+  const aimant = (bords, cibles) => {
+    let best = null;
+    for (const b of bords) for (const c of cibles){
+      const d = c - b;
+      if (Math.abs(d) <= SEUIL_ELEMENTS && (!best || Math.abs(d) < Math.abs(best.d))) best = {d, c};
+    }
+    return best;
+  };
+
+  const guide = (axe, px) => {
+    const d = document.getElementById(axe === 'x' ? 'guide-el-x' : 'guide-el-y');
+    if (!d) return;
+    if (px === null || px === undefined){ d.style.display = 'none'; return; }
+    d.style.display = 'block';
+    if (axe === 'x') d.style.left = px + 'px';
+    else d.style.top = px + 'px';
+  };
+
   el.addEventListener('pointerdown', e => {
-    if (!MODE_ELEMENTS) return;
-    const enfant = enfantDe(e.target);
-    if (!enfant) return;
-    const carte = enfant.parentElement;
-    const g = carte.closest('.carte-g');
-    const i = [...carte.children].indexOf(enfant);
-    const p = (positionsDe(g.dataset.id) || {})[String(i)];
+    if (!MODE_ELEMENTS && !MODE_CARTE) return;
+    const poignee = e.target.closest && e.target.closest('.poignee-el');
+    let enfant = null;
+    if (poignee && poignee.dataset.poigneeCle !== undefined){
+      const g0 = poignee.closest('.carte-g');
+      const c0 = g0 && g0.querySelector('.carte');
+      const t0 = c0 && piecesDeCarte(c0).find(x => x.cle === poignee.dataset.poigneeCle);
+      enfant = t0 ? t0.el : null;
+    }
+    if (!enfant) enfant = enfantDe(e.target) || pieceAuPoint(e.clientX, e.clientY);
+    if (!enfant || (enfant.classList && enfant.classList.contains('calque-poignees'))) return;
+    const g = enfant.closest('.carte-g');
+    if (!g) return;
+    const gt = typeDe(g.dataset.id);
+    if (MODE_CARTE && gt !== MODE_CARTE) return;
+    if (!MODE_CARTE && gt === 'accueil') return;   // l'accueil a son propre éditeur
+    const carte = g.querySelector('.carte') || enfant.parentElement;
+    const cle = enfant.dataset.piece || String([...carte.children].indexOf(enfant));
+    const p = (positionsDe(g.dataset.id) || {})[cle];
     if (!p) return;
-    drag = {enfant, g, i, x0: e.clientX, y0: e.clientY,
-            r: carte.getBoundingClientRect(), px: p[0], py: p[1]};
+    const r = carte.getBoundingClientRect();
+    const b = enfant.getBoundingClientRect();
+    // Seuls les objets non textuels se redimensionnent (poignée ou coin
+    // bas-droit) ; un texte se déplace seulement : sa taille vient du rôle.
+    const coin = pieceResizable(enfant, g.dataset.id)
+      && (!!(e.target.closest && e.target.closest('.poignee-el'))
+          || (b.width > 0 && e.clientX > b.right - 18 && e.clientY > b.bottom - 18));
+    const autoBox = carte.dataset.harmonise === '1';
+    drag = {
+      enfant, g, carte, cle, redimension: !!coin,
+      x0: e.clientX, y0: e.clientY, r,
+      cx: p[0], cy: p[1],
+      // accueil : le cadre épouse le texte, sa taille réelle est mesurée au DOM
+      cw: (autoBox || p[2] === undefined) ? b.width / r.width * 100 : p[2],
+      ch: (autoBox || p[3] === undefined) ? b.height / r.height * 100 : p[3],
+      sc0: (p[4] === undefined || !p[4]) ? 1 : p[4],
+      // la pièce et ses enfants qui imposent leur taille : la police doit
+      // suivre le geste sur tous, pas seulement sur le cadre
+      cibles: [enfant, ...enfant.querySelectorAll('b, strong, em, i, small, span')],
+      polices: [enfant, ...enfant.querySelectorAll('b, strong, em, i, small, span')]
+        .map(x => parseFloat(getComputedStyle(x).fontSize) || 0),
+    };
     enfant.classList.add('el-sel');
     GESTE = true;
-    try { el.setPointerCapture(e.pointerId); } catch (_) {}
+    try { el.setPointerCapture(e.pointerId); } catch (_) { /* pointeur synthétique */ }
     e.preventDefault();
   });
+
   el.addEventListener('pointermove', e => {
     if (!drag) return;
-    const x = Math.max(0, Math.min(100, drag.px + (e.clientX - drag.x0) / drag.r.width * 100));
-    const y = Math.max(0, Math.min(100, drag.py + (e.clientY - drag.y0) / drag.r.height * 100));
-    drag.enfant.style.left = x + '%';
-    drag.enfant.style.top = y + '%';
+    const r = drag.r;
+    const dx = (e.clientX - drag.x0) / r.width * 100;
+    const dy = (e.clientY - drag.y0) / r.height * 100;
+    const avecAimant = AIMANT && !e.altKey;
+    // ce qui se recale après coup doit suivre le geste, pas le relâchement
+    const rafraichir = () => {
+      ajusterCitation(drag.carte);
+      ajusterPiles(drag.carte);
+      if ((drag.carte.closest('.carte-g') || {}).dataset?.id === 'courbe'){
+        dessinerCourbeEnergie(ENERGIE_JOUR);
+      }
+    };
+    if (drag.redimension){
+      let w = Math.max(4, Math.min(100, drag.cw + dx));
+      let h = Math.max(3, Math.min(100, drag.ch + dy));
+      if (MODE_CARTE){
+        w = Math.max(4, Math.min(100, Math.round(w / GRILLE_ACCUEIL_X) * GRILLE_ACCUEIL_X));
+        h = Math.max(3, Math.min(100, Math.round(h / GRILLE_ACCUEIL_Y) * GRILLE_ACCUEIL_Y));
+      }
+      // une pièce collée au bord bas ou droit (la légende de la courbe, par
+      // exemple) grandit vers le haut / la gauche au lieu de s'arrêter net
+      let cx2 = Math.max(0, Math.min(drag.cx, 100 - w));
+      let cy2 = Math.max(0, Math.min(drag.cy, 100 - h));
+      let gx = null, gy = null;
+      if (avecAimant){
+        const c = cibles(drag.enfant);
+        const ax = aimant([r.left + (cx2 + w) / 100 * r.width], c.xs);
+        if (ax){
+          const nw2 = Math.max(4, Math.min(100, (ax.c - r.left) / r.width * 100 - cx2));
+          if (Math.abs(nw2 - w) <= 8){ w = nw2; gx = ax.c; }
+        }
+        const ay = aimant([r.top + (cy2 + h) / 100 * r.height], c.ys);
+        if (ay){
+          const nh2 = Math.max(3, Math.min(100, (ay.c - r.top) / r.height * 100 - cy2));
+          if (Math.abs(nh2 - h) <= 8){ h = nh2; gy = ay.c; }
+        }
+        cx2 = Math.max(0, Math.min(drag.cx, 100 - w));
+        cy2 = Math.max(0, Math.min(drag.cy, 100 - h));
+      }
+      guide('x', gx); guide('y', gy);
+      drag.nw = Math.round(w * 10) / 10;
+      drag.nh = Math.round(h * 10) / 10;
+      drag.ncx = Math.round(cx2 * 10) / 10;
+      drag.ncy = Math.round(cy2 * 10) / 10;
+      poserStylePiece(drag.enfant, drag.carte, drag.ncx, drag.ncy, drag.nw, drag.nh);
+      // Seule la pastille du jour grossit ses polices avec sa boîte (facteur sc) :
+      // les autres objets redimensionnés gardent le texte du rôle et du curseur.
+      if (drag.enfant.matches('.ag-une-pastille')){
+        const rapport = Math.sqrt((drag.nw / drag.cw) * (drag.nh / drag.ch));
+        drag.nsc = Math.round(Math.max(0.5, Math.min(3, drag.sc0 * rapport)) * 100) / 100;
+        drag.enfant.style.setProperty('--p-sc', String(drag.nsc));
+      } else drag.nsc = undefined;
+      rafraichir();
+      return;
+    }
+    // Un élément peut dépasser le bord bas ou droit : il en reste toujours un
+    // morceau visible (4 %) pour le reprendre, sinon la descente bloquait net.
+    const garde = 4;
+    let x = Math.max(0, Math.min(100 - garde, drag.cx + dx));
+    let y = Math.max(0, Math.min(100 - garde, drag.cy + dy));
+    if (MODE_CARTE){
+      x = Math.max(0, Math.min(100 - garde, Math.round(x / GRILLE_ACCUEIL_X) * GRILLE_ACCUEIL_X));
+      y = Math.max(0, Math.min(100 - garde, Math.round(y / GRILLE_ACCUEIL_Y) * GRILLE_ACCUEIL_Y));
+    }
+    let gx = null, gy = null;
+    if (avecAimant){
+      const c = cibles(drag.enfant);
+      const ax = aimant([
+        r.left + x / 100 * r.width,
+        r.left + (x + drag.cw) / 100 * r.width,
+      ], c.xs);
+      if (ax){
+        const nx = x + ax.d / r.width * 100;
+        if (nx >= -drag.cw + garde){ x = Math.max(0, Math.min(100 - garde, nx)); gx = ax.c; }
+      }
+      const ay = aimant([
+        r.top + y / 100 * r.height,
+        r.top + (y + drag.ch) / 100 * r.height,
+      ], c.ys);
+      if (ay){
+        const ny = y + ay.d / r.height * 100;
+        if (ny >= -drag.ch + garde){ y = Math.max(0, Math.min(100 - garde, ny)); gy = ay.c; }
+      }
+    }
+    guide('x', gx); guide('y', gy);
     drag.nx = Math.round(x * 10) / 10;
     drag.ny = Math.round(y * 10) / 10;
+    poserStylePiece(drag.enfant, drag.carte, drag.nx, drag.ny, null, null);
+    rafraichir();
   });
+
   const finir = () => {
     if (!drag) return;
-    if (drag.nx !== undefined){
-      const options = assurerCarte(drag.g.dataset.id);
-      const pos = Object.assign({}, options.positions || {});
-      const ancien = pos[String(drag.i)] || [0, 0, 100];
-      pos[String(drag.i)] = [drag.nx, drag.ny,
-        ancien[2] === undefined ? 100 : ancien[2],
-      ].concat(ancien.length > 3 ? [ancien[3]] : []);
-      options.positions = pos;
+    const options = assurerCarte(drag.g.dataset.id);
+    const pos = Object.assign({}, options.positions || {});
+    const ancien = pos[drag.cle] || [];
+    if (drag.redimension && drag.nw !== undefined){
+      const e = [drag.ncx ?? drag.cx, drag.ncy ?? drag.cy, drag.nw, drag.nh];
+      if (drag.nsc !== undefined && drag.nsc !== 1) e.push(drag.nsc);
+      pos[drag.cle] = e;
+    } else if (drag.nx !== undefined){
+      if (drag.enfant.matches('.a-ligne')){
+        pos[drag.cle] = [drag.nx, drag.ny, 100];   // le filet garde toute la largeur
+      } else if (drag.carte.dataset.harmonise === '1'){
+        pos[drag.cle] = [drag.nx, drag.ny];        // cadre = texte : position seule
+      } else {
+        const e = [drag.nx, drag.ny, ancien[2] === undefined ? 100 : ancien[2]];
+        if (ancien[3] !== undefined) e.push(ancien[3]);
+        if (ancien[4] !== undefined) e.push(ancien[4]);
+        pos[drag.cle] = e;
+      }
     }
+    options.positions = pos;
     drag.enfant.classList.remove('el-sel');
+    guide('x', null); guide('y', null);
     drag = null;
     GESTE = false;
     rendrePage(PAGE_ACTIVE);
   };
   el.addEventListener('pointerup', finir);
   el.addEventListener('pointercancel', finir);
+
+  // Réinitialiser la carte : sa disposition interne seulement, les options
+  // (titre, entités, etc.) restent telles quelles.
+  el.addEventListener('click', async e => {
+    const b = e.target.closest('[data-reset-el]');
+    if (!b) return;
+    const g = b.closest('.carte-g');
+    if (!g) return;
+    const carte = g.querySelector('.carte');
+    const nom = (carte?.querySelector('h2, .entete-courbe, .ag-tete')?.textContent || '').trim()
+      || typeDe(g.dataset.id);
+    if (!await demander(`Réinitialiser la disposition de la carte « ${nom} » ?`)) return;
+    [g.dataset.id, typeDe(g.dataset.id)].forEach(cle => {
+      const o = (BROUILLON.cartes || {})[cle]?.options;
+      if (o && o.positions) { delete o.positions; delete o.refLargeur; delete o.refHauteur; }
+    });
+    rendrePage(PAGE_ACTIVE);
+    $('#retour').textContent = 'Disposition de la carte réinitialisée';
+  });
 }
 
 function actualiserOmbresCartes(){
@@ -2963,6 +3869,22 @@ function actualiserOmbresCartes(){
   }
 }
 window.addEventListener('resize', actualiserOmbresCartes);
+// une carte qui change de largeur doit revoir la taille de ses pièces : le texte
+// reste à sa taille choisie et ne descend que s'il déborde de son cadre
+window.addEventListener('resize', () => {
+  if (MODE_ELEMENTS && !grandEcran()){          // plus d'éditeur sous 820 px
+    const ee = document.getElementById('e-edit');
+    if (ee) ee.checked = false;
+    quitterPlacementElements();
+    return;
+  }
+  if (MODE_CARTE){
+    if (!grandEcran()){ sortirEditionCarte(); return; }
+    ZOOM_CARTE = Math.round(zoomCarteAjuste() * 100) / 100;
+    $('#zoom-val').textContent = Math.round(ZOOM_CARTE * 100) + ' %';
+  }
+  $$('.page-grille').forEach(el => appliquerPositionsCartes(el));
+});
 window.addEventListener('resize', () => { ajusterCitations(); ajusterCartesVariables(); });
 document.addEventListener('scroll', actualiserOmbresCartes, true);
 setInterval(actualiserOmbresCartes, 500);
@@ -3042,13 +3964,15 @@ function rendrePage(page){
   }
   if (MODE_GRILLE && page === PAGE_ACTIVE) brancherGrille(el);
   appliquerTitres(el);
+  appliquerTypoCartes(el);
   appliquerPositionsCartes(el);
-  if (MODE_ELEMENTS && page === PAGE_ACTIVE) brancherElements(el);
+  if (MODE_CARTE) poserCalquePoignees();
+  if ((MODE_ELEMENTS || MODE_CARTE) && page === PAGE_ACTIVE) brancherElements(el);
 
   if (page === 'energie'){
     SIGNATURE_COURBE = '';
     majEnteteJour();
-    if (ENERGIE_JOUR) dessinerCourbeEnergie(ENERGIE_JOUR);
+    if (ENERGIE_JOUR) renderEnergie(ENERGIE_JOUR);   // les gabarits repartent à « - »
   }
   if (AGENDA_DATA && cartesDe(page).some(c =>
       ['semaine', 'ecole_page', 'devoirs_page'].includes(typeDe(c.id)))) renderAgendaPage(AGENDA_DATA);
@@ -3144,6 +4068,7 @@ function rafraichirDisposition(el){
   if (!el) return;
   appliquerTitres(el);
   appliquerPositionsCartes(el);
+  if (MODE_CARTE) poserCalquePoignees();
   ajusterCitations(el);
   ajusterCartesVariables(el);
 }
@@ -3188,7 +4113,7 @@ function rendreCitationOptions(){
   const nb = document.getElementById('cit-perso-nb');
   if (nb){
     const n = listeCitations().items.length;
-    nb.textContent = n ? n + ' citation' + (n > 1 ? 's' : '') : '';
+    nb.textContent = n ? '(' + n + ')' : '';
   }
 }
 
@@ -3211,6 +4136,7 @@ function rendreCartesListe(){
     </div>`;
   }).join('') || '<div class="sous">Aucune carte sur cette page.</div>';
   box.innerHTML += '<button class="page-ligne ajout" data-carte-plus title="Ajouter une carte">＋ Ajouter une carte</button>';
+  filtrerOptionsCartes();
 }
 
 function rendrePagesListe(){
@@ -3436,7 +4362,7 @@ function rendreEnfants(){
     <div class="page-ligne" data-enfant="${i}">
       <input type="text" data-enfant-nom value="${echapper(nom)}" maxlength="24" placeholder="Prénom">
       <input type="color" data-enfant-couleur title="Couleur du prénom"
-             value="${echapper((optionsEffectives('agenda').enfants_couleurs || {})[nom] || '#ffb861')}">
+             value="${echapper((optionsEffectives('agenda').enfants_couleurs || {})[nom] || '#5FD6C1')}">
       <select data-enfant-cal>
         <option value="">- calendrier -</option>
         ${cals.map(c => `<option value="${echapper(c.id)}"${c.id === eid ? ' selected' : ''}>${echapper(c.nom)}</option>`).join('')}
@@ -3741,13 +4667,18 @@ const paletteFermer = document.getElementById('palette-fermer');
 // corps du tiroir pour que le contenu s'affiche à partir de là.
 function fermerAutresVolets(saufPanneau, saufBouton, saufChevron){
   document.querySelectorAll('.palette-panneau').forEach(p => {
-    if (p !== saufPanneau) p.hidden = true;
+    // un volet imbriqué (options · citation → citations) n'a pas à fermer ses parents
+    if (saufPanneau && (p === saufPanneau || p.contains(saufPanneau))) return;
+    p.hidden = true;
   });
+  // boutons et chevrons suivent l'état réel de leur volet, parents compris
   document.querySelectorAll('.palette-toggle').forEach(b => {
-    if (b !== saufBouton) b.setAttribute('aria-expanded', 'false');
-  });
-  document.querySelectorAll('.chevron, #palette-chevron').forEach(ch => {
-    if (ch.id !== saufChevron) ch.classList.remove('ouvert');
+    const base = String(b.id || '').replace(/-toggle$/, '');
+    const p = document.getElementById(base + '-panneau');
+    if (!p) return;
+    b.setAttribute('aria-expanded', String(!p.hidden));
+    const ch = document.getElementById(base + '-chevron');
+    if (ch) ch.classList.toggle('ouvert', !p.hidden);
   });
 }
 function amenerVoletEnHaut(ancre){
@@ -3978,6 +4909,9 @@ brancherVolet('agenda-toggle', 'agenda-panneau', 'agenda-chevron');
 brancherVolet('citation-toggle', 'citation-panneau', 'citation-chevron');
 brancherVolet('reperes-toggle', 'reperes-panneau', 'reperes-chevron');
 brancherVolet('plan-toggle', 'plan-panneau', 'plan-chevron');
+brancherVolet('accueil-toggle', 'accueil-panneau', 'accueil-chevron');
+brancherVolet('cit-listes-toggle', 'cit-listes-panneau', 'cit-listes-chevron');
+brancherVolet('cit-perso-toggle', 'cit-perso-panneau', 'cit-perso-chevron');
 
 function fermerPlanPanneau(){
   const p = document.getElementById('plan-panneau');
@@ -4047,22 +4981,6 @@ if (rDirect) rDirect.onchange = () => {
 document.getElementById('g-edit').onchange = e => {
   e.target.checked ? entrerEditionGrille() : quitterEditionGrille();
 };
-document.getElementById('e-edit').onchange = e => {
-  e.target.checked ? entrerPlacementElements() : quitterPlacementElements();
-};
-document.getElementById('e-reset').onclick = async () => {
-  const ok = await demander('Remettre les éléments de cette page à leur place naturelle ?');
-  if (!ok) return;
-  cartesDe(PAGE_ACTIVE).forEach(c => {
-    const exact = (BROUILLON.cartes || {})[c.id]?.options;
-    if (exact && exact.positions) delete exact.positions;
-    const o = (BROUILLON.cartes || {})[typeDe(c.id)]?.options;
-    if (o && o.positions) delete o.positions;
-  });
-  rendrePage(PAGE_ACTIVE);
-  $('#retour').textContent = 'Disposition réinitialisée';
-};
-
 /* ---------------- éditeur de plan ---------------- */
 function pointSVG(svg, e){
   const p = svg.createSVGPoint();
@@ -4405,7 +5323,7 @@ function remplirBoiteLampe(l){
       btn.type = 'button';
       btn.style.background = `rgb(${rgb.join(',')})`;
       const clair = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255 > 0.62;
-      btn.style.setProperty('--coche', clair ? '#12202f' : '#ffffff');
+      btn.style.setProperty('--coche', clair ? '#08201C' : '#ffffff');
       btn.style.setProperty('--coche-halo', clair ? 'rgba(255,255,255,.9)' : 'rgba(0,0,0,.9)');
       btn.title = nom;
       btn.setAttribute('aria-label', nom);
@@ -4547,6 +5465,75 @@ const STYLES_TEXTE = [
   {cle:'t7', nom:'Petit texte', defaut:11.5},
   {cle:'t8', nom:'Micro-texte', defaut:10.5},
 ];
+const ROLE_TEXTE = Object.fromEntries(STYLES_TEXTE.map(s => [s.cle, s.nom.split(' · ').pop()]));
+/* Noms des rôles tels qu'ils s'affichent dans le volet d'une carte quand les
+   noms génériques ne correspondent pas à son contenu (accueil). */
+const LIBELLES_TYPO = {
+  accueil: {t2: 'Titre', t3: 'Grands chiffres', t7: 'Textes secondaires', t5: 'Message'},
+  agenda:  {t2: 'Titre', t6: 'Libellés', t7: 'Textes secondaires', t8: 'Petit texte'},
+  semaine: {t2: 'Titre', t6: 'Libellés', t7: 'Textes secondaires', t8: 'Petit texte'},
+  ecole:   {t2: 'Titre', t6: 'Libellés', t7: 'Textes secondaires', t8: 'Petit texte'},
+  ecole_page: {t2: 'Titre', t6: 'Libellés', t7: 'Textes secondaires', t8: 'Petit texte'},
+};
+
+/* Rôles de texte qu'une carte utilise vraiment (ce que son gabarit et sa CSS
+   appellent). Sert à ne proposer, dans les options de la carte, que les tailles
+   qui la concernent. Les clés sont les types de carte (typeDe). */
+const TYPO_CARTES = {
+  accueil:      ['t2', 't3', 't7', 't5'],
+  energie:      ['t2', 't3', 't6', 't7'],
+  courbe:       ['t2', 't7', 't8'],
+  journee:      ['t2', 't3', 't7'],
+  reperes:      ['t2', 't3', 't4', 't6', 't7'],
+  agenda:       ['t2', 't6', 't7', 't8'],
+  semaine:      ['t2', 't6', 't7', 't8'],
+  ecole:        ['t2', 't6', 't7', 't8'],
+  ecole_page:   ['t2', 't6', 't7', 't8'],
+  devoirs:      ['t2', 't3', 't6', 't7'],
+  devoirs_page: ['t2', 't6', 't7', 't8'],
+  maison:       ['t2', 't7', 't8'],
+  citation:     ['t2', 't3', 't7'],
+  piles:        ['t2', 't6', 't7'],
+  lampes:       ['t2', 't7'],
+  prises:       ['t2', 't7'],
+  vehicule:     ['t2'],
+  cameras:      ['t2', 't7', 't8'],
+};
+
+function rolesTypo(type){
+  return TYPO_CARTES[type] || (String(type).startsWith('cam:') ? TYPO_CARTES.cameras : []);
+}
+
+/* Taille de référence d'un rôle (px à 100 %) : valeur de la carte, sinon la
+   base générale des styles de texte. */
+function baseRoleTexte(role){
+  const t = (BROUILLON && BROUILLON.theme) || (ETAT.profil && ETAT.profil.theme) || {};
+  const v = (t.styles || {})[role];
+  const s = STYLES_TEXTE.find(x => x.cle === role);
+  return (v && Number(v.taille) > 0) ? Number(v.taille) : (s ? s.defaut : 12);
+}
+
+/* Applique les tailles de texte propres à une carte (options.typo) en variables
+   CSS locales à la carte ; la taille globale (theme.taille) multiplie toujours. */
+function appliquerTypoCarte(carte, type){
+  const roles = rolesTypo(type);
+  const typo = optionsEffectives(type).typo || {};
+  // Seule la police se règle par carte : les tailles sont harmonisées par le
+  // thème puis multipliées par le rapport de carte et le curseur de la carte
+  // (appliquerEchelleTexteCarte). Un ancien réglage de taille par carte est ignoré.
+  roles.forEach(r => {
+    const v = typo[r] || {};
+    if (v.police) carte.style.setProperty('--f-' + r, v.police);
+    else carte.style.removeProperty('--f-' + r);
+  });
+}
+
+function appliquerTypoCartes(racine){
+  (racine || document).querySelectorAll('.carte-g[data-id]').forEach(g => {
+    const carte = g.querySelector('.carte');
+    if (carte) appliquerTypoCarte(carte, typeDe(g.dataset.id));
+  });
+}
 
 function hexVersRgba(hex, alpha){
   let h = String(hex || '').replace('#', '').trim();
@@ -4595,24 +5582,24 @@ function appliquerTheme(t){
   THEME_COURANT = t || {};
   const r = document.documentElement.style;
   const echelle = t.taille ?? 1;
-  const accent = t.accent || '#ffb861';
+  const accent = t.accent || '#5FD6C1';
   r.setProperty('--accent', accent);
   // Les chevrons sont des images SVG : une variable CSS ne traverse pas un
   // data URL, on réencode donc la couleur d'accent pour qu'ils la suivent.
   r.setProperty('--chevron-image',
     `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='${encodeURIComponent(accent)}' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`);
-  r.setProperty('--police', t.police || 'Inter');
+  r.setProperty('--police', t.police || 'Segoe UI');
   r.setProperty('--echelle', String(echelle));
   r.setProperty('--intensite', String(t.fond ?? 0.78));
-  const couleur = t.fond_couleur || '#0b1220';
+  const couleur = t.fond_couleur || '#121416';
   const alpha = borne(t.fond_alpha ?? 1);
   const voileFond = hexVersRgba(couleur, alpha);
   r.setProperty('--fond', voileFond);
   r.setProperty('--fond-couleur', couleur);
   r.setProperty('--fond-voile', voileFond);
-  r.setProperty('--voile-couleur', t.voile_couleur || '#03070e');
-  r.setProperty('--voile-rgb', hexVersRgb(t.voile_couleur || '#03070e'));
-  const carte = t.carte_couleur || '#131d2e';
+  r.setProperty('--voile-couleur', t.voile_couleur || '#000000');
+  r.setProperty('--voile-rgb', hexVersRgb(t.voile_couleur || '#000000'));
+  const carte = t.carte_couleur || '#191C1F';
   r.setProperty('--carte-couleur', carte);
   r.setProperty('--carte-rgb', hexVersRgb(carte));
   const durete = borne(t.ombre_durete ?? 0.4);
@@ -4641,8 +5628,15 @@ function appliquerTheme(t){
   for (const s of STYLES_TEXTE){
     const v = styles[s.cle] || {};
     r.setProperty(`--${s.cle}`, ((v.taille ?? s.defaut) * echelle) + 'px');
-    r.setProperty(`--f-${s.cle}`, v.police || t.police || 'Inter');
+    r.setProperty(`--f-${s.cle}`, v.police || t.police || 'Segoe UI');
   }
+  // les tailles propres à chaque carte se recalculent avec la taille globale
+  appliquerTypoCartes();
+  // et les pièces dont la police est figée en px (facteur sc, échelle de la carte)
+  // sont reposées : sans cela elles seules ne suivaient pas le curseur
+  $$('.page-grille').forEach(el => appliquerPositionsCartes(el));
+  ajusterCitations();
+  ajusterCartesVariables();
 }
 function majRemplissage(el){
   const min = +el.min, max = +el.max;
@@ -4668,7 +5662,7 @@ async function compresserImage(file){
   canvas.width = Math.max(1, Math.round(source.width * k));
   canvas.height = Math.max(1, Math.round(source.height * k));
   const ctx = canvas.getContext('2d');
-  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fond-couleur').trim() || '#0b1220';
+  ctx.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--fond-couleur').trim() || '#121416';
   ctx.fillRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(source, 0, 0, canvas.width, canvas.height);
   if (source.close) source.close();
@@ -4739,24 +5733,120 @@ $('#r-fond-image').onchange = e => {
 $('#btn-fond-suppr').onclick = retirerImageFond;
 
 /* ---------------- styles de texte et thèmes ---------------- */
-function rendreStyles(){
-  const boite = document.getElementById('r-styles');
-  if (!boite || !BROUILLON) return;
-  const t = BROUILLON.theme;
-  boite.innerHTML = STYLES_TEXTE.map(s => {
-    const v = (t.styles || {})[s.cle] || {};
-    const police = v.police || '';
-    const taille = v.taille ?? s.defaut;
-    const options = ['<option value="">- police globale -</option>']
-      .concat(POLICES.map(p => `<option value="${p}"${p === police ? ' selected' : ''}>${p}</option>`)).join('');
-    return `<div class="reglage">
-      <div class="ligne-reglage"><span>${s.nom}</span></div>
-      <div class="ligne-style">
-        <select data-style-police="${s.cle}">${options}</select>
-        <input type="number" data-style-taille="${s.cle}" min="6" max="80" step="0.5" value="${taille}" inputmode="decimal">
-      </div>
-    </div>`;
-  }).join('');
+/* Tailles et polices de texte propres à chaque carte : chaque carte n'affiche
+   que les rôles que son gabarit utilise vraiment (TYPO_CARTES). Les cartes qui
+   ont déjà un volet d'options (Options · Énergie, etc.) reçoivent le bloc
+   dedans ; les autres ont leur propre section, créée une fois, sous la liste
+   des cartes. */
+const PANNEAUX_TYPO = {accueil: 'accueil-panneau', energie: 'energie-panneau', agenda: 'agenda-panneau', maison: 'maison-panneau',
+  reperes: 'reperes-panneau', piles: 'piles-panneau', vehicule: 'vehicule-panneau', citation: 'citation-panneau'};
+const NOM_TYPO = {accueil: 'Accueil', courbe: 'Courbe 24 h', journee: 'Journée', semaine: 'Calendrier',
+  ecole: 'École (tableau de bord)', ecole_page: 'École (page)', devoirs: 'Devoirs et moyennes', devoirs_page: 'Devoirs (page)',
+  lampes: 'Lampes', prises: 'Prises', cameras: 'Caméras'};
+
+function rendreTypoCartes(){
+  const hote = document.getElementById('typo-panneaux');
+  if (!hote || !BROUILLON) return;
+  const sansVolet = Object.keys(TYPO_CARTES).filter(type => !PANNEAUX_TYPO[type]);
+  if (!hote.dataset.pret){
+    hote.dataset.pret = '1';
+    hote.innerHTML = sansVolet.map(type => `<div class="bloc-options" data-pour="${type}">
+      <div class="titre-section">Options · ${echapper(NOM_TYPO[type] || type)}</div>
+      <button class="palette-toggle" id="typo-${type}-toggle" aria-expanded="false">
+        <span>Polices et tailles</span><span class="chevron" id="typo-${type}-chevron"></span>
+      </button>
+      <div class="palette-panneau" id="typo-${type}-panneau" hidden></div>
+    </div>`).join('');
+    sansVolet.forEach(type => brancherVolet(`typo-${type}-toggle`, `typo-${type}-panneau`, `typo-${type}-chevron`));
+  }
+  Object.keys(TYPO_CARTES).forEach(type => {
+    const cible = PANNEAUX_TYPO[type] ? document.getElementById(PANNEAUX_TYPO[type]) : document.getElementById(`typo-${type}-panneau`);
+    if (!cible) return;
+    let bloc = [...cible.children].find(x => x.classList && x.classList.contains('typo-carte') && x.dataset.typoPour === type);
+    if (!bloc){
+      bloc = document.createElement('div');
+      bloc.className = 'typo-carte';
+      bloc.dataset.typoPour = type;
+      // pour les cartes qui ont déjà leur volet d'options, l'entrée de
+      // modification et les réglages de texte passent en tête du volet
+      if (type === 'accueil' || !cible.firstChild) cible.appendChild(bloc);
+      else cible.insertBefore(bloc, cible.firstChild);
+    }
+    const typo = optionsEffectives(type).typo || {};
+    // Taille du texte : un curseur par carte, qui ne fait varier que ses
+    // propres textes. L'accueil a déjà le sien (#a-texte), plus haut dans son volet.
+    const pctTexte = Math.round((Number(optionsEffectives(type).texte) || 1) * 100);
+    const curseurTexte = type === 'accueil' ? '' : `<div class="reglage edition-seul">
+        <div class="ligne-reglage"><span>Taille du texte</span>
+          <span class="valeur typo-texte-val">${pctTexte} %</span></div>
+        <input type="range" data-texte-carte="${type}" min="60" max="300" step="5" value="${pctTexte}">
+      </div>`;
+    // Entrée dans l'éditeur plein écran de la carte (comme l'accueil et le plan) ;
+    // l'aimantation et la réinitialisation ne se voient que dans le panneau de droite.
+    const entete = (type === 'accueil' || type === 'cameras') ? '' : `<div class="reglage sans-separateur">
+        <label class="ligne-reglage ligne-grande ligne-editer-carte"><span>Modifier la carte</span>
+          <input type="checkbox" data-edit-carte="${type}"></label>
+        <label class="ligne-reglage ligne-grande edition-seul"><span>Aimantation aux bords</span>
+          <input type="checkbox" data-aimant-carte="${type}"${AIMANT ? ' checked' : ''}></label>
+        <button class="edition-seul" data-reset-carte="${type}">Réinitialiser la disposition</button>
+      </div>`;
+    const noms = LIBELLES_TYPO[type] || {};
+    bloc.innerHTML = entete + '<div class="titre-section">Texte</div>' + curseurTexte + rolesTypo(type).map(role => {
+      const v = typo[role] || {};
+      const police = v.police || '';
+      const options = ['<option value="">- police globale -</option>']
+        .concat(POLICES.map(p => `<option value="${p}"${p === police ? ' selected' : ''}>${p}</option>`)).join('');
+      return `<div class="reglage">
+        <div class="ligne-reglage"><span>${echapper(noms[role] || ROLE_TEXTE[role] || role)}</span></div>
+        <select data-typo-police="${type}:${role}">${options}</select>
+      </div>`;
+    }).join('');
+  });
+  filtrerOptionsCartes();
+}
+
+function formatTaille(v){
+  const n = Number(v);
+  return Number.isInteger(n) ? String(n) : n.toFixed(1).replace('.', ',');
+}
+
+/* Dans l'onglet Cartes, on ne montre que les options des cartes qui sont
+   vraiment sur la page affichée : le tiroir reste court et lisible. Les blocs
+   suivent l'ordre des cartes de la page. */
+function filtrerOptionsCartes(){
+  const volet = document.querySelector('#tiroir .volet[data-volet="cartes"]');
+  if (!volet || !BROUILLON) return;
+  const ordre = [];
+  (cartesBrouillon(PAGE_ACTIVE) || []).forEach(c => {
+    const t = typeDe(c.id);
+    const k = t.startsWith('cam:') ? 'cameras' : t;
+    if (!ordre.includes(k)) ordre.push(k);
+  });
+  const blocs = [...volet.querySelectorAll('.bloc-options')];
+  blocs.forEach(b => { b.hidden = !ordre.includes(b.dataset.pour); });
+  const ancre = document.getElementById('typo-panneaux');
+  if (ancre && ancre.parentNode === volet){
+    const parType = new Map(blocs.map(b => [b.dataset.pour, b]));
+    ordre.forEach(t => { const b = parType.get(t); if (b) volet.insertBefore(b, ancre); });
+  }
+}
+
+/* une valeur de texte changée pour une carte : rangée dans la carte, appliquée
+   tout de suite (la taille globale continue de la multiplier) */
+function majTypoCarte(spec, champ, valeur){
+  if (!BROUILLON) return;
+  const coup = String(spec).indexOf(':');
+  const type = String(spec).slice(0, coup), role = String(spec).slice(coup + 1);
+  const entree = BROUILLON.cartes[type] = BROUILLON.cartes[type] || {actif: true, options: {}};
+  entree.options = entree.options || {};
+  const typo = Object.assign({}, entree.options.typo);
+  const cur = Object.assign({}, typo[role]);
+  if (valeur === null || valeur === undefined || valeur === '') delete cur[champ];
+  else cur[champ] = valeur;
+  if (Object.keys(cur).length) typo[role] = cur; else delete typo[role];
+  if (Object.keys(typo).length) entree.options.typo = typo; else delete entree.options.typo;
+  appliquerTypoCartes();
+  $('#retour').textContent = 'texte - Enregistrer pour appliquer';
 }
 
 function rendreThemes(){
@@ -4810,6 +5900,8 @@ document.addEventListener('input', e => {
     $('#retour').textContent = 'énergie - Enregistrer pour appliquer';
     return;
   }
+  const tpol = e.target.closest('[data-typo-police]');
+  if (tpol){ majTypoCarte(tpol.dataset.typoPolice, 'police', tpol.value); return; }
   const sel = e.target.closest('[data-style-police]');
   if (sel){ majStyle(sel.dataset.stylePolice, 'police', sel.value); return; }
   const num = e.target.closest('[data-style-taille]');
@@ -4837,6 +5929,7 @@ $('#r-theme-sauver').onclick = () => {
   const th = {
     accent: BROUILLON.theme.accent, police: BROUILLON.theme.police,
     taille: BROUILLON.theme.taille, fond: BROUILLON.theme.fond,
+    image: BROUILLON.theme.image || '',
     fond_couleur: BROUILLON.theme.fond_couleur, fond_alpha: BROUILLON.theme.fond_alpha,
     carte_couleur: BROUILLON.theme.carte_couleur,
     ombre: BROUILLON.theme.ombre, ombre_durete: BROUILLON.theme.ombre_durete,
@@ -5180,6 +6273,34 @@ function rendreReperesOptions(){
     `<option value="${echapper(x.id)}">${echapper(x.nom)}</option>`).join('');
 }
 
+function rendreAgendaPastilleMode(){
+  const sel = document.getElementById('agenda-pastille-mode');
+  if (!sel || !BROUILLON) return;
+  const v = String(optionsEffectives('agenda').pastille || 'jour');
+  sel.value = ['jour', 'paysage', 'aujourdhui', 'aucune'].includes(v) ? v : 'jour';
+}
+
+document.addEventListener('change', e => {
+  const sel = e.target.closest && e.target.closest('#agenda-pastille-mode');
+  if (!sel || !BROUILLON) return;
+  const o = assurerCarte('agenda');
+  const mode = sel.value;
+  // la boîte de la pastille suit la forme du mode : paysage et « Aujourd'hui »
+  // demandent une boîte large, le jour empilé une boîte en hauteur
+  const pos = o.positions;
+  const p = pos && pos.pastille;
+  if (Array.isArray(p) && p.length >= 4){
+    if ((mode === 'paysage' || mode === 'aujourdhui') && p[3] > p[2] * 1.2){
+      const w = Math.max(20, Math.min(42, 100 - p[0] - 1));
+      pos.pastille = [p[0], p[1], Math.round(w * 10) / 10, Math.min(16, 100 - p[1] - 1)];
+    } else if (mode === 'jour' && p[2] > p[3] * 1.8){
+      pos.pastille = [p[0], p[1], 20.1, Math.min(36.3, 100 - p[1] - 1)];
+    }
+  }
+  o.pastille = mode;
+  rendrePage(PAGE_ACTIVE);
+});
+
 function rendreReglages(){
   if (!BROUILLON) return;
 
@@ -5195,6 +6316,7 @@ function rendreReglages(){
   rendreCartesListe();
   rendreCitationOptions();
   rendreCalendriers();
+  rendreAgendaPastilleMode();
   rendreEnfants();
   rendreCapteurs();
   rendreMaisonOptions();
@@ -5202,11 +6324,12 @@ function rendreReglages(){
   rendreVehiculeOptions();
   rendreReperesOptions();
   majCurseurTextePlan();
+  majCurseurTexteAccueil();
   majEtatMaj();
 
   // 4. apparence
   const t = BROUILLON.theme;
-  $('#r-police').value = POLICES.includes(t.police) ? t.police : 'Inter';
+  $('#r-police').value = POLICES.includes(t.police) ? t.police : 'Verdana';
   if ($('#r-bandeau')) $('#r-bandeau').value = t.bandeau === 'bas' ? 'bas' : 'haut';
   if ($('#r-clavier')) $('#r-clavier').value = clavierMode();
   $('#r-taille').value = Math.round((t.taille ?? 1) * 100);
@@ -5215,8 +6338,8 @@ function rendreReglages(){
   $('#v-fond').textContent = Math.round((t.fond ?? 0.78) * 100) + ' %';
   $('#r-voile').value = Math.round((t.voile ?? 0) * 100);
   $('#v-voile').textContent = Math.round((t.voile ?? 0) * 100) + ' %';
-  $('#r-fond-couleur').value = t.fond_couleur || '#0b1220';
-  $('#r-carte-couleur').value = t.carte_couleur || '#131d2e';
+  $('#r-fond-couleur').value = t.fond_couleur || '#121416';
+  $('#r-carte-couleur').value = t.carte_couleur || '#191C1F';
   $('#r-fond-alpha').value = Math.round((t.fond_alpha ?? 1) * 100);
   $('#v-fond-alpha').textContent = Math.round((t.fond_alpha ?? 1) * 100) + ' %';
   $('#r-ombre').value = Math.round((t.ombre ?? 0) * 100);
@@ -5229,16 +6352,16 @@ function rendreReglages(){
   $('#v-ombre-decalage').textContent = Math.round((t.ombre_decalage ?? 0.4) * 100) + ' %';
   $('#r-ombre-decalage-x').value = Math.round((t.ombre_decalage_x ?? 0) * 100);
   $('#v-ombre-decalage-x').textContent = Math.round((t.ombre_decalage_x ?? 0) * 100) + ' %';
-  $('#r-voile-couleur').value = t.voile_couleur || '#03070e';
+  $('#r-voile-couleur').value = t.voile_couleur || '#000000';
   $('#r-nuit-auto').checked = !!t.nuit_auto;
   $('#r-nuit-debut').value = t.nuit_debut || '22:00';
   $('#r-nuit-fin').value = t.nuit_fin || '07:00';
   $('#r-nuit-voile').value = Math.round((t.nuit_voile ?? 0.5) * 100);
   $('#v-nuit-voile').textContent = Math.round((t.nuit_voile ?? 0.5) * 100) + ' %';
   majImageFondEtat();
-  $('#r-accent').value = t.accent || '#ffb861';
+  $('#r-accent').value = t.accent || '#5FD6C1';
   $('#r-noel').checked = !!t.noel;
-  rendreStyles();
+  rendreTypoCartes();
   rendreThemes();
   $$('#tiroir input[type=range]').forEach(majRemplissage);
   appliquerTheme({...t, taille: +$('#r-taille').value / 100, fond: +$('#r-fond').value / 100,
@@ -5442,7 +6565,249 @@ if (pEtagesBox){
   });
 }
 
+/* En modification du plan, les réglages du plan (aimantation, taille du texte,
+   générer, étages, pièces) sont déplacés dans le panneau de droite ; ils
+   reviennent dans le tiroir à la sortie. Un seul nœud, donc un seul jeu d'ids
+   et d'écouteurs. */
+function panneauPlanDansEdition(actif){
+  const pan = document.getElementById('plan-panneau');
+  const hote = document.getElementById('plan-edition-panneau');
+  if (!pan || !hote) return;
+  if (actif){
+    hote.hidden = false;
+    hote.appendChild(pan);
+    pan.hidden = false;
+    const b = document.getElementById('plan-toggle');
+    if (b) b.setAttribute('aria-expanded', 'true');
+    const ch = document.getElementById('plan-chevron');
+    if (ch) ch.classList.add('ouvert');
+  } else {
+    const bloc = document.querySelector('#tiroir .bloc-options[data-pour="plan"]');
+    if (bloc && pan.parentNode !== bloc) bloc.appendChild(pan);
+    pan.hidden = true;
+    hote.hidden = true;
+  }
+}
+
+/* Modification d'une carte : son panneau d'options voyage dans l'aside de
+   droite pendant la modification, et revient dans le tiroir ensuite. Un seul
+   nœud, donc un seul jeu d'ids et d'écouteurs, pour toutes les cartes. */
+function panneauEditionIdCarte(type){
+  return PANNEAUX_TYPO[type] || ('typo-' + type + '-panneau');
+}
+function panneauCarteDansEdition(type, actif){
+  const pan = document.getElementById(panneauEditionIdCarte(type));
+  const hote = document.getElementById('carte-edition-panneau');
+  if (!pan || !hote) return;
+  if (actif){
+    hote.hidden = false;
+    hote.appendChild(pan);
+    pan.hidden = false;
+    const b = document.querySelector('#tiroir .bloc-options[data-pour="' + type + '"] .palette-toggle');
+    if (b) b.setAttribute('aria-expanded', 'true');
+  } else {
+    const bloc = document.querySelector('#tiroir .bloc-options[data-pour="' + type + '"]');
+    if (bloc && pan.parentNode !== bloc) bloc.appendChild(pan);
+    pan.hidden = true;
+    hote.hidden = true;
+    const b = bloc && bloc.querySelector('.palette-toggle');
+    if (b) b.setAttribute('aria-expanded', 'false');
+  }
+}
+
+function margeBasEditionCarte(){
+  // ce qui masque le bas de l'écran en édition : la barre − / + / Terminer et
+  // la barre de pages quand elle est en bas ; on garde toujours une marge
+  let h = 56;
+  ['barre-plan', 'bandeau-pages'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'none' || cs.visibility === 'hidden') return;
+    const r = el.getBoundingClientRect();
+    if (r.height > 0 && r.width > 0 && r.top > 0 && r.bottom <= window.innerHeight + 2){
+      h = Math.max(h, window.innerHeight - r.top + 10);
+    }
+  });
+  return Math.min(160, Math.round(h));
+}
+
+function zoomCarteAjuste(){
+  const l = Math.min(400, window.innerWidth * 0.42);
+  const dispoL = window.innerWidth - l - 12 - 24;
+  const dispoH = window.innerHeight - margeBasEditionCarte() - 24;
+  const t = CARTE_TAILLE || {l: 748, h: 227};
+  return Math.max(0.4, Math.min(4, Math.min(dispoL / t.l, dispoH / t.h)));
+}
+
+let OBS_POIGNEES = null;
+/* Poignées des objets : dans un calque au-dessus de la carte, hors du contenu
+   des pièces. Un conteneur qui défile (Calendrier, tâches…) rognerait une
+   poignée posée en son sein ; ici elle reste au coin de sa boîte, visible. */
+function poserCalquePoignees(){
+  if (!MODE_CARTE) return;
+  const g = document.querySelector('.carte-g.en-edition');
+  const carte = g && g.querySelector('.carte');
+  if (!carte) return;
+  // calque posé dans le conteneur d'édition (fixed) : au-dessus de la carte, jamais
+  // rogné par son overflow, poignées à taille d'écran constante quel que soit le zoom
+  let calque = g.querySelector(':scope > .calque-poignees');
+  if (!calque){
+    calque = document.createElement('div');
+    calque.className = 'calque-poignees';
+    g.appendChild(calque);
+  }
+  calque.innerHTML = '';
+  const gr = g.getBoundingClientRect();
+  const pieces = piecesDeCarte(carte);
+  const places = [];
+  carte.querySelectorAll('.piece-objet').forEach(el => {
+    if (!pieceResizable(el, g.dataset.id)) return;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) return;
+    const cle = (pieces.find(x => x.el === el) || {}).cle
+      || el.dataset.piece || String([...carte.children].indexOf(el));
+    let left = r.right - gr.left - 15;
+    let top = r.bottom - gr.top - 15;
+    // deux objets au même coin (photo et barre du véhicule) : on décale la
+    // seconde poignée pour que chacune reste attrapable
+    for (const [dx, dy] of [[0, 0], [-19, 0], [0, -19], [-19, -19], [-38, 0], [0, -38]]){
+      const l = Math.max(2, Math.min(gr.width - 17, left + dx));
+      const t = Math.max(2, Math.min(gr.height - 17, top + dy));
+      if (!places.some(p => Math.abs(p[0] - l) < 17 && Math.abs(p[1] - t) < 17)){
+        left = l; top = t; break;
+      }
+    }
+    places.push([left, top]);
+    const h = document.createElement('span');
+    h.className = 'poignee-el';
+    h.dataset.poigneeCle = cle;
+    h.title = 'Glisser pour redimensionner';
+    h.style.left = left + 'px';
+    h.style.top = top + 'px';
+    calque.appendChild(h);
+  });
+}
+function observerPoigneesCarte(){
+  if (OBS_POIGNEES) OBS_POIGNEES.disconnect();
+  OBS_POIGNEES = null;
+  if (!MODE_CARTE) return;
+  let prevu = false;
+  OBS_POIGNEES = new MutationObserver(() => {
+    if (prevu) return;
+    prevu = true;
+    setTimeout(() => {
+      prevu = false;
+      if (MODE_CARTE && document.querySelector('.carte-g.en-edition')) poserCalquePoignees();
+    }, 40);
+  });
+  OBS_POIGNEES.observe(document.body, {childList: true, subtree: true});
+  poserCalquePoignees();
+}
+function arreterObserverPoignees(){
+  if (OBS_POIGNEES){ OBS_POIGNEES.disconnect(); OBS_POIGNEES = null; }
+}
+function syncAimantCases(){
+  document.querySelectorAll('#p-aimant, #a-aimant, [data-aimant-carte]').forEach(c => { c.checked = AIMANT; });
+}
+
+function reinitPositionsCarte(type){
+  const o = assurerCarte(type);
+  if (type === 'accueil'){
+    o.positions = JSON.parse(JSON.stringify(ACCUEIL_POSITIONS_DEFAUT));
+    o.positionsTexte = true;
+    return;
+  }
+  const zoom = ZOOM_CARTE;
+  ZOOM_CARTE = 1;
+  delete o.positions; delete o.refLargeur; delete o.refHauteur; delete o.positionsTexte;
+  rendrePage(PAGE_ACTIVE);
+  const g = [...document.querySelectorAll('.carte-g')].find(x => typeDe(x.dataset.id) === type);
+  const carte = g && g.querySelector('.carte');
+  if (carte && carte.offsetWidth > 0){
+    o.refLargeur = carte.clientWidth; o.refHauteur = carte.clientHeight;
+    o.positions = capturerEtGarderEchelles(carte, {});
+    o.positionsTexte = true;
+    CARTE_TAILLE = {l: carte.offsetWidth, h: carte.offsetHeight};
+  }
+  ZOOM_CARTE = zoom;
+}
+
+function entrerEditionCarte(type){
+  const liste = p => (BROUILLON ? cartesBrouillon(p) : cartesDe(p));
+  const page = pagesListe().find(p => liste(p).some(c => typeDe(c.id) === type));
+  const caseEd = document.querySelector('[data-edit-carte="' + type + '"]');
+  if (!page){
+    $('#retour').textContent = 'Aucune carte de ce type sur les pages';
+    if (caseEd) caseEd.checked = false;
+    setTimeout(() => { $('#retour').textContent = ''; }, 3000);
+    return;
+  }
+  if (MODE_CARTE) sortirEditionCarte();
+  if (MODE_PLAN) sortirEdition();
+  if (MODE_GRILLE) quitterEditionGrille();
+  MODE_CARTE = type;
+  afficherPage(page);
+  const g = [...document.querySelectorAll('#grille-' + page + ' .carte-g')]
+    .find(x => typeDe(x.dataset.id) === type);
+  const carte = g && g.querySelector('.carte');
+  const o = assurerCarte(type);
+  if (carte && carte.offsetWidth > 0 && carte.offsetHeight > 0){
+    CARTE_TAILLE = {l: carte.offsetWidth, h: carte.offsetHeight};
+    if (!o.refLargeur || !o.refHauteur){
+      o.refLargeur = carte.clientWidth; o.refHauteur = carte.clientHeight;
+    }
+    if (!o.positions){
+      if (type === 'accueil'){
+        o.positions = JSON.parse(JSON.stringify(ACCUEIL_POSITIONS_DEFAUT));
+        o.positionsTexte = true;
+      } else {
+        o.positions = capturerEtGarderEchelles(carte, {});
+        o.positionsTexte = true;
+      }
+    } else if (type !== 'accueil' && !o.positionsTexte){
+      o.positions = capturerEtGarderEchelles(carte, o.positions);
+      o.positionsTexte = true;
+    }
+  } else {
+    CARTE_TAILLE = {l: Number(o.refLargeur) || 748, h: Number(o.refHauteur) || 227};
+  }
+  document.body.classList.add('edition-carte');
+  $('#tiroir').classList.add('escamote');
+  panneauCarteDansEdition(type, true);
+  ZOOM_CARTE = Math.round(zoomCarteAjuste() * 100) / 100;
+  $('#zoom-val').textContent = Math.round(ZOOM_CARTE * 100) + ' %';
+  syncAimantCases();
+  rendrePage(PAGE_ACTIVE);
+  majCurseurTexteAccueil();
+  poserCalquePoignees();
+}
+
+function sortirEditionCarte(){
+  arreterObserverPoignees();
+  const type = MODE_CARTE;
+  MODE_CARTE = null;
+  ZOOM_CARTE = 1; CARTE_TAILLE = null;
+  document.body.classList.remove('edition-carte');
+  $('#tiroir').classList.remove('escamote');
+  document.querySelectorAll('[data-edit-carte]').forEach(c => { c.checked = false; });
+  const a = document.getElementById('a-edit'); if (a) a.checked = false;
+  if (type) panneauCarteDansEdition(type, false);
+  rendrePage(PAGE_ACTIVE);
+}
+
+function majCurseurTexteAccueil(){
+  const champ = document.getElementById('a-texte');
+  if (!champ || !BROUILLON) return;
+  const v = Math.round((Number(BROUILLON.cartes?.accueil?.options?.texte) || 1) * 100);
+  champ.value = v;
+  majRemplissage(champ);
+  const lab = document.getElementById('v-a-texte');
+  if (lab) lab.textContent = v + ' %';
+}
+
 function entrerEdition(){
+  if (MODE_CARTE) sortirEditionCarte();
   const liste = p => (BROUILLON ? cartesBrouillon(p) : cartesDe(p));
   const pagePlan = pagesListe().find(p => liste(p).some(c => typeDe(c.id) === 'plan'));
   if (!pagePlan){
@@ -5461,8 +6826,13 @@ function entrerEdition(){
   PLAN_ETAGE = BROUILLON.plan.actif;
   document.body.classList.add('edition-plan');
   $('#tiroir').classList.add('escamote');
+  panneauPlanDansEdition(true);
   $('#zoom-val').textContent = Math.round(ZOOM * 100) + ' %';
   rendreScene();
+  majCurseurTextePlan();
+  rendrePlanEtages();
+  rendrePlanListe();
+  rendrePlanEntites();
 }
 
 function sortirEdition(){
@@ -5471,11 +6841,69 @@ function sortirEdition(){
   document.body.classList.remove('edition-plan');
   $('#tiroir').classList.remove('escamote');
   $('#p-edit').checked = false;
+  panneauPlanDansEdition(false);
   fermerPlanPanneau();
   rendreScene();
 }
 
 $('#p-edit').onchange = e => { e.target.checked ? entrerEdition() : sortirEdition(); };
+
+// une carte en modification plein écran (accueil, énergie, agenda...) : une
+// case par carte dans son volet d'options (data-edit-carte)
+document.addEventListener('change', e => {
+  const c = e.target.closest && e.target.closest('[data-edit-carte]');
+  if (!c) return;
+  if (c.checked){
+    if (!grandEcran()){ c.checked = false; return; }
+    entrerEditionCarte(c.dataset.editCarte);
+  } else if (MODE_CARTE === c.dataset.editCarte){
+    sortirEditionCarte();
+  }
+});
+$('#a-aimant').checked = AIMANT;
+$('#a-aimant').onchange = e => {
+  AIMANT = e.target.checked;
+  localStorage.setItem('aimant', AIMANT ? '1' : '0');
+  syncAimantCases();
+};
+document.addEventListener('change', e => {
+  const c = e.target.closest && e.target.closest('[data-aimant-carte]');
+  if (!c) return;
+  AIMANT = c.checked;
+  localStorage.setItem('aimant', AIMANT ? '1' : '0');
+  syncAimantCases();
+});
+$('#a-texte').oninput = e => {
+  const v = +e.target.value;
+  const lab = document.getElementById('v-a-texte'); if (lab) lab.textContent = v + ' %';
+  if (!BROUILLON) return;
+  assurerCarte('accueil').texte = v / 100;
+  rendrePage(PAGE_ACTIVE);
+};
+// curseur « Taille du texte » des autres cartes : un par carte dans son volet
+// de polices, il ne fait varier que les textes de cette carte
+document.addEventListener('input', e => {
+  const champ = e.target;
+  if (!champ || !champ.matches || !champ.matches('[data-texte-carte]')) return;
+  if (!BROUILLON) return;
+  const type = champ.dataset.texteCarte;
+  const v = +champ.value;
+  const reg = champ.closest('.reglage');
+  const lab = reg && reg.querySelector('.typo-texte-val');
+  if (lab) lab.textContent = v + ' %';
+  assurerCarte(type).texte = v / 100;
+  rendrePage(PAGE_ACTIVE);
+});
+document.addEventListener('click', async e => {
+  const b = e.target.closest && e.target.closest('[data-reset-carte]');
+  if (!b || !BROUILLON) return;
+  const type = b.dataset.resetCarte;
+  const nom = NOM_TYPO[type] || type;
+  if (!await demander(`Réinitialiser la disposition de la carte « ${nom} » ?`)) return;
+  reinitPositionsCarte(type);
+  rendrePage(PAGE_ACTIVE);
+  $('#retour').textContent = 'Disposition de la carte réinitialisée';
+});
 
 $('#p-aimant').checked = AIMANT;
 
@@ -5485,6 +6913,7 @@ function majCurseurTextePlan(){
   if (!champ || !BROUILLON) return;
   const v = Math.round((BROUILLON.plan?.texte ?? 1) * 100);
   champ.value = v;
+  majRemplissage(champ);
   document.getElementById('v-p-texte').textContent = v + ' %';
 }
 $('#p-texte').oninput = e => {
@@ -5496,21 +6925,28 @@ $('#p-texte').oninput = e => {
 $('#p-aimant').onchange = e => {
   AIMANT = e.target.checked;
   localStorage.setItem('aimant', AIMANT ? '1' : '0');
+  syncAimantCases();
 };
 
 document.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => {
+  if (MODE_CARTE){
+    ZOOM_CARTE = Math.max(0.4, Math.min(6, Math.round((ZOOM_CARTE + 0.2 * +b.dataset.zoom) * 10) / 10));
+    $('#zoom-val').textContent = Math.round(ZOOM_CARTE * 100) + ' %';
+    rendrePage(PAGE_ACTIVE);
+    return;
+  }
   ZOOM = Math.max(0.8, Math.min(2, Math.round((ZOOM + 0.2 * +b.dataset.zoom) * 10) / 10));
   $('#zoom-val').textContent = Math.round(ZOOM * 100) + ' %';
   rendreScene();
 });
-$('#plan-terminer').onclick = sortirEdition;
+$('#plan-terminer').onclick = () => { if (MODE_CARTE) sortirEditionCarte(); else sortirEdition(); };
 
 $('#bande-droite').addEventListener('mouseenter', () => $('#tiroir').classList.remove('escamote'));
 $('#bande-droite').addEventListener('pointerdown', e => {
   e.preventDefault();
   $('#tiroir').classList.remove('escamote');   // tactile : un appui suffit
 });
-$('#tiroir').addEventListener('mouseleave', () => { if (MODE_PLAN || MODE_GRILLE || MODE_ELEMENTS) $('#tiroir').classList.add('escamote'); });
+$('#tiroir').addEventListener('mouseleave', () => { if (MODE_PLAN || MODE_CARTE || MODE_GRILLE || MODE_ELEMENTS) $('#tiroir').classList.add('escamote'); });
 $('#elements-terminer').onclick = () => {
   const e = document.getElementById('e-edit');
   if (e) e.checked = false;
@@ -5706,6 +7142,9 @@ document.addEventListener('change', e => {
 });
 
 document.addEventListener('input', e => {
+  // tout curseur voit sa barre remplie suivre le doigt (le curseur de la taille
+  // du texte du plan ne passait pas par la liste ci-dessous)
+  if (e.target && e.target.matches && e.target.matches('input[type=range]')) majRemplissage(e.target);
   const ids = {'r-taille':'v-taille','r-fond':'v-fond','r-voile':'v-voile',
                'r-fond-alpha':'v-fond-alpha','r-ombre':'v-ombre',
                'r-ombre-durete':'v-ombre-durete','r-ombre-etale':'v-ombre-etale',
@@ -5848,6 +7287,13 @@ function fermerSansDemander(){
   MODE_PLAN = false;
   PLAN_ETAGE = null;
   document.body.classList.remove('edition-plan');
+  panneauPlanDansEdition(false);
+  arreterObserverPoignees();
+  if (MODE_CARTE) panneauCarteDansEdition(MODE_CARTE, false);
+  MODE_CARTE = null;
+  ZOOM_CARTE = 1; CARTE_TAILLE = null;
+  document.body.classList.remove('edition-carte');
+  document.querySelectorAll('[data-edit-carte]').forEach(c => { c.checked = false; });
   ZOOM = 1; SELECTION = null;
   const pe = document.getElementById('p-edit'); if (pe) pe.checked = false;
   MODE_ELEMENTS = false; document.body.classList.remove('placement-elements');
@@ -5874,6 +7320,7 @@ function fermerSansDemander(){
 
 async function fermer(){
   if (MODE_PLAN) sortirEdition();
+  if (MODE_CARTE) sortirEditionCarte();
   if (MODE_GRILLE) quitterEditionGrille();
   if (estModifie()){
     const enregistrer = await demander(
@@ -6136,9 +7583,9 @@ document.getElementById('code-dlg-input').addEventListener('keydown', e => {
 });
 
 const LAYOUT_DEFAUT = {cols:[0.35, 0.65], rows:[0.25, 0.25, 0.25, 0.25], rows_droite:[0.23, 0.77]};
-const THEME_DEFAUT = {accent:'#ffb861', police:'Inter', taille:1, fond:0.78,
-  fond_couleur:'#0b1220', fond_alpha:1, carte_couleur:'#131d2e', image:'', ombre:0,
-  ombre_durete:0.4, ombre_etale:0, ombre_decalage:0.4, ombre_decalage_x:0, voile:0, voile_couleur:'#03070e',
+const THEME_DEFAUT = {accent:'#5FD6C1', police:'Segoe UI', taille:1, fond:1,
+  fond_couleur:'#121416', fond_alpha:1, carte_couleur:'#191C1F', image:'', ombre:0,
+  ombre_durete:0.4, ombre_etale:0, ombre_decalage:0.4, ombre_decalage_x:0, voile:0, voile_couleur:'#000000',
   bandeau:'haut', styles:{}, themes:{}, theme_actif:'',
   nuit_auto:false, nuit_debut:'22:00', nuit_fin:'07:00', nuit_voile:0.5, noel:false};
 $('#btn-defaut').onclick = async () => {
@@ -6346,7 +7793,11 @@ function majEnteteJour(){
   const libelle = $('#jour-libelle');
   if (libelle){
     const texte = d.toLocaleDateString('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'});
-    libelle.textContent = texte.charAt(0).toUpperCase() + texte.slice(1);
+    // la date est une pièce à part (data-piece="date") : on ne remplace que le
+    // texte, pour ne pas effacer la poignée du mode placement
+    let zone = libelle.querySelector('.jour-texte');
+    if (!zone){ zone = document.createElement('span'); zone.className = 'jour-texte'; libelle.appendChild(zone); }
+    zone.textContent = texte.charAt(0).toUpperCase() + texte.slice(1);
   }
   const apres = document.getElementById('jour-apres');
   if (apres) apres.disabled = !JOUR_ENERGIE;      // pas de futur
@@ -6703,10 +8154,30 @@ function evenementHTML(e){
     `${ecoleDemain}${echapper(quand)}${lieu}${demain}</p></div>`;
 }
 
-function pastilleJourHTML(j){
-  return `<div class="agj-date"><b>${echapper(j.jour_court || '')}</b>` +
+function pastilleContenuHTML(j){
+  return `<b>${echapper(j.jour_court || '')}</b>` +
     `<span>${echapper(String(j.num ?? ''))}</span>` +
-    `<i>${echapper(j.mois_court || '')}</i></div>`;
+    `<i>${echapper(j.mois_court || '')}</i>`;
+}
+
+function pastilleJourHTML(j){
+  return `<div class="agj-date">${pastilleContenuHTML(j)}</div>`;
+}
+
+/* Pastille du jour de la carte « Au programme » : empilée (jour), en paysage
+   sur une seule ligne, en mot « Aujourd'hui », ou masquée. C'est la pièce
+   `pastille` de la carte. */
+function pastilleAgendaHTML(j, mode){
+  const m = ['jour', 'paysage', 'aujourdhui', 'aucune'].includes(mode) ? mode : 'jour';
+  const cls = ['agj-date', 'ag-une-pastille'];
+  if (m === 'paysage') cls.push('paysage');
+  if (m === 'aujourdhui') cls.push('mot');
+  if (m === 'aucune') cls.push('masquee');
+  if (j.aujourdhui) cls.push('on');
+  const contenu = m === 'aujourdhui'
+    ? `<span class="agj-auj">Aujourd'hui</span>`
+    : pastilleContenuHTML(j);
+  return `<div class="${cls.join(' ')}" data-piece="pastille">${contenu}</div>`;
 }
 
 function jourListeHTML(j){
@@ -7111,6 +8582,7 @@ setInterval(() => {
   DERNIERE_ACTIVITE = Date.now();
   if (PAGE_ACTIVE !== 'dashboard') afficherPage('dashboard');
   if (MODE_PLAN) sortirEdition();
+  if (MODE_CARTE) sortirEditionCarte();
   if (MODE_GRILLE) quitterEditionGrille();
   if (MODE_ELEMENTS){
     const e = document.getElementById('e-edit');

@@ -32,7 +32,7 @@ try:
 except ImportError:  # pragma: no cover
     sys.exit("Le module 'websockets' est requis : pip install websockets")
 
-VERSION = "1.0.1-beta"
+VERSION = "1.0.2-beta"
 
 # --------------------------------------------------------------------------
 # Heuristiques de classement
@@ -451,15 +451,6 @@ def analyser(
             [f["entity_id"] for f in lampes[:4]],
         ),
         carte(
-            "meteo",
-            "Météo",
-            "ok" if compte("meteo") else "non",
-            f"{compte('meteo')} station(s) météo"
-            if compte("meteo")
-            else "Aucune station météo détectée",
-            [f["entity_id"] for f in familles["meteo"]],
-        ),
-        carte(
             "energie",
             "Énergie · aujourd'hui",
             # La courbe horaire s'obtient en intégrant la puissance : un capteur de
@@ -520,20 +511,6 @@ def analyser(
             if familles["vehicules"]
             else f"{compte('batteries')} capteur(s) de batterie, {compte('charges')} indicateur(s) de charge - aucun appareil ne porte les deux",
             [v["entity_id"] for v in familles["vehicules"]],
-        ),
-        carte(
-            "tempo",
-            "Tempo (couleur du jour, tarifs)",
-            "ok"
-            if any(RE_TEMPO_COULEUR.search(f["entity_id"]) for f in familles["tempo"])
-            else ("partiel" if compte("tempo") else "non"),
-            f"{compte('tempo')} entité(s) Tempo"
-            + (
-                " (couleur du jour détectée)"
-                if any(RE_TEMPO_COULEUR.search(f["entity_id"]) for f in familles["tempo"])
-                else " - pas de capteur de couleur identifiable"
-            ),
-            [f["entity_id"] for f in familles["tempo"][:4]],
         ),
         carte(
             "lampes",

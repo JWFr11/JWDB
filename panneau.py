@@ -41,7 +41,7 @@ import acces
 import decouvrir
 import profil as mod_profil
 
-VERSION = "1.0.1-beta"
+VERSION = "1.0.2-beta"
 DEMARRE = time.time()
 
 RACINE = pathlib.Path(__file__).resolve().parent
@@ -2285,7 +2285,7 @@ def construire_donnees(
 
 
 TYPES_CONNUS = (
-    "accueil", "maison", "meteo", "energie", "agenda", "ecole", "devoirs", "tempo",
+    "accueil", "maison", "energie", "agenda", "ecole", "devoirs",
     "piles", "lampes", "prises", "cameras", "vehicule", "plan", "citation",
     "courbe", "journee", "reperes", "semaine", "ecole_page", "devoirs_page", "vide",
 )
@@ -2320,10 +2320,6 @@ def rendre_cartes(donnees: dict, dec: dict, actives: list[str]) -> list[dict]:
         elif cid == "maison" and d.get("maison"):
             faits = d["maison"]["faits"]
             carte.update(type="maison", extra={"faits": faits})
-        elif cid == "meteo" and d.get("meteo"):
-            m = d["meteo"]
-            carte.update(type="valeur", gros=f"{fr(m.get('temperature'))}°", sous=m.get("etat") or "-",
-                         note=f"vent {fr(m.get('vent'))} km/h · humidité {fr(m.get('humidite'), 0)} %")
         elif cid == "energie" and d.get("energie"):
             e = d["energie"]
             w = e.get("w")
@@ -2346,10 +2342,6 @@ def rendre_cartes(donnees: dict, dec: dict, actives: list[str]) -> list[dict]:
             l = d["lampes"]
             carte.update(type="boutons", sous=f"{l['allumees']} allumée(s) sur {l['total']}",
                          extra={"items": l["liste"], "genre": "lampes"})
-        elif cid == "tempo" and d.get("tempo"):
-            t = d["tempo"]
-            carte.update(type="valeur", gros=(t.get("jour") or "-").upper(),
-                         sous="couleur Tempo du jour")
         elif cid == "piles" and d.get("piles"):
             carte.update(type="piles", extra={"piles": d["piles"]})
         elif cid == "vehicule" and d.get("vehicule"):

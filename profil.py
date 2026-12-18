@@ -98,9 +98,7 @@ ORDRE_PREFERE = [
     "ecole",
     "maison",
     "devoirs",
-    "meteo",
     "lampes",
-    "tempo",
     "vehicule",
     "cameras",
     "prises",
@@ -118,7 +116,7 @@ THEME_DEFAUT = {
     "ombre_etale": 0.0,
     "ombre_decalage": 0.4,
     "ombre_decalage_x": 0.0,
-    "police": "Inter",
+    "police": "Verdana",
     "taille": 1.0,
     "voile": 0,
     "voile_couleur": "#03070e",
@@ -597,6 +595,20 @@ def migrer(profil: dict) -> dict:
             options = carte.get("options") if isinstance(carte, dict) else None
             if isinstance(options, dict):
                 options.pop("positions", None)
+    # Inter n'est plus livrée avec le panneau (police retirée) : tout réglage qui
+    # la demande — thème, thème enregistré, style de rôle, texte d'une carte —
+    # repasse sur Verdana, la police par défaut.
+    def _sans_inter(obj):
+        if isinstance(obj, dict):
+            if obj.get("police") == "Inter":
+                obj["police"] = "Verdana"
+            for v in obj.values():
+                _sans_inter(v)
+        elif isinstance(obj, list):
+            for v in obj:
+                _sans_inter(v)
+    _sans_inter(p.get("theme"))
+    _sans_inter(p.get("cartes"))
     # toute carte présente dans l'ordre mais absente de cartes devient inactive
     for cid in p["ordre"]:
         p["cartes"].setdefault(cid, {"actif": False, "options": {}})

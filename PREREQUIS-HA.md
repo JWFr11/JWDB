@@ -38,8 +38,6 @@ nettement · **Option** = enrichit si présent.
 | **École** | calendriers dont le nom contient `ecole`, `école`, `emploi`, `school` ou `pronote` | Google Agenda partagé, Pronote | Option |
 | **Devoirs** | capteurs dont l'`entity_id` contient `pronote` | Pronote (HACS) | Option |
 | **La maison parle** | au moins un de : véhicule, `calendar.*` ; + capteurs de pile | véhicule connecté, Google Agenda, Zigbee | Confort |
-| **Météo** | 1 `weather.*` | Météo-France, OpenWeatherMap | **Obligatoire** (pour cette carte) |
-| **Tempo** | entités Tempo : couleur du jour, jours restants, tarifs | RTE Tempo (HACS) | Option (France) |
 | **Véhicule** | un appareil portant **à la fois** un capteur de batterie et un indicateur de charge ; autonomie en option | MG iSMART (HACS), Tesla, Kia/Hyundai | Option |
 | **Lampes** | `light.*` | Hue, Zigbee, Wi-Fi | Option |
 | **Prises** | `switch.*` dont le nom contient `prise`, `plug`, `socket`, `interrupteur` ou `lampe` | Shelly, Tuya, Zigbee | Option |
@@ -189,7 +187,7 @@ Sans elles, seule la carte concernée disparaît : le reste du panneau fonctionn
 
 | Élément | Dépendance | Impact si absent |
 |---|---|---|
-| **Tempo** | intégration RTE Tempo (France) | cartes Tempo et couleurs de l'accueil vides |
+| **Tempo** | intégration RTE Tempo (France) | couleurs Tempo de l'accueil et du calendrier vides |
 | **Pronote** | intégration Pronote (HACS) | pas de carte Devoirs |
 | **Solcast** | intégration Solcast (HACS) | pas de prévision solaire (le reste de l'énergie fonctionne) |
 | **Véhicule électrique** | intégration du véhicule (MG iSMART, Tesla, Kia…, HACS) | pas de carte Véhicule ni de ligne véhicule |

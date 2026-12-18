@@ -3,42 +3,41 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JWDB-01 : Bienvenue</title>
+<title>JWDB-02 : Bienvenue</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
-  :root{--fond:#0b1220;--carte:#131d2f;--carte2:#0f1828;--trait:rgba(255,255,255,.08);
-        --texte:#eaf1fb;--doux:#8fa3bf;--accent:#ffb547;--vert:#3ddc97;--rouge:#ff6b6b}
+  :root{--fond:#191C1F;--carte:#1F2429;--carte2:#191C1F;--trait:#2B2F34;--bord-champ:#6B737C;
+        --texte:#ECEDEE;--doux:#9DA3AA;--accent:#5FD6C1;--sur-accent:#08201C;--vert:#5FD39B;--rouge:#F08C80}
   *{box-sizing:border-box}
   [hidden]{display:none !important}
   body{margin:0;min-height:100vh;display:grid;place-items:center;
-    background:radial-gradient(1200px 700px at 70% -10%, #16233a 0%, var(--fond) 55%);
-    color:var(--texte);font:15px/1.5 "Segoe UI",system-ui,sans-serif;padding:24px}
-  .boite{width:min(520px,100%);background:rgba(19,29,47,.9);border:1px solid var(--trait);
-    border-radius:18px;padding:28px 26px;box-shadow:0 24px 60px rgba(0,0,0,.45)}
-  h1{margin:0 0 4px;font-size:22px;letter-spacing:.02em}
-  .sous{color:var(--doux);font-size:13.5px;margin:0 0 18px}
-  .alerte{margin:0 0 16px;padding:10px 12px;border-radius:10px;font-size:13px;
-    color:#ffe3b0;background:rgba(255,181,71,.10);border:1px solid rgba(255,181,71,.35)}
-  label{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.08em;
-    color:var(--doux);margin:14px 0 6px}
+    background:var(--fond);
+    color:var(--texte);font:15px/1.5 "Segoe UI","Liberation Sans",system-ui,sans-serif;padding:24px}
+  .boite{width:min(520px,100%);background:var(--carte);border:1px solid var(--trait);
+    border-radius:8px;padding:24px;box-shadow:none}
+  h1{margin:0 0 4px;font-size:20px;font-weight:600;letter-spacing:0}
+  .sous{color:var(--doux);font-size:14px;margin:0 0 18px}
+  .alerte{margin:0 0 16px;padding:10px 12px;border-radius:8px;font-size:13px;
+    color:var(--texte);background:rgba(95,214,193,.10);border:1px solid rgba(95,214,193,.40)}
+  label{display:block;font-size:12px;font-weight:600;color:var(--doux);margin:14px 0 6px}
   input{width:100%;font:inherit;color:var(--texte);background:var(--carte2);
-    border:1px solid var(--trait);border-radius:10px;padding:11px 12px}
-  input:focus{outline:none;border-color:var(--accent)}
+    border:1px solid var(--bord-champ);border-radius:8px;padding:10px 12px;min-height:44px;font-size:16px}
+  input:focus{outline:2px solid var(--accent);outline-offset:2px}
   .note{margin-top:6px;font-size:12px;color:var(--doux)}
-  .note code{background:var(--carte2);border:1px solid var(--trait);border-radius:6px;padding:1px 5px}
-  button{width:100%;margin-top:20px;font:inherit;font-weight:600;color:#0b1220;
-    background:var(--accent);border:none;border-radius:10px;padding:12px;cursor:pointer}
+  .note code{background:var(--carte2);border:1px solid var(--trait);border-radius:4px;padding:1px 5px}
+  button{width:100%;margin-top:20px;font:inherit;font-weight:600;font-size:15px;color:var(--sur-accent);
+    background:var(--accent);border:none;border-radius:8px;min-height:44px;padding:0 12px;cursor:pointer;touch-action:manipulation}
   button:disabled{opacity:.6;cursor:progress}
   .msg{margin-top:14px;font-size:13.5px;min-height:20px}
   .msg.err{color:var(--rouge)}
   .msg.ok{color:var(--vert)}
   .aide{margin-top:18px;font-size:12.5px;color:var(--doux);border-top:1px solid var(--trait);padding-top:14px}
-  .aide code{background:var(--carte2);border:1px solid var(--trait);border-radius:6px;padding:1px 6px}
+  .aide code{background:var(--carte2);border:1px solid var(--trait);border-radius:4px;padding:1px 6px}
 </style>
 </head>
 <body>
 <div class="boite">
-  <h1 id="titre">JWDB-01</h1>
+  <h1 id="titre">JWDB-02</h1>
   <p class="sous" id="sous">Panneau Home Assistant. Deux informations et le panneau se construit à partir de ton Home Assistant.</p>
 
   <div class="alerte" id="alerte" hidden></div>
