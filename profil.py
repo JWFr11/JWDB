@@ -105,31 +105,46 @@ ORDRE_PREFERE = [
 ]
 
 THEME_DEFAUT = {
-    "accent": "#ffb861",
-    "fond": 0.78,
-    "fond_couleur": "#0b1220",
+    "accent": "#5FD6C1",
+    "fond": 1.0,
+    "fond_couleur": "#121416",
     "fond_alpha": 1.0,
-    "carte_couleur": "#131d2e",
+    "carte_couleur": "#191C1F",
     "image": "",
+    "fond_theme": True,          # fond d'écran fourni par un thème préinstallé (False = fond uni)
     "ombre": 0.0,
     "ombre_durete": 0.4,
     "ombre_etale": 0.0,
     "ombre_decalage": 0.4,
     "ombre_decalage_x": 0.0,
-    "police": "Verdana",
+    "police": "Segoe UI",
     "taille": 1.0,
     "voile": 0,
-    "voile_couleur": "#03070e",
+    "voile_couleur": "#000000",
     "bandeau": "haut",
     "styles": {},
     "themes": {},
     "theme_actif": "",
+    "socle": {},
     "noel": False,
+    "matrix": False,
     "nuit_auto": False,
     "nuit_debut": "22:00",
     "nuit_fin": "07:00",
     "nuit_voile": 0.5,
 }
+
+
+ECRAN_DEFAUT = {
+    "type": "aucun",              # aucun | matrix | horloge | photos
+    "delai": 120,                 # secondes sans activité avant l'écran de veille
+    "photos_dossier": "",         # dossier lisible sur le serveur (lecture seule)
+    "photos_duree": 12.0,         # secondes par photo
+    "photos_transition": 1.6,     # secondes de fondu entre deux photos
+    "photos_aleatoire": True,
+    "photos_cadrage": "ajuster",  # ajuster (bandes noires) | remplir (cover si même sens, sinon côtés flous) | flou (toujours photo entière + côtés flous)
+}
+CADRAGES = ("ajuster", "remplir", "flou")
 
 
 class ProfilInvalide(ValueError):
@@ -152,6 +167,7 @@ def profil_vierge(nom: str = "Ma maison", url: str = "") -> dict:
         "agendas": [],
         "enfants": {},
         "energie": deepcopy(ENERGIE_DEFAUT),
+        "ecran": deepcopy(ECRAN_DEFAUT),
     }
 
 
@@ -359,6 +375,10 @@ def _valider(profil: dict) -> None:
         raise ProfilInvalide("theme.nuit_auto doit être un booléen")
     if "noel" in theme and not isinstance(theme["noel"], bool):
         raise ProfilInvalide("theme.noel doit être un booléen")
+    if "matrix" in theme and not isinstance(theme["matrix"], bool):
+        raise ProfilInvalide("theme.matrix doit être un booléen")
+    if "fond_theme" in theme and not isinstance(theme["fond_theme"], bool):
+        raise ProfilInvalide("theme.fond_theme doit être un booléen")
     if "taille" in theme:
         v = theme["taille"]
         if isinstance(v, bool) or not isinstance(v, (int, float)) or not (0.5 <= float(v) <= 3.0):
@@ -370,9 +390,20 @@ def _valider(profil: dict) -> None:
         raise ProfilInvalide("theme.bandeau doit valoir 'haut' ou 'bas'")
     if "accent" in theme and not re.fullmatch(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})", str(theme["accent"])):
         raise ProfilInvalide("theme.accent doit être une couleur #rgb ou #rrggbb")
-    for cle in ("styles", "themes"):
+    for cle in ("styles", "themes", "socle"):
         if cle in theme and not isinstance(theme[cle], dict):
             raise ProfilInvalide(f"theme.{cle} doit être un objet")
+    # socle : valeurs de base (neutres et rayon) que les thèmes préinstallés changent
+    if isinstance(theme.get("socle"), dict):
+        for cle, v in theme["socle"].items():
+            if cle in ("texte", "doux", "trait", "bord-champ", "sur-accent", "ok", "alerte"):
+                if not re.fullmatch(r"#(?:[0-9a-fA-F]{3}|[0-9a-fA-F]{6})", str(v)):
+                    raise ProfilInvalide(f"theme.socle.{cle} doit être une couleur #rgb ou #rrggbb")
+            elif cle in ("rayon", "rayon-pages"):
+                if not isinstance(v, str) or not re.fullmatch(r"\d{1,3}px", v):
+                    raise ProfilInvalide(f"theme.socle.{cle} doit être une longueur en px")
+            else:
+                raise ProfilInvalide(f"theme.socle.{cle} : clé inconnue")
     for cle in ("nuit_debut", "nuit_fin"):
         if cle in theme and not re.fullmatch(r"([01]?\d|2[0-3]):[0-5]\d", str(theme[cle])):
             raise ProfilInvalide(f"theme.{cle} doit être une heure HH:MM")
@@ -516,6 +547,33 @@ def _valider(profil: dict) -> None:
         ):
             raise ProfilInvalide("agenda.masquer doit être une liste de titres")
 
+    ecran = profil.get("ecran")
+    if ecran is not None:
+        if not isinstance(ecran, dict):
+            raise ProfilInvalide("ecran doit être un objet")
+        if "type" in ecran and ecran["type"] not in ("aucun", "matrix", "matrix_accent", "horloge", "photos"):
+            raise ProfilInvalide("ecran.type doit valoir aucun, matrix, matrix_accent, horloge ou photos")
+        if "delai" in ecran:
+            v = ecran["delai"]
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not (5 <= float(v) <= 7200):
+                raise ProfilInvalide("ecran.delai doit être un nombre de secondes entre 5 et 7200")
+        if "photos_duree" in ecran:
+            v = ecran["photos_duree"]
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not (3 <= float(v) <= 600):
+                raise ProfilInvalide("ecran.photos_duree doit être un nombre de secondes entre 3 et 600")
+        if "photos_transition" in ecran:
+            v = ecran["photos_transition"]
+            if isinstance(v, bool) or not isinstance(v, (int, float)) or not (0 <= float(v) <= 10):
+                raise ProfilInvalide("ecran.photos_transition doit être un nombre entre 0 et 10")
+        if "photos_aleatoire" in ecran and not isinstance(ecran["photos_aleatoire"], bool):
+            raise ProfilInvalide("ecran.photos_aleatoire doit être un booléen")
+        if "photos_cadrage" in ecran and ecran["photos_cadrage"] not in CADRAGES:
+            raise ProfilInvalide("ecran.photos_cadrage doit valoir ajuster, remplir ou flou")
+        if "photos_dossier" in ecran:
+            v = ecran["photos_dossier"]
+            if not isinstance(v, str) or len(v) > 500 or "\x00" in v:
+                raise ProfilInvalide("ecran.photos_dossier invalide")
+
 
 def migrer(profil: dict) -> dict:
     """Met un profil à jour sans rien perdre. Idempotent."""
@@ -549,6 +607,16 @@ def migrer(profil: dict) -> dict:
     p.setdefault("cartes", {})
     for cle, valeur in THEME_DEFAUT.items():
         p["theme"].setdefault(cle, deepcopy(valeur))
+    p.setdefault("ecran", {})
+    if not isinstance(p["ecran"], dict):
+        p["ecran"] = {}
+    for cle, valeur in ECRAN_DEFAUT.items():
+        p["ecran"].setdefault(cle, deepcopy(valeur))
+    # ancienne case à cocher photos_remplir (booléen) → mode de cadrage
+    if "photos_remplir" in p["ecran"]:
+        if not isinstance(p["ecran"].get("photos_cadrage"), str):
+            p["ecran"]["photos_cadrage"] = "remplir" if p["ecran"]["photos_remplir"] else "ajuster"
+        p["ecran"].pop("photos_remplir", None)
     # schema 1 → 2 : la scène (layout, emplacements, plan) apparaît
     if ancien < 2:
         p.setdefault("layout", deepcopy(LAYOUT_DEFAUT))
@@ -635,7 +703,10 @@ def fusionner(base: dict, modification: dict) -> dict:
             actuel = p["cartes"].setdefault(cid, {"actif": False, "options": {}})
             actuel["actif"] = c["actif"]
             if isinstance(c.get("options"), dict):
-                actuel.setdefault("options", {}).update(c["options"])
+                # le panneau envoie les options complètes de la carte : on remplace, car un
+                # update laissait collées les clés supprimées côté panneau (une police de
+                # carte remise sur « police globale » revenait après Enregistrer)
+                actuel["options"] = deepcopy(c["options"])
     if "ordre" in modification:
         ordre = modification["ordre"]
         if not isinstance(ordre, list) or not all(isinstance(x, str) for x in ordre):
@@ -729,6 +800,16 @@ def fusionner(base: dict, modification: dict) -> dict:
             raise ProfilInvalide("agenda invalide")
         if masquer is not None:
             p["agenda"]["masquer"] = list(masquer)
+    if "ecran" in modification:
+        ecran = modification["ecran"]
+        if not isinstance(ecran, dict):
+            raise ProfilInvalide("ecran invalide")
+        p.setdefault("ecran", deepcopy(ECRAN_DEFAUT))
+        if not isinstance(p["ecran"], dict):
+            p["ecran"] = deepcopy(ECRAN_DEFAUT)
+        for cle in ("type", "delai", "photos_dossier", "photos_duree", "photos_transition", "photos_aleatoire", "photos_cadrage"):
+            if cle in ecran:
+                p["ecran"][cle] = deepcopy(ecran[cle])
     if "energie" in modification:
         en = modification["energie"]
         if not isinstance(en, dict):

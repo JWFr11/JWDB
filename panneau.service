@@ -1,5 +1,5 @@
 [Unit]
-Description=JWDB-01 - panneau Home Assistant
+Description=JWDB - Dashboard pour Home Assistant
 After=network-online.target
 Wants=network-online.target
 

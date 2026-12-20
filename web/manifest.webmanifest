@@ -1,5 +1,5 @@
 {
-  "name": "JWDB-01 : panneau Home Assistant",
+  "name": "JWDB : Dashboard",
   "short_name": "JWDB",
   "description": "Panneau Home Assistant",
   "start_url": "/",

@@ -1,4 +1,4 @@
-# Installer JWDB-01 sur Proxmox, pas à pas
+# Installer JWDB (Dashboard) sur Proxmox, pas à pas
 
 Ce guide part de zéro : un serveur Proxmox allumé, rien de plus. À la fin, le
 panneau s'ouvre dans un navigateur et affiche ta maison.
@@ -79,7 +79,7 @@ seul deux à trois minutes : téléchargement du modèle Debian, création du
 conteneur, installation de Docker, construction de l'application. À la fin :
 
 ```
-✔ JWDB-01 tourne dans le conteneur 220.
+✔ JWDB tourne dans le conteneur 220.
 
    Adresse à ouvrir depuis un autre appareil :
 
@@ -268,18 +268,20 @@ Si un message d'erreur apparaît :
 
 - Ouvre `http://192.168.1.50:9142` sur l'écran mural, une tablette ou un
   téléphone, puis ajoute-le aux favoris.
-- La roue en haut à droite ouvre les **Réglages** : quelles cartes afficher,
-  leur place, l'apparence, le plan des pièces, l'énergie, les horaires
-  d'école, le code d'accès.
+- La roue en haut à droite ouvre les **Réglages**, en trois onglets :
+  **Mise en page** (pages, cartes, leur place, connexion, mise à jour, code
+  d'accès), **Apparence** (thèmes, fonds d'écran, écran de veille, ambiance,
+  nuit, Noël) et **Cartes** (options de chaque carte : énergie, agenda,
+  horaires d'école, plan…).
 - **Enregistrer** garde tout dans `data/profil.json`, sur le conteneur.
 
 ---
 
 ## 6. Mettre à jour
 
-Le plus simple : dans le panneau, **Réglages**, section **Mise à jour**, bouton
-**Mettre à jour**. Il compare la version installée à la dernière publiée, puis
-reconstruit et redémarre tout seul. Compte une à deux minutes, le panneau
+Le plus simple : dans le panneau, **Réglages → Mise en page → Mise à jour**,
+bouton **Mettre à jour**. Il compare la version installée à la dernière publiée,
+puis installe et redémarre tout seul. Compte une à deux minutes, le panneau
 revient de lui-même.
 
 Le panneau télécharge la nouvelle version dans son dossier de données, puis

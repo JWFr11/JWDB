@@ -1,4 +1,4 @@
-# JWDB-01 : panneau Home Assistant
+# JWDB : Dashboard, panneau Home Assistant
 
 > **Version bêta.** La mise à jour se fait depuis les réglages du panneau,
 > sans ligne de commande.
@@ -6,26 +6,52 @@
 > l'interface et le format du profil peuvent encore changer d'une version à
 > l'autre. Sauvegarde le dossier `data/` avant chaque mise à jour, et signale
 > les défauts rencontrés : c'est ce qui fait avancer le projet.
+> La version installée est affichée dans le panneau (**Réglages → Mise en page →
+> Mise à jour**) et sur `GET /api/sante`.
 
 Panneau Home Assistant distribuable : il découvre l'installation, propose les cartes
 réellement possibles, et se règle à la souris. Un seul fichier de profil décrit la maison.
 
 - **4 pages de base** : Dashboard (grille 20 × 20), Énergie, Agenda, Caméras ;
-  pages personnalisées possibles.
+  pages personnalisées possibles (nom, ordre, ajout, suppression) ; les onglets de pages
+  du bandeau ont tous la largeur du plus grand.
 - **Temps réel** : une connexion WebSocket vers HA, poussée SSE vers les écrans (2 s).
-- **Aucun CDN** : la police Inter est embarquée.
+- **Aucun CDN** : toutes les polices sont servies par le panneau (polices système,
+  Zen Maru Gothic, Shippori Mincho, M PLUS Rounded 1c, Zen Kaku Gothic New, Kiwi Maru,
+  Kosugi Maru, Share Tech Mono, et une police katakana pour l'écran Matrix).
 - **Le jeton HA n'est jamais renvoyé au navigateur** : les images de caméra sont proxifiées.
-  Un changement d'adresse Home Assistant exige de le ressaisir.
+  Un changement d'adresse Home Assistant exige de le ressaisir ; le jeton seul se change
+  dans **Réglages → Mise en page → Connexion**.
 - **Code d'accès obligatoire à l'installation** : haché avec un sel (PBKDF2) dans `config.json`, cookie HttpOnly, cinq essais par minute.
 - **Plan multi-niveaux** : RDC, étages et cave, avec une pastille de sélection à gauche du plan ;
   les lampes du plan sont cliquables (cercle de 18 px, cible tactile de 40 px). Le bouton
   « Générer depuis les pièces Home Assistant » reprend les étages et areas de HA, même sans
   capteur ; un filtre aide à retrouver une lampe ou une prise (`switch`) dans l’éditeur.
-- **Apparence** : couleur et image de fond, opacité de la couleur (voile sur l'image),
-  couleur de fond des cartes, opacité des cartes, ombre des cartes (intensité, dureté,
-  étalement, décalage vertical et horizontal) visible **uniquement sous la carte**,
-  mode nuit automatique (horaires + intensité + couleur du voile), **mode Noël**
-  (flocons de neige), styles de texte.
+- **Apparence** : thème enregistré (thèmes préinstallés ou personnels), fond d'écran du thème,
+  image de fond, couleur et opacité de la couleur (voile sur l'image), couleur et opacité des
+  cartes, ombre des cartes (intensité, dureté, étalement, décalage vertical et horizontal)
+  visible **uniquement sous la carte**, police globale, taille globale, bandeau de navigation
+  (haut ou bas), clavier tactile, **voile de nuit** (mode nuit automatique : horaires,
+  intensité, couleur du voile), **mode Noël** (flocons de neige), **pluie Matrix** en fond
+  (thème Matrix, vert classique ou couleur d'accent), styles de texte.
+- **7 thèmes préinstallés** avec leur fond d'écran illustré (1920 × 1080) : Yorugao (le socle
+  sobre), Sakura, Tsubaki, Himawari, Kinmokusei, Fuji, Ajisai, plus **Matrix** (Share Tech
+  Mono, pluie en fond). Un thème personnalisé ne règle que les options d'apparence.
+- **Écrans de veille** : Matrix (classique) ou Matrix en couleur d'accent, horloge + consommation,
+  ou **cadre photo**. Temps d'inactivité réglable ; le cadre photo lit un dossier du serveur
+  (montage local ou réseau, lecture seule) ou le dossier géré `photos/`, où l'on ajoute et
+  retire des photos depuis le navigateur (jpg, png, webp, gif, bmp ; 25 Mo par envoi). Durée
+  par photo, fondu, ordre aléatoire et cadrage : **ajuster** (photo entière), **remplir**
+  (recadrée si le même sens, sinon côtés flous) ou **remplir avec flou**. Les fonds des thèmes
+  préinstallés sont préchargés dans le dossier géré.
+- **Cartes** : Accueil, Énergie, Au programme, Agenda, La maison parle, Repères, Piles,
+  Véhicule, Citation, Devoirs à venir, École - horaires, Journée, Courbe, Commandes
+  (lampes / prises), Plan. Chaque carte se règle (titre masqué, tailles et polices par rôle,
+  « Taille du texte » qui agit sur tous les textes de la carte, placement libre des éléments
+  en glisser-déposer). Les titres de carte restent sur une ligne et la citation est ajustée
+  à son cadre sans jamais déborder.
+- **Clavier tactile** : champ texte et pavé numérique décimal (mêmes unités que le champ),
+  fermeture d'un simple clic à côté ; les champs chiffres n'ont pas de flèches.
 
 > **Proxmox, pas à pas** : **[TUTORIEL-PROXMOX.md](TUTORIEL-PROXMOX.md)** : de la création
 > du conteneur au panneau affiché, 15 minutes, aucune connaissance de Linux.
@@ -64,26 +90,41 @@ python3 panneau.py --host 0.0.0.0 --port 9142
 | `web/panneau.html` | les pages, la grille, les éditeurs, le tiroir de réglages |
 | `web/bienvenue.html` | assistant de premier démarrage / reconfiguration |
 | `web/connexion.html` | écran de code d'accès |
+| `web/fonts/` | polices embarquées (woff2) et leurs licences OFL |
+| `web/fonds/` | fonds d'écran des thèmes préinstallés (JPEG 1920 × 1080) |
+| `photos/` (créé à l'usage) | photos du cadre photo ajoutées depuis le navigateur |
 
 ## Le profil (schema 5)
 
 `profil.json` décrit tout ce qui est réglable : `maison`, `theme`, `pages` (grille 20 × 20),
 `noms_pages`, `ordre_pages`, `plan` (étages et pièces sur un canevas 1600 × 900 ; `pieces`
 reste le RDC des profils existants ; `etages` peut venir des étages HA), `cartes` (options des
-cartes), `agenda.masquer`, `enfants` (prénom → calendrier d'école), `energie` (tarifs, heures creuses).
-Le thème contient `fond_couleur`, `fond_alpha`, `carte_couleur`, `image` (version de
-`fond.jpg`), `ombre`, `ombre_durete`, `ombre_etale`, `ombre_decalage`, `ombre_decalage_x`,
-`voile`, `voile_couleur`, `bandeau`, `styles`, `themes`, `theme_actif`, `noel`, `nuit_auto`,
-`nuit_debut`, `nuit_fin` et `nuit_voile`.
+cartes), `agenda.masquer`, `enfants` (prénom → calendrier d'école), `energie` (tarifs, heures
+creuses), `ecran`.
+
+Le thème contient `accent`, `fond`, `fond_couleur`, `fond_alpha`, `carte_couleur`, `image`
+(version de `fond.jpg`), `fond_theme` (fond d'écran du thème, `false` = fond uni), `police`,
+`taille`, `ombre`, `ombre_durete`, `ombre_etale`, `ombre_decalage`, `ombre_decalage_x`,
+`voile`, `voile_couleur`, `bandeau`, `styles`, `socle`, `noel`, `matrix` (pluie Matrix en fond),
+`nuit_auto`, `nuit_debut`, `nuit_fin`, `nuit_voile`, `themes`, `theme_actif`.
+
+`ecran` décrit l'écran de veille : `type` (`aucun`, `matrix`, `matrix_accent`, `horloge`,
+`photos`), `delai` (secondes sans activité, 5 à 7200), `photos_dossier` (chemin lu sur le
+serveur), `photos_duree` (3 à 600 s), `photos_transition` (0 à 10 s), `photos_aleatoire`,
+`photos_cadrage` (`ajuster`, `remplir`, `flou`).
 
 Règles qui protègent une installation :
 
 - **clés inconnues préservées** au niveau racine à la fusion : un client ancien n'efface pas
   un réglage récent (les listes `pages` et `plan` sont remplacées en bloc) ;
+- les `options` d'une carte sont remplacées en bloc : retirer une option (une police par
+  exemple) est bien enregistré ;
 - `schema` versionné, `migrer()` idempotent, refus d'un schéma plus récent ;
 - écriture atomique (`os.replace`), validation avant écriture ;
 - une carte active absente de `ordre` passe à la fin, jamais à la poubelle ;
-- le jeton HA n'est **jamais** dans `profil.json`.
+- le jeton HA n'est **jamais** dans `profil.json` ;
+- les photos du cadre photo ne sont jamais supprimées par une mise à jour (le fichier
+  `.fonds-precharges.json` évite seulement de recharger un fond de thème retiré à la main).
 
 ## Pages et API
 
@@ -97,11 +138,21 @@ Règles qui protègent une installation :
 | `GET /api/cameras`, `GET /api/camera/<entité>` | liste et image instantanée |
 | `GET /api/config` | URL de Home Assistant et fuseau (assistant) |
 | `GET /api/sante` | version, état HA, code d'accès (healthcheck) |
-| `GET /fond.jpg` | image de fond (stockée à côté du profil, jamais dans le profil) |
+| `GET /fond.jpg`, `GET /fonds/<nom>.jpg` | image de fond de l'utilisateur et fonds des thèmes |
+| `GET /fonts/<nom>.woff2` | polices embarquées |
+| `GET /photo-vehicule` | photo du véhicule (stockée à côté du profil) |
 | `POST /api/fond` | envoi d'une image JPEG (4 Mo max, redimensionnée par le navigateur) |
+| `GET /api/ecran/photos` | photos du cadre photo (dossier géré et dossier choisi) |
+| `POST /api/ecran/photos/envoyer?nom=…` | ajout d'une photo au dossier géré (25 Mo max) |
+| `POST /api/ecran/photos/supprimer` | retrait d'une photo du dossier géré |
+| `GET /api/ecran/photo?nom=…&n=…` | image servie au cadre photo |
+| `GET /api/maj` | version installée, version publiée (GitHub), état de la mise à jour |
+| `POST /api/maj` | lance la mise à jour du code depuis le dépôt |
+| `GET /api/maj/commits`, `GET /api/maj/annonce`, `POST /api/maj/annonce/vu` | dernières modifications, annonce de nouvelle version |
 | `POST /api/plan/generer` | régénère le plan depuis les pièces HA |
 | `POST /api/profil` | fusion du profil (profil ≤ 128 Kio) |
 | `POST /api/lampe` | bascule / luminosité / couleur, **entité du plan uniquement** |
+| `POST /api/jeton` | change le jeton Home Assistant sans changer d'adresse |
 | `POST /api/configurer` | test + enregistrement + démarrage de la session |
 | `POST /api/connexion`, `POST /api/deconnexion` | code d'accès |
 | `POST /api/code` | définit ou retire le code (haché dans `config.json`) |
@@ -116,11 +167,17 @@ Tarif EDF retarde d'un jour) ; il est calculé depuis la couleur Tempo et les pl
 creuses (deux plages possibles), ou lu sur les capteurs HC/HP du fournisseur. Sans capteur de
 puissance totale, la page le dit au lieu d'afficher un montant faux.
 
+Citation : la taille du texte de la carte agit sur la citation comme sur l'auteur ; le cadre
+du texte s'agrandit jusqu'à la pièce du dessous (auteur, bouton « Autre ») et le cadre de
+l'auteur s'élargit si le nom ne tient pas. Une phrase trop longue est réduite (plancher
+12 px), et coupée par « … » seulement si elle ne tient toujours pas.
+
 ## Sécurité
 
 - **Sans code d'accès**, le panneau est ouvert à tout le réseau local, comme un interrupteur
-  mural. Pour un réseau avec des objets IoT, mets un code : **Réglages → Connexion →
-  Code d'accès** (ou le champ « Code d'accès » de l'assistant au premier démarrage).
+  mural. Pour un réseau avec des objets IoT, mets un code : **Réglages → Mise en page → bas du
+  volet → Code d'accès** (ou le champ « Code d'accès » de l'assistant au premier démarrage).
+  « Se déconnecter » est à côté de « Retirer le code ».
 - Le code est stocké haché (PBKDF2, 200 000 itérations, sel aléatoire), jamais en clair.
 - Cookie `HttpOnly`, `SameSite=Lax`, 30 jours ; changer le code invalide les sessions.
 - En-têtes `X-Frame-Options`, `nosniff`, `Referrer-Policy` sur toutes les réponses ;
@@ -129,6 +186,15 @@ puissance totale, la page le dit au lieu d'afficher un montant faux.
 - Hôtes autorisés : IP, noms courts, `.local`, `.lan`, `.home`, `.ts.net` ; un domaine
   personnalisé s'ajoute avec `JWDB_HOSTS=mon.domaine.fr`.
 - Ne pas exposer le panneau sur Internet sans un reverse proxy avec HTTPS.
+
+## Mise à jour
+
+Depuis le panneau : **Réglages → Mise en page → Mise à jour** → « Vérifier les mises à jour »
+puis « Mettre à jour ». La section indique la version installée ; « Dernières modifications »
+liste les commits publiés depuis, « Revoir l'annonce » réaffiche la note de version. En cas de
+succès, le panneau se recharge de lui-même ; le profil et les photos ne sont pas touchés.
+Sur une installation Docker, la mise à jour remplace le code dans le volume (`data/app`) sans
+reconstruire l'image.
 
 ## Développement
 
@@ -146,19 +212,25 @@ Sur une installation réelle de 1 217 entités, **61 % ont une pièce**, mais se
 **1 lampe sur 10** et **0 thermomètre sur 2**. Le registre des pièces de HA ne suffit donc pas :
 l'assistant propose, l'utilisateur coche. C'est la contrainte qui a façonné l'interface.
 
+Le panneau vise un écran mural tactile (1366 × 768 et plus) : cibles de 44 px minimum,
+texte de 12 px minimum, pas de défilement pour les réglages courants, sections de réglages
+repliables et sans textes d'explication.
+
 ## Licence
 
 **MIT**, voir [LICENSE](LICENSE) : usage, modification et redistribution libres, y
 compris commerciales, à condition de garder la mention de copyright et l'absence de
 garantie.
 
-La police Inter embarquée dans `web/fonts/` est sous **SIL Open Font License 1.1**
-(voir `web/fonts/OFL.txt`) : gratuite, y compris pour un usage commercial, sans
-obligation autre que de conserver le texte de licence avec les fichiers.
+Les polices embarquées dans `web/fonts/` sont sous **SIL Open Font License 1.1**
+(voir les fichiers `OFL*.txt` et `LICENSE-kosugi-maru.txt` du même dossier) : gratuites,
+y compris pour un usage commercial, sans obligation autre que de conserver le texte de
+licence avec les fichiers.
+
+Les fonds d'écran de `web/fonds/` sont fournis avec le projet.
 
 ## Signaler une faille
 
 Voir [SECURITY.md](SECURITY.md) : avis privé via l'onglet *Security* du dépôt, jamais
 d'issue publique. Le document rappelle aussi les réglages recommandés (code d'accès,
 pas d'exposition directe sur Internet).
-

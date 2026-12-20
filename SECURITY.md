@@ -1,6 +1,6 @@
 # Sécurité
 
-JWDB-01 est un panneau **pour réseau local**. Il parle à Home Assistant avec un
+JWDB est un panneau **pour réseau local**. Il parle à Home Assistant avec un
 jeton, affiche des données de la maison et peut commander des lampes et des
 prises. Il n'a pas été conçu pour être exposé directement sur Internet.
 
@@ -31,7 +31,7 @@ le fichier concerné. Une réponse arrive sous quelques jours.
 
 1. L'assistant de démarrage **exige un code d'accès**. C'est lui qui empêche
    un appareil du réseau d'ouvrir le panneau et de commander la maison. Change-le
-   s'il a pu être vu par quelqu'un (Réglages → Connexion).
+   s'il a pu être vu par quelqu'un (Réglages → Mise en page → Code d'accès, en bas du volet).
 2. **Ne publie jamais le port 9142 sur Internet.** Pour un accès à distance,
    passe par un reverse proxy avec TLS et authentification, et renseigne
    `JWDB_HOSTS` avec le nom de domaine utilisé (le serveur refuse les autres

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  JWDB-01 : installation en une seule commande
+#  JWDB : installation en une seule commande
 #
 #  À lancer DANS le conteneur Proxmox (ou sur une machine Debian/Ubuntu), en
 #  root :
@@ -115,7 +115,7 @@ if command -v systemctl >/dev/null 2>&1; then
   etape "Mise à jour depuis les réglages du panneau"
   cat > /etc/systemd/system/jwdb-maj.service <<UNIT
 [Unit]
-Description=JWDB-01 : reconstruction et redemarrage demandes par le panneau
+Description=JWDB : reconstruction et redemarrage demandes par le panneau
 
 [Service]
 Type=oneshot
@@ -124,7 +124,7 @@ ExecStart=/bin/bash -c 'rm -f $DEST/data/maj-demande && docker compose up -d --b
 UNIT
   cat > /etc/systemd/system/jwdb-maj.path <<UNIT
 [Unit]
-Description=JWDB-01 : surveille la demande de mise a jour
+Description=JWDB : surveille la demande de mise a jour
 
 [Path]
 PathExists=$DEST/data/maj-demande
@@ -156,7 +156,7 @@ curl -fsS "http://127.0.0.1:$PORT/api/sante" >/dev/null 2>&1 \
 
 # --- 7. adresse --------------------------------------------------------------
 IP=$(ip -4 -o addr show scope global | awk '{print $4}' | cut -d/ -f1 | head -1)
-fini "JWDB-01 est installé et démarré."
+fini "JWDB est installé et démarré."
 printf '\n   Ouvre cette adresse depuis un autre appareil du réseau :\n\n'
 printf '       \033[1;36mhttp://%s:%s/\033[0m\n\n' "${IP:-adresse-du-conteneur}" "$PORT"
 echo "   La page « Bienvenue » demande :"

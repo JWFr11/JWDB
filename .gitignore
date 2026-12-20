@@ -13,6 +13,9 @@ decouverte.json
 decouverte-lab.json
 AUDIT.md
 
+# photos envoyées depuis le navigateur (à côté du profil)
+photos/
+
 # état local des mises à jour (à côté du profil)
 maj-annonce.json
 maj-commit.json

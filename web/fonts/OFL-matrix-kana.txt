@@ -1,0 +1,3 @@
+Matrix Kana : sous-ensemble (71 katakana) de Noto Sans JP, © 2014 Google LLC,
+licence SIL Open Font License 1.1 (https://openfontlicense.org), sous-ensemble genere
+pour l'affichage des colonnes Matrix du panneau. Fichier : matrix-kana.woff2

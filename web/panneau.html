@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>JWDB-02 : panneau Home Assistant</title>
+<title>JWDB : Dashboard</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="manifest" href="/manifest.webmanifest">
 <meta name="theme-color" content="#121416">
@@ -11,6 +11,15 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="JWDB">
 <style>
+  @font-face{font-family:'Zen Maru Gothic'; font-style:normal; font-weight:400; font-display:swap;
+    src:url('/fonts/zen-maru-gothic-400.woff2') format('woff2');
+    unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  @font-face{font-family:'Zen Maru Gothic'; font-style:normal; font-weight:500; font-display:swap;
+    src:url('/fonts/zen-maru-gothic-500.woff2') format('woff2');
+    unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  @font-face{font-family:'Zen Maru Gothic'; font-style:normal; font-weight:700; font-display:swap;
+    src:url('/fonts/zen-maru-gothic-700.woff2') format('woff2');
+    unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
   :root{
     color-scheme:dark;
     /* socle sobre et tactile : voir le skill design-sobre-tactile */
@@ -18,7 +27,7 @@
     --texte:#ECEDEE; --doux:#9DA3AA; --accent:#5FD6C1; --ok:#5FD39B; --alerte:#F08C80;
     --bord-champ:#6B737C; --sur-accent:#08201C; --cible:44px;
     --tempo-bleu:rgb(110 140 255); --tempo-rouge:rgb(255 95 85);
-    --rayon:8px;
+    --rayon:8px; --rayon-pages:8px;
     --chevron-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%235FD6C1' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     --echelle:1; --voile:0; --voile-couleur:#000000; --voile-rgb:0,0,0; --police:Segoe UI; --intensite:1; --ep:1;
     --ombre:0; --ombre-flou:22px; --ombre-etale:0px; --ombre-x:0px; --ombre-y:12px;
@@ -28,7 +37,49 @@
     --f-t1:var(--police); --f-t2:var(--police); --f-t3:var(--police); --f-t4:var(--police);
     --f-t5:var(--police); --f-t6:var(--police); --f-t7:var(--police); --f-t8:var(--police);
   }
+  @font-face{font-family:'Shippori Mincho'; font-style:normal; font-weight:400; font-display:swap;
+    src:url('/fonts/shippori-mincho-400.woff2') format('woff2');
+    unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  @font-face{font-family:'Shippori Mincho'; font-style:normal; font-weight:500; font-display:swap;
+    src:url('/fonts/shippori-mincho-500.woff2') format('woff2');
+    unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  @font-face{font-family:'Shippori Mincho'; font-style:normal; font-weight:700; font-display:swap;
+    src:url('/fonts/shippori-mincho-700.woff2') format('woff2');
+    unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  @font-face{font-family:'M PLUS Rounded 1c'; font-style:normal; font-weight:400; font-display:swap;
+    src:url('/fonts/mplus-rounded-1c-400.woff2') format('woff2');
+    unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  @font-face{font-family:'M PLUS Rounded 1c'; font-style:normal; font-weight:500; font-display:swap;
+    src:url('/fonts/mplus-rounded-1c-500.woff2') format('woff2');
+    unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  @font-face{font-family:'M PLUS Rounded 1c'; font-style:normal; font-weight:700; font-display:swap;
+    src:url('/fonts/mplus-rounded-1c-700.woff2') format('woff2');
+    unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  @font-face{font-family:'Zen Kaku Gothic New'; font-style:normal; font-weight:400; font-display:swap;
+    src:url('/fonts/zen-kaku-gothic-new-400.woff2') format('woff2');
+    unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  @font-face{font-family:'Zen Kaku Gothic New'; font-style:normal; font-weight:500; font-display:swap;
+    src:url('/fonts/zen-kaku-gothic-new-500.woff2') format('woff2');
+    unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  @font-face{font-family:'Zen Kaku Gothic New'; font-style:normal; font-weight:700; font-display:swap;
+    src:url('/fonts/zen-kaku-gothic-new-700.woff2') format('woff2');
+    unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  @font-face{font-family:'Kiwi Maru'; font-style:normal; font-weight:400; font-display:swap;
+    src:url('/fonts/kiwi-maru-400.woff2') format('woff2');
+    unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  @font-face{font-family:'Kiwi Maru'; font-style:normal; font-weight:500; font-display:swap;
+    src:url('/fonts/kiwi-maru-500.woff2') format('woff2');
+    unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  @font-face{font-family:'Kosugi Maru'; font-style:normal; font-weight:400; font-display:swap;
+    src:url('/fonts/kosugi-maru-400.woff2') format('woff2');
+    unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  @font-face{font-family:'Share Tech Mono'; font-style:normal; font-weight:400; font-display:swap;
+    src:url('/fonts/share-tech-mono-400.woff2') format('woff2');
+    unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
+  @font-face{font-family:'Matrix Kana'; font-style:normal; font-weight:400; font-display:block;
+    src:url(fonts/matrix-kana.woff2?v=1.0.3-beta) format('woff2');}
   *{box-sizing:border-box}
+  [hidden]{display:none !important}
   html,body{margin:0;height:100%}
   body{
     background-color:var(--fond-couleur);
@@ -65,9 +116,6 @@
   #bandeau-pages .nav-pages{grid-column:2; justify-self:center}
   #bandeau-pages .droite{grid-column:3; justify-self:end; display:flex; align-items:center; gap:10px;
     position:relative; z-index:3}
-  body.bandeau-bas #bandeau-pages{grid-template-columns:1fr auto}
-  body.bandeau-bas #bandeau-pages .nav-pages{grid-column:1}
-  body.bandeau-bas #bandeau-pages .droite{grid-column:2}
   header{order:0}
   #bandeau-pages{order:1}
   main#pages{order:2}
@@ -138,7 +186,7 @@
   .carte-titre{width:26px; padding:0; flex:none; font-size:12px; font-weight:700; line-height:1;
     color:var(--doux); background:transparent; border:1px solid var(--trait); border-radius:6px;
     height:26px}
-  .carte-titre.off{color:var(--alerte); border-color:var(--alerte); text-decoration:line-through}
+  .carte-titre.off{color:var(--tempo-rouge); border-color:var(--tempo-rouge); text-decoration:line-through}
   .page-ligne{display:flex; align-items:center; gap:6px; padding:4px 6px;
     border:1px solid var(--trait); border-radius:8px; background:var(--carte2)}
   .page-ligne.on{border-color:var(--accent)}
@@ -151,6 +199,9 @@
   .ligne-grande span{font-size:14px; font-weight:600}
   .ligne-suite{margin-top:8px}
   .page-ligne input{flex:1; min-width:0}
+  .page-ligne .page-ref-slot{flex:0 0 64px; display:flex; justify-content:flex-end; align-items:center}
+  .page-ligne .page-suppr-slot{flex:0 0 44px; display:flex; justify-content:center; align-items:center}
+  .page-ligne .page-edit{font-size:20px; line-height:1}
   /* même taille que les cases couleur d'Apparence (44 × 30) */
   .page-ligne input[type="color"]{flex:none}
   .page-ligne select{flex:1; min-width:0}
@@ -234,7 +285,15 @@
   .dialogue p{margin:0 0 16px; font-size:13px; line-height:1.45}
   .dialogue .actions{display:flex; gap:8px; justify-content:flex-end}
   .dialogue .actions button{min-width:88px}
-  .maj-boutons{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:6px 0}
+  .maj-boutons{display:grid; grid-template-columns:1fr 1fr; gap:6px; margin:0}
+  .ligne-section{display:flex; align-items:baseline; justify-content:space-between; gap:10px; margin:12px 0 4px}
+  .ligne-section .titre-section{margin:0}
+  .maj-version{color:var(--accent); font-size:12.5px; font-variant-numeric:tabular-nums}
+  .reglage-maj{padding-top:2px}
+  .rangee-liens{display:flex; flex-wrap:wrap; gap:2px 16px; margin-top:4px}
+  .rangee-liens .lien-bouton{padding:0}
+  .rangee-code{display:flex; align-items:center; flex-wrap:wrap; gap:2px 16px}
+  .rangee-code .lien-bouton{padding:0}
   .maj-boutons button{width:100%; min-width:0}
   #maj-etat{display:block; margin-top:8px}
   .maj-boite{width:min(560px,92vw)}
@@ -293,7 +352,7 @@
     font-size:13px; font-family:var(--f-t6)}
 
   .carte{
-    background-color:var(--carte-couleur);
+    background-color:transparent;
     background-image:
       linear-gradient(180deg, rgba(var(--carte-rgb,25,28,31),var(--intensite)) 0%, rgba(var(--carte-rgb,25,28,31),var(--intensite)) 100%),
       var(--fond-image, none);
@@ -421,7 +480,7 @@
   .cit{flex:1; min-height:0; display:flex; flex-direction:column; justify-content:center; gap:8px; overflow:visible}
   /* la taille suit la largeur de la carte (7,2 cqw) et ne dépasse pas le titre :
      une carte étroite garde un texte lisible sans déborder */
-  .cit-texte{margin:0; font-size:clamp(14px, 6.2cqw, calc(var(--t3) * .9)); font-family:var(--f-t3); font-weight:300;
+  .cit-texte{margin:0; font-size:clamp(14px, calc(6.2cqw * var(--ech-texte, 1)), calc(var(--t3) * .9)); font-family:var(--f-t3); font-weight:300;
     line-height:1.22; letter-spacing:-.005em; text-wrap:balance; overflow:hidden; flex:0 0 auto}
   .cit-texte::before{content:'«\00a0'; color:var(--accent)}
   .cit-texte::after{content:'\00a0»'; color:var(--accent)}
@@ -459,7 +518,10 @@
     position:relative; z-index:3}
   .nav-pages button{border:1px solid var(--trait); background:transparent; color:var(--doux);
     font-size:13px; font-family:var(--f-t6); padding:7px 15px; border-radius:999px;
-    cursor:pointer; transition:color .2s, border-color .2s, background .2s}
+    cursor:pointer; transition:color .2s, border-color .2s, background .2s;
+    min-width:var(--nav-l, auto)}
+  /* mesure : toutes les pages dans le style de la page active (gras) pour la largeur commune */
+  .nav-pages.mesure button{font-weight:600}
   .nav-pages button:hover{color:var(--texte); border-color:#40474F}
   .nav-pages button.on{background:var(--texte); color:#08201C; border-color:var(--texte); font-weight:600}
 
@@ -720,6 +782,7 @@
 
   /* énergie */
   .c-energy .kwh{font-size:var(--t3); font-family:var(--f-t3); font-weight:250; line-height:1; font-variant-numeric:tabular-nums}
+  .c-energy .kwh b{font-weight:inherit}   /* le <b> du chiffre héritait du gras 700 : même finesse que .a-temp / .gros */
   .c-energy .kwh span{font-size:var(--t6); font-family:var(--f-t6); color:var(--doux); margin-left:4px}
   .c-energy .sub{font-size:var(--t7); font-family:var(--f-t7); color:var(--doux); margin-top:3px}
   .c-energy .kwh.negatif b, .c-energy .sub .negatif{color:var(--ok)}
@@ -858,8 +921,8 @@
   .plan-svg circle{cursor:pointer}
   .plan-svg .piece.lit{fill:url(#lit-grad); stroke:var(--accent); stroke-width:2.5;
     filter:drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 45%, transparent))}
-  .plan-svg #lit-grad .lit-a{stop-color:color-mix(in srgb, var(--accent) 55%, var(--piece-nuit))}
-  .plan-svg #lit-grad .lit-b{stop-color:color-mix(in srgb, var(--accent) 12%, var(--piece-nuit))}
+  .plan-svg #lit-grad .lit-a{stop-color:color-mix(in srgb, var(--accent) 36%, var(--piece-nuit))}
+  .plan-svg #lit-grad .lit-b{stop-color:color-mix(in srgb, var(--accent) 10%, var(--piece-nuit))}
   .plan-svg circle.on{filter:url(#glow-lampe)}
   .plan-svg circle.on{fill:var(--accent)}
   .plan-svg circle.off{fill:#3A4047}
@@ -1050,7 +1113,9 @@
   input[type=text], input[type=number], input[type=password]{font:inherit; font-size:13px; color:var(--accent); background:var(--carte2);
     border:1px solid var(--trait); border-radius:8px; padding:6px 8px; width:100%}
   input::placeholder, textarea::placeholder{color:var(--accent); opacity:.55}
-  input[type=number]{width:72px; text-align:right}
+  input[type=number]{width:72px; text-align:center; -moz-appearance:textfield; appearance:textfield}
+  input[type=number]::-webkit-outer-spin-button, input[type=number]::-webkit-inner-spin-button{
+    -webkit-appearance:none; appearance:none; margin:0}
   #p-liste{display:flex; flex-direction:column; gap:4px; margin:4px 0 2px; max-width:340px}
   @media (min-width:430px){
     #p-liste{display:grid; grid-template-columns:1fr 1fr; gap:6px; max-width:none}
@@ -1088,8 +1153,13 @@
   select[multiple]{height:auto; padding:4px}
   .reglage{padding:7px 0; border-bottom:1px solid var(--trait)}
   .reglage.sans-separateur{border-bottom:none}
-  .reglage .ligne-reglage{display:flex; justify-content:space-between; align-items:center;
+  .reglage .ligne-reglage{display:flex; justify-content:space-between; align-items:center; gap:10px;
     font-size:12.5px; color:var(--doux); margin-bottom:3px}
+  .reglage .ligne-reglage:last-child{margin-bottom:0}
+  .reglage .ligne-reglage input[type=color]{flex:none}
+  .reglage .ligne-reglage input[type=number]{flex:none; width:86px; min-height:36px; padding:4px 6px; text-align:center}
+  .rangee-boutons{display:flex; gap:8px; flex-wrap:wrap}
+  .rangee-boutons button{flex:1 1 auto}
   .reglage .valeur{color:var(--accent); font-variant-numeric:tabular-nums}
   details.avance{margin-top:4px; border-top:1px solid var(--trait); padding-top:8px}
   details.avance summary{display:flex; align-items:center; justify-content:space-between;
@@ -1100,6 +1170,8 @@
     background-image:var(--chevron-image);
     background-repeat:no-repeat; background-size:12px 8px; transition:transform .15s ease}
   details.avance[open] .chevron-liste{transform:rotate(180deg)}
+  .droite-reglage{display:flex; align-items:center; gap:10px}
+  .ligne-nuit-auto{margin-top:6px}
   .nuit-heures{display:flex; align-items:center; gap:8px; margin:4px 0 2px; color:var(--doux);
     font-size:12.5px}
   .nuit-heures input{width:64px; text-align:center; letter-spacing:.08em}
@@ -1115,6 +1187,47 @@
   /* flocons de neige : au-dessus des cartes, sous le voile et le tiroir */
   #neige{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:4; display:block}
   #neige[hidden]{display:none}
+  /* pluie Matrix : en fond d'écran, sous les cartes (z-index 0, les pages sont à 3) ; la neige reste au-dessus (4) */
+  #pluie{position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:0; display:block}
+  #pluie[hidden]{display:none}
+  /* écran de veille : plein écran par-dessus tout */
+  #veille{position:fixed; inset:0; z-index:80; display:none; background:#000; overflow:hidden; color:#f2f5f8}
+  #veille.on{display:block}
+  #veille canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
+  #veille [hidden]{display:none !important}
+  .v-horloge{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.4vh;
+    background:radial-gradient(1200px 700px at 50% 35%, #10151c 0%, #05070a 70%)}
+  .v-heure{font-size:min(27vw, 33vh); line-height:.92; font-weight:600; letter-spacing:.01em; font-variant-numeric:tabular-nums}
+  .v-date{font-size:min(3.8vw, 4.4vh); color:#9aa7b8; letter-spacing:.02em}
+  .v-conso{margin-top:3.4vh; font-size:min(5vw, 5.6vh); font-weight:600; color:var(--accent); font-variant-numeric:tabular-nums}
+  .v-conso small{font-size:.48em; font-weight:400; color:#9aa7b8; margin-left:.5em}
+  .v-photos{position:absolute; inset:0; background:#000}
+  .v-photo{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0;
+    transition:opacity var(--v-transition, 1.6s) ease; will-change:opacity, transform}
+  .v-photo.on{opacity:1}
+  .v-photo.v-zoom{animation:veilleZoom var(--v-duree, 12s) linear both}
+  /* cadrage « remplir » : photo du même sens en cover ; sinon photo entière + côtés flous */
+  .v-photo.cover{object-fit:cover}
+  .v-fond{position:absolute; inset:0; background-position:center; background-size:cover;
+    filter:blur(48px) brightness(.5) saturate(1.15); opacity:0; transform:scale(1.18);
+    transition:opacity var(--v-transition, 1.6s) ease; will-change:opacity}
+  .v-fond.on{opacity:1}
+  @keyframes veilleZoom{from{transform:scale(1.02)}to{transform:scale(1.12)}}
+  .v-message{position:absolute; left:0; right:0; bottom:7vh; text-align:center; padding:0 8vw; font-size:17px; color:#c9d2dc}
+  .v-scan{position:absolute; inset:0; pointer-events:none;
+    background:repeating-linear-gradient(to bottom, rgba(0,0,0,.25) 0 1px, transparent 1px 3px); opacity:.45}
+  @media (prefers-reduced-motion: reduce){ .v-photo.v-zoom{animation:none} }
+  .e-photos-boite{width:min(900px,94vw); max-height:92vh; display:flex; flex-direction:column}
+  .e-photos-boite h3{margin:0 0 2px; font-size:19px}
+  .e-photos-grille{display:grid; grid-template-columns:repeat(auto-fill,minmax(165px,1fr)); gap:12px;
+    max-height:60vh; overflow:auto; margin:12px 0 12px; padding-right:4px; align-content:start}
+  .e-photo-carte{display:flex; flex-direction:column; gap:6px; background:rgba(0,0,0,.25);
+    border:1px solid var(--trait); border-radius:var(--rayon); padding:6px; min-width:0}
+  .e-photo-carte img{width:100%; aspect-ratio:4/3; object-fit:cover; border-radius:calc(var(--rayon) - 2px); background:#000; display:block}
+  .e-photo-carte .nom{font-size:12px; color:var(--doux, #9aa7b8); overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .e-photo-carte button{min-height:38px}
+  .e-photos-vide{margin:14px 0; color:var(--doux, #9aa7b8)}
+  .e-photos-plus{grid-column:1 / -1; color:var(--doux, #9aa7b8); font-size:13px}
 
   /* clavier tactile, pour un écran sans clavier physique */
   #clavier-tactile{position:fixed; left:0; right:0; bottom:0; z-index:55;
@@ -1163,7 +1276,7 @@
     header{flex-wrap:wrap; padding:10px 12px; gap:8px 12px}
     #bandeau-pages{width:100%; display:flex; flex-wrap:wrap; align-items:center; gap:6px;
       padding:0 8px 8px}
-    body.bandeau-bas #bandeau-pages{padding:8px 8px 16px}
+    body.bandeau-bas #bandeau-pages{padding:8px 8px 0}
     .clavier-touche{height:42px; font-size:16px}
     #bandeau-pages h1{flex:0 0 100%}
     #bandeau-pages .nav-pages{flex:0 1 auto; margin:0 auto}
@@ -1259,7 +1372,7 @@
   .titre-section{font-size:12px; font-weight:600}
   .cal-entete{font-size:12px}
   .nav-pages button{min-height:var(--cible); padding:0 18px; font-size:13.5px; font-weight:500;
-    border-radius:var(--rayon); color:var(--doux);
+    border-radius:var(--rayon-pages, var(--rayon)); color:var(--doux);
     background-color:rgba(var(--carte-rgb,25,28,31), var(--intensite));
     background-image:none; border:1px solid var(--trait)}
   .nav-pages button:hover{color:var(--texte); border-color:var(--bord-champ)}
@@ -1331,8 +1444,9 @@
   /* mobile : plancher de 12 px sur les textes secondaires (le ratio de carte les réduisait) */
   @media (max-width:820px){
     .a-cond, .a-vent, .a-date, .a-lampes, .a-tempo, .a-tempo b, .a-tempo em, .carte h2,
-    .msg, .msg b, .msg small, .cit-auteur, .sub, .kwh span{font-size:max(12px, var(--t7)) !important}
+    .msg, .msg b, .msg small, .cit-auteur, .sub, .kwh span, .agj-date b, .agj-date i{font-size:max(12px, var(--t7)) !important}
   }
+  .plan-svg .piece-g:has(.piece.lit) text{fill:var(--texte)}
   @media (prefers-reduced-motion: reduce){
     *, *::before, *::after{animation:none !important; transition:none !important}
   }
@@ -1362,6 +1476,23 @@
 
 <div id="voile-nuit"></div>
 <canvas id="neige" aria-hidden="true" hidden></canvas>
+<canvas id="pluie" aria-hidden="true" hidden></canvas>
+<div id="veille" aria-hidden="true">
+  <canvas id="veille-canvas" hidden></canvas>
+  <div class="v-scan" hidden></div>
+  <div class="v-horloge" hidden>
+    <div class="v-heure" id="v-heure">--:--</div>
+    <div class="v-date" id="v-date"></div>
+    <div class="v-conso" id="v-conso" hidden></div>
+  </div>
+  <div class="v-photos" hidden>
+    <div class="v-fond" id="v-fond-a"></div>
+    <div class="v-fond" id="v-fond-b"></div>
+    <img class="v-photo" id="v-photo-a" alt="">
+    <img class="v-photo" id="v-photo-b" alt="">
+  </div>
+  <div class="v-message" hidden></div>
+</div>
 <div class="bandeau" id="bandeau"></div>
 
 <main id="pages">
@@ -1424,6 +1555,16 @@
     <div class="actions"><button id="maj-dlg-fermer">Fermer</button></div>
   </div>
 </div>
+<div class="dialogue" id="e-photos-dlg" role="dialog" aria-modal="true" aria-labelledby="e-photos-dlg-titre">
+  <div class="boite e-photos-boite">
+    <h3 id="e-photos-dlg-titre">Photos enregistrées</h3>
+    <div class="sous">Ces photos sont dans le dossier de données du panneau : ce sont elles que le cadre photo affiche. « Retirer » demande une seconde touche pour confirmer.</div>
+    <div class="e-photos-grille" id="e-photos-grille"></div>
+    <div class="e-photos-vide" id="e-photos-vide" hidden>Aucune photo envoyée pour le moment.</div>
+    <div class="sous" id="e-photos-dlg-etat" hidden></div>
+    <div class="actions"><button id="e-photos-dlg-fermer">Fermer</button></div>
+  </div>
+</div>
 <div class="dialogue" id="lampe-dlg">
   <div class="boite lampe-boite">
     <h3 id="l-nom">Lampe</h3>
@@ -1467,10 +1608,6 @@
     <div class="volet on" data-volet="layout">
       <div class="titre-section">Pages</div>
       <div id="pages-liste"></div>
-      <div class="reglage">
-        <label class="ligne-reglage ligne-grande"><span>Modifier la page « <b id="page-nom">Dashboard</b> »</span>
-          <input type="checkbox" id="g-edit"></label>
-      </div>
       <div class="titre-section">Connexion</div>
       <div class="connexion-url" id="connexion-url">-</div>
       <button id="btn-reconfigurer" class="lien-bouton">Changer de Home Assistant</button>
@@ -1483,25 +1620,29 @@
         </div>
         <div class="sous" id="jeton-etat"></div>
       </div>
-      <button id="btn-deconnexion" class="lien-bouton" style="display:none">Se déconnecter</button>
-      <div class="titre-section">Mise à jour</div>
-      <div class="reglage">
-        <div class="ligne-reglage"><span>Version</span><span class="valeur" id="maj-version">-</span></div>
+      <div class="ligne-section">
+        <div class="titre-section">Mise à jour</div>
+        <span class="valeur maj-version" id="maj-version">-</span>
+      </div>
+      <div class="reglage reglage-maj">
         <div class="maj-boutons">
           <button id="btn-maj-verif">Vérifier les mises à jour</button>
           <button id="btn-maj">Mettre à jour</button>
         </div>
-        <div class="maj-boutons">
-          <button id="btn-maj-notes">Dernières modifications</button>
-          <button id="btn-maj-annonce">Revoir l'annonce</button>
+        <div class="rangee-liens">
+          <button id="btn-maj-notes" class="lien-bouton">Dernières modifications</button>
+          <button id="btn-maj-annonce" class="lien-bouton">Revoir l'annonce</button>
         </div>
         <div class="sous" id="maj-etat"></div>
       </div>
       <div class="titre-section">Code d'accès</div>
       <div class="reglage">
-        <div class="sous" id="code-etat">Actuellement, aucun code ne protège le panneau.</div>
-        <button id="btn-code">Définir un code…</button>
-        <button id="btn-code-suppr" class="lien-bouton" hidden>Retirer le code</button>
+        <div class="sous" id="code-etat">Actuellement, aucun code n'est configuré.</div>
+        <div class="rangee-code">
+          <button id="btn-code">Définir un code…</button>
+          <button id="btn-code-suppr" class="lien-bouton" hidden>Retirer le code</button>
+          <button id="btn-deconnexion" class="lien-bouton" style="display:none">Se déconnecter</button>
+        </div>
       </div>
     </div>
     <div class="volet" data-volet="apparence">
@@ -1513,13 +1654,25 @@
           <button id="r-theme-sauver">Enregistrer</button>
           <button id="r-theme-suppr" title="Supprimer ce thème">×</button>
         </div>
-        <div class="sous">Choisis un thème pour l'appliquer, ou donne un nom puis « Enregistrer » pour garder la version actuelle.</div>
+      </div>
+      <div class="reglage" id="reglage-fond-theme" hidden>
+        <label class="ligne-reglage"><span>Fond d'écran du thème</span><input type="checkbox" id="r-fond-theme" checked></label>
+      </div>
+      <div class="reglage">
+        <div class="ligne-reglage"><span>Image de fond</span></div>
+        <button id="btn-fond-image">Choisir une image…</button>
+        <input type="file" id="r-fond-image" accept="image/jpeg,image/png,image/webp" hidden>
+        <div class="sous" id="fond-image-etat" hidden></div>
+        <button id="btn-fond-suppr" class="lien-bouton" hidden>Retirer l'image</button>
       </div>
       <div class="reglage">
         <div class="ligne-reglage"><span>Police globale</span></div>
         <select id="r-police">
           <option>Verdana</option><option>Segoe UI</option><option>Georgia</option><option>Trebuchet MS</option>
           <option>Calibri</option><option>Cambria</option><option>Arial</option><option>Courier New</option>
+          <option>Zen Maru Gothic</option>
+          <option>Shippori Mincho</option><option>M PLUS Rounded 1c</option><option>Zen Kaku Gothic New</option>
+          <option>Kiwi Maru</option><option>Kosugi Maru</option><option>Share Tech Mono</option>
         </select>
       </div>
       <div class="reglage">
@@ -1528,7 +1681,6 @@
           <option value="haut">En haut</option>
           <option value="bas">En bas</option>
         </select>
-        <div class="sous">Titre, pages et roue de réglages : au-dessus ou sous les cartes.</div>
       </div>
       <div class="reglage">
         <div class="ligne-reglage"><span>Clavier tactile</span></div>
@@ -1537,7 +1689,6 @@
           <option value="toujours">Toujours afficher</option>
           <option value="jamais">Jamais</option>
         </select>
-        <div class="sous">Pour saisir un nom sans clavier physique, sur un écran tactile.</div>
       </div>
       <div class="reglage">
         <div class="ligne-reglage"><span>Taille globale</span><span class="valeur" id="v-taille">100 %</span></div>
@@ -1545,77 +1696,100 @@
       </div>
       <div class="titre-section">Ambiance</div>
       <div class="reglage">
-        <div class="ligne-reglage"><span>Couleur de fond</span></div>
-        <input type="color" id="r-fond-couleur" value="#121416">
+        <label class="ligne-reglage"><span>Couleur de fond</span><input type="color" id="r-fond-couleur" value="#121416"></label>
       </div>
       <div class="reglage">
         <div class="ligne-reglage"><span>Opacité de la couleur de fond</span><span class="valeur" id="v-fond-alpha">100 %</span></div>
         <input type="range" id="r-fond-alpha" min="0" max="100" step="5" value="100">
-        <div class="sous">0 % = transparent (l'image reste visible), 100 % = couleur opaque.</div>
+      </div>
+      <div class="reglage">
+        <label class="ligne-reglage"><span>Couleur de fond des cartes</span><input type="color" id="r-carte-couleur" value="#191C1F"></label>
       </div>
       <div class="reglage">
         <div class="ligne-reglage"><span>Opacité des cartes</span><span class="valeur" id="v-fond">78 %</span></div>
         <input type="range" id="r-fond" min="40" max="100" step="2" value="78">
       </div>
       <div class="reglage">
-        <div class="ligne-reglage"><span>Couleur de fond des cartes</span></div>
-        <input type="color" id="r-carte-couleur" value="#191C1F">
-      </div>
-      <div class="reglage">
-        <div class="ligne-reglage"><span>Image de fond</span></div>
-        <button id="btn-fond-image">Choisir une image…</button>
-        <input type="file" id="r-fond-image" accept="image/jpeg,image/png,image/webp" hidden>
-        <div class="sous" id="fond-image-etat">Aucune image.</div>
-        <button id="btn-fond-suppr" class="lien-bouton" hidden>Retirer l'image</button>
-      </div>
-      <div class="reglage">
         <div class="ligne-reglage"><span>Ombre des cartes</span><span class="valeur" id="v-ombre">0 %</span></div>
         <input type="range" id="r-ombre" min="0" max="100" step="5" value="0">
       </div>
       <div class="reglage">
-        <div class="ligne-reglage"><span>Dureté de l'ombre</span><span class="valeur" id="v-ombre-durete">40 %</span></div>
-        <input type="range" id="r-ombre-durete" min="0" max="100" step="5" value="40">
-        <div class="sous">0 % = très douce, 100 % = nette.</div>
-      </div>
-      <div class="reglage">
-        <div class="ligne-reglage"><span>Étalement de l'ombre</span><span class="valeur" id="v-ombre-etale">0 %</span></div>
-        <input type="range" id="r-ombre-etale" min="0" max="100" step="5" value="0">
-      </div>
-      <div class="reglage">
-        <div class="ligne-reglage"><span>Décalage vertical</span><span class="valeur" id="v-ombre-decalage">40 %</span></div>
-        <input type="range" id="r-ombre-decalage" min="-100" max="100" step="5" value="40">
-        <div class="sous">Négatif = vers le haut, positif = vers le bas.</div>
-      </div>
-      <div class="reglage">
-        <div class="ligne-reglage"><span>Décalage horizontal</span><span class="valeur" id="v-ombre-decalage-x">0 %</span></div>
-        <input type="range" id="r-ombre-decalage-x" min="-100" max="100" step="5" value="0">
-        <div class="sous">Négatif = vers la gauche, positif = vers la droite.</div>
-      </div>
-      <div class="reglage">
-        <div class="ligne-reglage"><span>Voile de nuit</span><span class="valeur" id="v-voile">0 %</span></div>
-        <input type="range" id="r-voile" min="0" max="90" step="5" value="0">
-        <div class="sous">Le mode automatique remplace ce voile pendant la plage de nuit.</div>
-        <div class="ligne-reglage"><span>Couleur du voile</span></div>
-        <input type="color" id="r-voile-couleur" value="#000000">
-      </div>
-      <div class="reglage">
-        <label class="ligne-reglage"><span>Mode nuit automatique</span><input type="checkbox" id="r-nuit-auto"></label>
-        <div class="nuit-heures">
-          <span>De</span>
-          <input type="text" id="r-nuit-debut" value="22:00" maxlength="5" inputmode="numeric" aria-label="Début de la nuit">
-          <span>à</span>
-          <input type="text" id="r-nuit-fin" value="07:00" maxlength="5" inputmode="numeric" aria-label="Fin de la nuit">
+        <div class="ligne-reglage">
+          <span>Voile de nuit</span>
+          <span class="droite-reglage">
+            <span class="valeur" id="v-voile">0 %</span>
+            <input type="color" id="r-voile-couleur" value="#000000" title="Couleur du voile" aria-label="Couleur du voile">
+          </span>
         </div>
-        <div class="ligne-reglage"><span>Intensité la nuit</span><span class="valeur" id="v-nuit-voile">50 %</span></div>
-        <input type="range" id="r-nuit-voile" min="0" max="90" step="5" value="50">
+        <input type="range" id="r-voile" min="0" max="90" step="5" value="0">
+        <label class="ligne-reglage ligne-nuit-auto"><span>Mode nuit automatique</span><input type="checkbox" id="r-nuit-auto"></label>
+        <div id="nuit-auto-bloc" hidden>
+          <div class="nuit-heures">
+            <span>De</span>
+            <input type="text" id="r-nuit-debut" value="22:00" maxlength="5" inputmode="numeric" aria-label="Début de la nuit">
+            <span>à</span>
+            <input type="text" id="r-nuit-fin" value="07:00" maxlength="5" inputmode="numeric" aria-label="Fin de la nuit">
+          </div>
+          <div class="ligne-reglage"><span>Intensité la nuit</span><span class="valeur" id="v-nuit-voile">50 %</span></div>
+          <input type="range" id="r-nuit-voile" min="0" max="90" step="5" value="50">
+        </div>
       </div>
       <div class="reglage">
-        <div class="ligne-reglage"><span>Couleur d'accent</span></div>
-        <input type="color" id="r-accent" value="#5FD6C1">
+        <label class="ligne-reglage"><span>Couleur d'accent</span><input type="color" id="r-accent" value="#5FD6C1"></label>
       </div>
       <div class="reglage">
         <label class="ligne-reglage"><span>Mode Noël</span><input type="checkbox" id="r-noel"></label>
-        <div class="sous">Flocons de neige animés sur le panneau.</div>
+      </div>
+      <div class="reglage">
+        <label class="ligne-reglage"><span>Pluie Matrix</span><input type="checkbox" id="r-matrix"></label>
+      </div>
+      <div class="titre-section">Écran de veille</div>
+      <div class="reglage">
+        <select id="e-type">
+          <option value="aucun">Aucun</option>
+          <option value="matrix">Matrix</option>
+          <option value="matrix_accent">Matrix (accent)</option>
+          <option value="horloge">Horloge et consommation</option>
+          <option value="photos">Cadre photo</option>
+        </select>
+      </div>
+      <div class="reglage">
+        <label class="ligne-reglage"><span>Délai d'activation (s)</span><input type="number" id="e-delai" min="5" max="7200" step="5"></label>
+      </div>
+      <div id="e-photos-bloc" hidden>
+        <div class="reglage">
+          <div class="ligne-reglage"><span>Dossier des photos (lecture seule)</span></div>
+          <input type="text" id="e-photos-dossier" spellcheck="false" autocomplete="off" placeholder="/mnt/photos">
+        </div>
+        <div class="reglage">
+          <div class="rangee-boutons">
+            <button type="button" id="e-photos-ajouter">Ajouter des photos</button>
+            <button type="button" id="e-photos-gerer">Gérer les photos (<span id="e-photos-nb">0</span>)</button>
+          </div>
+          <input type="file" id="e-photos-fichiers" accept="image/jpeg,image/png,image/webp,image/gif,image/bmp" multiple hidden>
+          <div class="sous" id="e-photos-envoi" hidden></div>
+          <div class="sous" id="e-photos-avert" hidden></div>
+        </div>
+        <div class="reglage">
+          <label class="ligne-reglage"><span>Durée par photo (s)</span><input type="number" id="e-photos-duree" min="3" max="600" step="1"></label>
+        </div>
+        <div class="reglage">
+          <label class="ligne-reglage"><span>Transition (s)</span><input type="number" id="e-photos-transition" min="0" max="10" step="0.2"></label>
+        </div>
+        <div class="reglage">
+          <label class="ligne-reglage"><span>Ordre aléatoire</span><input type="checkbox" id="e-photos-aleatoire"></label>
+        </div>
+        <div class="reglage">
+          <div class="ligne-reglage"><span>Cadrage</span></div>
+          <select id="e-photos-cadrage">
+            <option value="ajuster">Ajuster (bandes noires)</option>
+            <option value="remplir">Remplir l'écran</option>
+            <option value="flou">Remplir avec flou (photo entière)</option>
+          </select>
+        </div>
+      </div>
+      <div class="reglage">
+        <button id="e-tester">Afficher maintenant</button>
       </div>
     </div>
     <div class="volet" data-volet="cartes">
@@ -2042,6 +2216,36 @@ document.addEventListener('focusout', e => {
 document.addEventListener('pointerdown', e => {
   if (e.target.closest('#clavier-tactile')) e.preventDefault();
 }, {passive:false});
+/* Le clic qui retire un clavier (hors du clavier et hors de la case en cours) ne doit rien
+   déclencher d'autre : ni fermer le tiroir des réglages, ni activer un bouton en dessous.
+   CLIC_AVALE retient qu'un clic est à avaler ; il est remis à zéro au pointerdown suivant. */
+let CLIC_AVALE = false;
+// un champ où l'on tape du texte : un clic dessus pendant qu'un clavier est ouvert l'active
+// directement (le clavier s'y rouvre) au lieu d'être avalé
+function champSaisie(el){
+  if (!el) return false;
+  if (el.tagName === 'TEXTAREA') return true;
+  if (el.tagName !== 'INPUT') return false;
+  return !['range','checkbox','color','file','date','time','submit','button'].includes(el.type);
+}
+document.addEventListener('pointerdown', () => { CLIC_AVALE = false; }, true);
+document.addEventListener('click', e => {
+  if (!CLIC_AVALE) return;
+  CLIC_AVALE = false;
+  e.preventDefault();
+  e.stopPropagation();
+}, true);
+/* clic n'importe où ailleurs que dans le clavier ou dans la case en cours = on retire le clavier */
+document.addEventListener('pointerdown', e => {
+  if (!CLAVIER_CIBLE) return;
+  if (e.target.closest('#clavier-tactile')) return;
+  const cible = e.target.closest('input, textarea');
+  if (cible === CLAVIER_CIBLE) return;
+  fermerClavier(true);
+  if (champSaisie(cible)) return;    // un autre champ de texte : il prend le focus, le clavier s'y rouvre
+  CLIC_AVALE = true;                 // n'importe où ailleurs : le clic ne fait que retirer le clavier
+  e.preventDefault();
+}, true);
 document.addEventListener('click', e => {
   const b = e.target.closest('#clavier-tactile [data-clavier]');
   if (!b) return;
@@ -2059,7 +2263,7 @@ document.addEventListener('click', e => {
 });
 document.getElementById('clavier-fermer')?.addEventListener('click', () => fermerClavier(true));
 const SLOTS = ['gauche1','gauche2','gauche3','gauche4','accueil','plan'];
-const POLICES = ['Verdana','Segoe UI','Georgia','Trebuchet MS','Calibri','Cambria','Arial','Courier New'];
+const POLICES = ['Verdana','Segoe UI','Georgia','Trebuchet MS','Calibri','Cambria','Arial','Courier New','Zen Maru Gothic','Shippori Mincho','M PLUS Rounded 1c','Zen Kaku Gothic New','Kiwi Maru','Kosugi Maru','Share Tech Mono'];
 let ETAT = null;
 let BROUILLON = null;   // {cartes, ordre, emplacements, layout, theme, plan} pendant l'édition
 let FOND_APERCU = null; // URL locale de l'image choisie, avant Enregistrer
@@ -2777,7 +2981,30 @@ function ajusterCitation(carte){
   const zone = carte.querySelector('.cit');
   if (!p || !zone) return;
   p.style.fontSize = '';
-  if (window.innerWidth <= 820) return;   // sur mobile la carte grandit avec le texte
+  // coupe avec « … » (line-clamp) posée par un essai précédent : on repart propre
+  p.style.display = ''; p.style.webkitBoxOrient = ''; p.style.webkitLineClamp = '';
+  // (l'ancien retour anticipé pour mobile laissait la phrase coupée au cadre : le
+  // même ajustement sert partout ; si la carte grandit avec le texte, rien ne déborde)
+  // Cadre posé (mode « placement des éléments ») : on repart de sa hauteur posée, puis
+  // on l'agrandit vers le bas jusqu'à la pièce suivante (auteur, bouton « Autre ») ou
+  // le bord de la carte — le texte a ainsi toute la place disponible, sans recouvrir.
+  if (p.dataset.hPose !== undefined) p.style.height = p.dataset.hPose;
+  if (p.style.height){
+    const rp = p.getBoundingClientRect();
+    const rc = carte.getBoundingClientRect();
+    if (rp.width > 0 && p.clientWidth > 0 && rc.height > 0){
+      const ech = rp.width / p.clientWidth;                 // carte de l'éditeur mise à l'échelle
+      let bas = rc.bottom;
+      carte.querySelectorAll('[data-piece]').forEach(el => {
+        if (el === p) return;
+        const r = el.getBoundingClientRect();
+        if (r.width < 1 || r.height < 1) return;
+        if (r.top > rp.top + 2 * ech && r.top < bas) bas = r.top;
+      });
+      const libre = Math.floor((bas - rp.top) / ech) - 4;   // px de la carte
+      if (libre > p.clientHeight + 1) p.style.height = libre + 'px';
+    }
+  }
   // La taille vient de la police naturelle (clamp sur la largeur de la carte)
   // multipliée par le facteur sc du mode « placement des éléments », puis on
   // réduit juste ce qu'il faut pour que le texte tienne dans le cadre. Avant,
@@ -2791,9 +3018,54 @@ function ajusterCitation(carte){
   // `overflow:hidden` : c'est ELLE qui déborde quand la police est trop grande.
   const deborde = () => p.scrollHeight > p.clientHeight + 1 || p.scrollWidth > p.clientWidth + 1;
   let garde = 0;
-  while (deborde() && taille > 12 && garde++ < 80){
-    taille -= 1;
+  while (deborde() && taille > 12 && garde++ < 300){
+    taille = Math.max(12, taille - 1);   // jamais sous 12 px (plancher de lisibilité)
     p.style.fontSize = taille + 'px';
+  }
+  // L'auteur aussi suit le cadre posé : à 200–300 % sa ligne dépasse sa boîte
+  // (17,6 % de la carte) → on réduit juste assez pour qu'il reste lisible en entier.
+  const a = carte.querySelector('.cit-auteur');
+  if (a){
+    a.style.fontSize = '';
+    if (a.dataset.wPose !== undefined) a.style.width = a.dataset.wPose;
+    if (a.style.position === 'absolute'){
+      // cadre posé plus étroit que le nom (« Winsto… ») : on l'élargit vers la droite
+      // jusqu'à la pièce suivante sur la même ligne (bouton « Autre ») ou le bord de la carte
+      if (a.style.width && (a.scrollWidth > a.clientWidth + 1 || a.scrollHeight > a.clientHeight + 1)){
+        const ra = a.getBoundingClientRect(), rc = carte.getBoundingClientRect();
+        if (ra.width > 0 && a.clientWidth > 0 && rc.height > 0){
+          const ech = ra.width / a.clientWidth;
+          let droite = rc.right;
+          carte.querySelectorAll('[data-piece]').forEach(el => {
+            if (el === a) return;
+            const r = el.getBoundingClientRect();
+            if (r.width < 1 || r.height < 1) return;
+            const memeLigne = r.bottom > ra.top + 1 * ech && r.top < ra.bottom - 1 * ech;
+            if (memeLigne && r.left > ra.left + 2 * ech && r.left < droite) droite = r.left;
+          });
+          const libre = Math.floor((droite - ra.left) / ech) - 4;
+          if (libre > a.clientWidth + 1) a.style.width = libre + 'px';
+        }
+      }
+      let fa = parseFloat(getComputedStyle(a).fontSize) || 12;
+      let ga = 0;
+      a.style.fontSize = fa + 'px';
+      while ((a.scrollWidth > a.clientWidth + 1 || a.scrollHeight > a.clientHeight + 1)
+             && fa > 12 && ga++ < 200){
+        fa = Math.max(12, fa - 1);
+        a.style.fontSize = fa + 'px';
+      }
+    }
+  }
+  // Même à 12 px une très longue phrase ne tient pas dans le cadre : au lieu de la
+  // couper net au bord (overflow:hidden), on garde les lignes qui tiennent et on
+  // termine par des points de suspension.
+  if (deborde() && p.clientHeight > 0){
+    const lh = parseFloat(getComputedStyle(p).lineHeight) || (taille * 1.22);
+    const lignes = Math.max(1, Math.floor((p.clientHeight + 1) / lh));
+    p.style.display = '-webkit-box';
+    p.style.webkitBoxOrient = 'vertical';
+    p.style.webkitLineClamp = String(lignes);
   }
 }
 
@@ -2828,7 +3100,39 @@ function ajusterPiles(carte){
 }
 
 function ajusterCitations(racine){
-  (racine || document).querySelectorAll('.carte-citation').forEach(ajusterCitation);
+  const r = racine || document;
+  const liste = [...r.querySelectorAll('.carte-citation')];
+  if (r.matches && r.matches('.carte-citation')) liste.unshift(r);   // la racine elle-même
+  liste.forEach(ajusterCitation);
+}
+
+/* Titres de carte posés dans un cadre (mode « placement des éléments ») : le cadre
+   enregistré peut être plus étroit que le texte → le titre passait sur deux lignes et
+   recouvrait le contenu. Un titre reste sur une seule ligne : le cadre s'élargit vers
+   la droite jusqu'à la largeur du texte (sans sortir de la carte) ; si le texte dépasse
+   encore la carte, la police est réduite juste assez (plancher 12 px). */
+function ajusterTitreCarte(h, carte){
+  if (h.style.position !== 'absolute' || getComputedStyle(h).display === 'none') return;
+  h.style.whiteSpace = 'nowrap';
+  if (h.scrollWidth <= h.clientWidth + 1) return;
+  const dispo = carte.clientWidth - h.offsetLeft - 4;
+  if (Math.ceil(h.scrollWidth) <= dispo){
+    h.style.width = Math.ceil(h.scrollWidth + 1) + 'px';
+    return;
+  }
+  h.style.width = Math.max(0, Math.floor(dispo)) + 'px';
+  let f = parseFloat(getComputedStyle(h).fontSize) || 12, g = 0;
+  while (h.scrollWidth > h.clientWidth + 1 && f > 12 && g++ < 100){
+    f = Math.max(12, f - 0.5);
+    h.style.fontSize = f + 'px';
+  }
+}
+
+function ajusterTitresCartes(racine){
+  const r = racine || document;
+  const cartes = [...r.querySelectorAll('.carte')];
+  if (r.matches && r.matches('.carte')) cartes.unshift(r);   // la racine elle-même est une carte
+  cartes.forEach(carte => carte.querySelectorAll('h2').forEach(h => ajusterTitreCarte(h, carte)));
 }
 
 // La carte peut être redimensionnée à la souris sans que son contenu soit
@@ -3169,6 +3473,10 @@ function poserPiece(el, carte, p){
     gardeTaille && p.length > 3 ? p[3] : null);
   const sc = (p.length > 4 && p[4]) ? p[4] : 1;
   el.dataset.sc = accueil ? 1 : sc;
+  // citation : hauteur posée du cadre du texte (ajusterCitation peut l'agrandir vers le bas)
+  if (el.matches('.cit-texte')) el.dataset.hPose = el.style.height || '';
+  // citation : largeur posée du cadre de l'auteur (ajusterCitation peut l'élargir vers la droite)
+  if (el.matches('.cit-auteur')) el.dataset.wPose = el.style.width || '';
   // la pastille du jour grossit ses polices avec sa boîte (facteur sc)
   if (el.matches('.ag-une-pastille')) el.style.setProperty('--p-sc', String(sc));
   // La taille du texte vient des variables --tN de la carte (rôles du thème ×
@@ -3399,8 +3707,12 @@ function appliquerEchelleTexteCarte(carte, type){
   roles.forEach(r => {
     const st = STYLES_TEXTE.find(x => x.cle === r);
     const base = (styles[r] && Number(styles[r].taille) > 0) ? Number(styles[r].taille) : (st ? st.defaut : 12);
-    carte.style.setProperty('--' + r, (base * ech * ratio * multi).toFixed(2) + 'px');
+    // plancher de lisibilité : aucun rôle sous 12 px, même avec le ratio de carte
+    carte.style.setProperty('--' + r, Math.max(12, base * ech * ratio * multi).toFixed(2) + 'px');
   });
+  // « Taille du texte » de la carte : sert aussi au texte de la citation, dont la
+  // taille suit la largeur de la carte (6.2cqw × ce facteur) sans dépasser --t3.
+  carte.style.setProperty('--ech-texte', multi.toFixed(3));
 }
 
 /* Boîte d'une pièce : pour une ligne de texte, c'est la boîte du texte
@@ -3885,7 +4197,7 @@ window.addEventListener('resize', () => {
   }
   $$('.page-grille').forEach(el => appliquerPositionsCartes(el));
 });
-window.addEventListener('resize', () => { ajusterCitations(); ajusterCartesVariables(); });
+window.addEventListener('resize', () => { ajusterCitations(); ajusterTitresCartes(); ajusterCartesVariables(); });
 document.addEventListener('scroll', actualiserOmbresCartes, true);
 setInterval(actualiserOmbresCartes, 500);
 
@@ -3982,7 +4294,7 @@ function rendrePage(page){
     if (MODE_PLAN) brancherEditeur(svgPlan);
     else svgPlan.querySelectorAll('circle').forEach(c => brancherPastille(c));
   }
-  requestAnimationFrame(() => { actualiserOmbresCartes(); ajusterCitations(el); ajusterCartesVariables(el); restaurerScroll(el); appliquerTitres(el); if (BROUILLON) majPhotoVehicule(); });
+  requestAnimationFrame(() => { actualiserOmbresCartes(); ajusterCitations(el); ajusterTitresCartes(el); ajusterCartesVariables(el); restaurerScroll(el); appliquerTitres(el); if (BROUILLON) majPhotoVehicule(); });
 }
 
 function rendreScene(){
@@ -4070,6 +4382,7 @@ function rafraichirDisposition(el){
   appliquerPositionsCartes(el);
   if (MODE_CARTE) poserCalquePoignees();
   ajusterCitations(el);
+  ajusterTitresCartes(el);
   ajusterCartesVariables(el);
 }
 
@@ -4147,8 +4460,9 @@ function rendrePagesListe(){
     return `<div class="page-ligne ${p === PAGE_ACTIVE ? 'on' : ''}" data-page-ligne="${echapper(p)}">
       <span class="page-grip" data-page-grip="${echapper(p)}" title="Appui court : sélectionner · appui long : déplacer">⠿</span>
       <input type="text" data-page-nom="${echapper(p)}" value="${echapper(nomPage(p))}" maxlength="24" aria-label="Nom de la page">
-      ${p === 'dashboard' ? '<span class="page-ordre-ref">référence</span>' : ''}
-      ${base ? '' : `<button data-suppr-page="${echapper(p)}" title="Supprimer cette page">×</button>`}
+      <span class="page-ref-slot">${p === 'dashboard' ? '<span class="page-ordre-ref">référence</span>' : ''}</span>
+      <span class="page-suppr-slot">${base ? '' : `<button data-suppr-page="${echapper(p)}" title="Supprimer cette page">×</button>`}</span>
+      <button class="page-edit" data-page-edit="${echapper(p)}" title="Modifier la page" aria-label="Modifier la page ${echapper(nomPage(p))}">✎</button>
     </div>`;
   }).join('') + '<button class="page-ligne ajout" data-page-plus title="Ajouter une page">＋ Ajouter une page</button>';
 }
@@ -4494,8 +4808,6 @@ function nomPage(page){
 function appliquerNomsPages(){
   rendreNavPages();
   rendrePagesListe();
-  const pn = document.getElementById('page-nom');
-  if (pn) pn.textContent = nomPage(PAGE_ACTIVE);
 }
 
 function entrerEditionGrille(){
@@ -4515,8 +4827,6 @@ function quitterEditionGrille(){
   const el = document.getElementById('grille-' + PAGE_ACTIVE);
   if (el) el.classList.remove('edition');
   rendrePage(PAGE_ACTIVE);
-  const ge = document.getElementById('g-edit');
-  if (ge) ge.checked = false;
 }
 
 document.getElementById('grille-terminer').onclick = quitterEditionGrille;
@@ -4633,8 +4943,6 @@ document.addEventListener('input', e => {
   if (v.trim()) BROUILLON.noms_pages[id] = v;
   else delete BROUILLON.noms_pages[id];
   rendreNavPages();
-  const pn = document.getElementById('page-nom');
-  if (pn) pn.textContent = nomPage(PAGE_ACTIVE);
 });
 document.addEventListener('focusout', e => {
   const inp = e.target.closest('[data-page-nom]');
@@ -4978,9 +5286,14 @@ if (rDirect) rDirect.onchange = () => {
   const o = reperesOptions();
   if (o) o.direct = rDirect.checked;
 };
-document.getElementById('g-edit').onchange = e => {
-  e.target.checked ? entrerEditionGrille() : quitterEditionGrille();
-};
+/* crayon sur une ligne de page : passe sur cette page et entre en modification */
+document.addEventListener('click', e => {
+  const ed = e.target.closest('[data-page-edit]');
+  if (!ed) return;
+  const id = ed.dataset.pageEdit;
+  if (id !== PAGE_ACTIVE) afficherPage(id);
+  entrerEditionGrille();
+});
 /* ---------------- éditeur de plan ---------------- */
 function pointSVG(svg, e){
   const p = svg.createSVGPoint();
@@ -5180,8 +5493,8 @@ function rendre(){
   if (codeEtat){
     codeEtat.textContent = ETAT.code_env
       ? 'Code géré par la variable PANNEAU_CODE.'
-      : (ETAT.auth ? 'Actuellement, un code protège le panneau.'
-                    : 'Actuellement, aucun code ne protège le panneau.');
+      : (ETAT.auth ? 'Actuellement, un code est configuré.'
+                    : 'Actuellement, aucun code n\'est configuré.');
   }
   const codeBtn = document.getElementById('btn-code');
   if (codeBtn) codeBtn.disabled = !!ETAT.code_env;
@@ -5457,13 +5770,13 @@ document.addEventListener('contextmenu', e => {
 /* ---------------- apparence ---------------- */
 const STYLES_TEXTE = [
   {cle:'t1', nom:'Titre 1 · nom de la maison', defaut:15},
-  {cle:'t2', nom:'Titre 2 · titres de cartes', defaut:10.5},
+  {cle:'t2', nom:'Titre 2 · titres de cartes', defaut:12.5},
   {cle:'t3', nom:'Titre 3 · grands chiffres', defaut:32},
   {cle:'t4', nom:'Titre 4 · chiffres secondaires', defaut:24},
   {cle:'t5', nom:'Titre 5 · sous-titres', defaut:19},
   {cle:'t6', nom:'Corps de texte', defaut:13},
-  {cle:'t7', nom:'Petit texte', defaut:11.5},
-  {cle:'t8', nom:'Micro-texte', defaut:10.5},
+  {cle:'t7', nom:'Petit texte', defaut:12.5},
+  {cle:'t8', nom:'Micro-texte', defaut:12.5},
 ];
 const ROLE_TEXTE = Object.fromEntries(STYLES_TEXTE.map(s => [s.cle, s.nom.split(' · ').pop()]));
 /* Noms des rôles tels qu'ils s'affichent dans le volet d'une carte quand les
@@ -5577,10 +5890,102 @@ setInterval(appliquerVoile, 30000);
 document.addEventListener('visibilitychange', () => { if (!document.hidden) appliquerVoile(); });
 
 function neigeAppliquer(actif){ if (NEIGE) NEIGE.appliquer(!!actif); }
+function pluieAppliquer(actif, couleur){ if (PLUIE) PLUIE.appliquer(!!actif, couleur); }
 
+/* --- socle et thèmes préinstallés ------------------------------------------
+   Le socle regroupe les valeurs de base de l'apparence (neutres, rayon) qu'un
+   thème préinstallé fixe change avec les options d'apparence. Un thème perso
+   ne touche que les options d'apparence (accent, couleurs, police, taille,
+   image, ombre, voile, nuit, noël, styles). */
+const SOCLE_DEFAUT = {
+  'texte':'#ECEDEE', 'doux':'#9DA3AA', 'trait':'#2B2F34', 'bord-champ':'#6B737C',
+  'sur-accent':'#08201C', 'ok':'#5FD39B', 'alerte':'#F08C80', 'rayon':'8px', 'rayon-pages':'8px',
+};
+const THEMES_FIXES = {
+  'Yorugao': {
+    socle: {...SOCLE_DEFAUT},
+    accent:'#5FD6C1', police:'Segoe UI', taille:1, fond:0.9, fond_couleur:'#121416', fond_alpha:0.32,
+    carte_couleur:'#191C1F', image:'', ombre:0, ombre_durete:0.4, ombre_etale:0,
+    ombre_decalage:0.4, ombre_decalage_x:0, voile:0, voile_couleur:'#000000',
+    noel:false, matrix:false, nuit_auto:false, nuit_debut:'22:00', nuit_fin:'07:00', nuit_voile:0.5,
+    bandeau:'haut', styles:{},
+  },
+  'Sakura': {
+    socle: {'texte':'#F6E9EE', 'doux':'#C9AEB9', 'trait':'#3A2A33', 'bord-champ':'#8A6B79',
+      'sur-accent':'#2B1220', 'ok':'#8FD9A8', 'alerte':'#F0B36B', 'rayon':'12px', 'rayon-pages':'999px'},
+    accent:'#E9769E', police:'Zen Maru Gothic', taille:1, fond:0.9, fond_couleur:'#1A1418', fond_alpha:0.32,
+    carte_couleur:'#241B21', image:'', ombre:0, ombre_durete:0.4, ombre_etale:0,
+    ombre_decalage:0.4, ombre_decalage_x:0, voile:0, voile_couleur:'#000000',
+    noel:false, matrix:false, nuit_auto:false, nuit_debut:'22:00', nuit_fin:'07:00', nuit_voile:0.5,
+    bandeau:'haut', styles:{},
+  },
+  'Tsubaki': {
+    socle: {'texte':'#F4E6E4', 'doux':'#C2A5A4', 'trait':'#382226', 'bord-champ':'#8E6B6E', 'sur-accent':'#2B0D11', 'ok':'#8FC79A', 'alerte':'#E0A458', 'rayon':'10px', 'rayon-pages':'14px'},
+    accent:'#E8636F', police:'Shippori Mincho', taille:1, fond:0.9, fond_couleur:'#150C0E', fond_alpha:0.38,
+    carte_couleur:'#211316', image:'', ombre:0, ombre_durete:0.4, ombre_etale:0,
+    ombre_decalage:0.4, ombre_decalage_x:0, voile:0, voile_couleur:'#000000',
+    noel:false, matrix:false, nuit_auto:false, nuit_debut:'22:00', nuit_fin:'07:00', nuit_voile:0.5,
+    bandeau:'haut', styles:{},
+  },
+  'Himawari': {
+    socle: {'texte':'#F7EFD5', 'doux':'#C7B584', 'trait':'#3E3313', 'bord-champ':'#96814A', 'sur-accent':'#2B2100', 'ok':'#9BCB7E', 'alerte':'#E88A4A', 'rayon':'14px', 'rayon-pages':'999px'},
+    accent:'#F2C230', police:'M PLUS Rounded 1c', taille:1, fond:0.9, fond_couleur:'#1A1507', fond_alpha:0.32,
+    carte_couleur:'#241D0B', image:'', ombre:0, ombre_durete:0.4, ombre_etale:0,
+    ombre_decalage:0.4, ombre_decalage_x:0, voile:0, voile_couleur:'#000000',
+    noel:false, matrix:false, nuit_auto:false, nuit_debut:'22:00', nuit_fin:'07:00', nuit_voile:0.5,
+    bandeau:'haut', styles:{},
+  },
+  'Kinmokusei': {
+    socle: {'texte':'#E9F1EA', 'doux':'#96AB9C', 'trait':'#24352C', 'bord-champ':'#648372', 'sur-accent':'#2B1600', 'ok':'#7FD0A0', 'alerte':'#EA6E63', 'rayon':'8px', 'rayon-pages':'12px'},
+    accent:'#F0A64E', police:'Zen Kaku Gothic New', taille:1, fond:0.9, fond_couleur:'#0D1411', fond_alpha:0.32,
+    carte_couleur:'#14201A', image:'', ombre:0, ombre_durete:0.4, ombre_etale:0,
+    ombre_decalage:0.4, ombre_decalage_x:0, voile:0, voile_couleur:'#000000',
+    noel:false, matrix:false, nuit_auto:false, nuit_debut:'22:00', nuit_fin:'07:00', nuit_voile:0.5,
+    bandeau:'haut', styles:{},
+  },
+  'Fuji': {
+    socle: {'texte':'#ECE8F6', 'doux':'#AFA4CA', 'trait':'#2F2846', 'bord-champ':'#8073AB', 'sur-accent':'#1F1437', 'ok':'#8FD3B0', 'alerte':'#E39B70', 'rayon':'16px', 'rayon-pages':'999px'},
+    accent:'#B79CF0', police:'Kiwi Maru', taille:1, fond:0.9, fond_couleur:'#110E1A', fond_alpha:0.32,
+    carte_couleur:'#1A162A', image:'', ombre:0, ombre_durete:0.4, ombre_etale:0,
+    ombre_decalage:0.4, ombre_decalage_x:0, voile:0, voile_couleur:'#000000',
+    noel:false, matrix:false, nuit_auto:false, nuit_debut:'22:00', nuit_fin:'07:00', nuit_voile:0.5,
+    bandeau:'haut', styles:{},
+  },
+  'Ajisai': {
+    socle: {'texte':'#E8EFF7', 'doux':'#9DB0C5', 'trait':'#223245', 'bord-champ':'#5F7E9E', 'sur-accent':'#0A1F31', 'ok':'#86D6B0', 'alerte':'#E7A06C', 'rayon':'12px', 'rayon-pages':'18px'},
+    accent:'#7FB8F0', police:'Kosugi Maru', taille:1, fond:0.9, fond_couleur:'#0D121A', fond_alpha:0.32,
+    carte_couleur:'#131C28', image:'', ombre:0, ombre_durete:0.4, ombre_etale:0,
+    ombre_decalage:0.4, ombre_decalage_x:0, voile:0, voile_couleur:'#000000',
+    noel:false, matrix:false, nuit_auto:false, nuit_debut:'22:00', nuit_fin:'07:00', nuit_voile:0.5,
+    bandeau:'haut', styles:{},
+  },
+  'Matrix': {
+    socle: {'texte':'#C9FFD2', 'doux':'#6FAF7A', 'trait':'#14351D', 'bord-champ':'#327A40',
+      'sur-accent':'#001A05', 'ok':'#7DFF9B', 'alerte':'#FFC857', 'rayon':'2px', 'rayon-pages':'2px'},
+    accent:'#39FF6A', police:'Share Tech Mono', taille:1, fond:0.86, fond_couleur:'#020A03', fond_alpha:1,
+    carte_couleur:'#06130A', image:'', ombre:0, ombre_durete:0.4, ombre_etale:0,
+    ombre_decalage:0.4, ombre_decalage_x:0, voile:0, voile_couleur:'#000000',
+    noel:false, matrix:true, nuit_auto:false, nuit_debut:'22:00', nuit_fin:'07:00', nuit_voile:0.5,
+    bandeau:'haut', styles:{},
+  },
+};
+/* Fonds d'écran fournis avec un thème préinstallé (fichiers de web/fonds/).
+   Une image choisie par l'utilisateur (theme.image) reste prioritaire. */
+const FONDS_FIXES = {
+  'Yorugao': 'fonds/yorugao.jpg',
+  'Sakura': 'fonds/sakura.jpg',
+  'Tsubaki': 'fonds/tsubaki.jpg',
+  'Himawari': 'fonds/himawari.jpg',
+  'Kinmokusei': 'fonds/kinmokusei.jpg',
+  'Fuji': 'fonds/fuji.jpg',
+  'Ajisai': 'fonds/ajisai.jpg',
+};
 function appliquerTheme(t){
   THEME_COURANT = t || {};
   const r = document.documentElement.style;
+  // socle : neutres et rayon (surchargés par un thème préinstallé, sinon SOCLE_DEFAUT)
+  const socle = Object.assign({}, SOCLE_DEFAUT, t.socle || {});
+  for (const cle in socle) r.setProperty('--' + cle, socle[cle]);
   const echelle = t.taille ?? 1;
   const accent = t.accent || '#5FD6C1';
   r.setProperty('--accent', accent);
@@ -5588,7 +5993,8 @@ function appliquerTheme(t){
   // data URL, on réencode donc la couleur d'accent pour qu'ils la suivent.
   r.setProperty('--chevron-image',
     `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='${encodeURIComponent(accent)}' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")`);
-  r.setProperty('--police', t.police || 'Segoe UI');
+  // police entre guillemets : un nom comme « M PLUS Rounded 1c » (commence par un chiffre dans un mot) serait invalide sans guillemets
+  r.setProperty('--police', '"' + (t.police || 'Segoe UI') + '"');
   r.setProperty('--echelle', String(echelle));
   r.setProperty('--intensite', String(t.fond ?? 0.78));
   const couleur = t.fond_couleur || '#121416';
@@ -5609,26 +6015,30 @@ function appliquerTheme(t){
   r.setProperty('--ombre-x', (borne(t.ombre_decalage_x ?? 0, -1, 1) * 24).toFixed(1) + 'px');
   r.setProperty('--ombre-y', (borne(t.ombre_decalage ?? 0.4, -1, 1) * 24).toFixed(1) + 'px');
   neigeAppliquer(!!t.noel);
+  pluieAppliquer(!!t.matrix, accent);
+  const fondFixe = (t.fond_theme !== false) ? FONDS_FIXES[t.theme_actif || ''] : '';
   const image = FOND_APERCU
     ? `url("${FOND_APERCU}")`
-    : (t.image ? `url("/fond.jpg?v=${encodeURIComponent(t.image)}")` : 'none');
+    : (t.image ? `url("/fond.jpg?v=${encodeURIComponent(t.image)}")`
+               : (fondFixe ? `url("/${fondFixe}?v=2")` : 'none'));
   r.setProperty('--fond-image', image);
   appliquerVoile();
   document.body.classList.toggle('bandeau-bas', (t.bandeau || 'haut') === 'bas');
-  // le titre vit dans le bandeau quand il est en haut, dans l'entête quand le bandeau descend
+  // Titre, pages et roue forment UN SEUL bandeau, posé en haut ou en bas : le titre
+  // reste toujours dans #bandeau-pages et l'entête (header) reste vide, pour que
+  // l'espace des cartes soit identique dans les deux positions.
   const h1 = document.getElementById('nom-maison');
   const bp = document.getElementById('bandeau-pages');
   const entete = document.getElementById('entete');
-  if (h1 && bp && entete){
-    const cible = (t.bandeau || 'haut') === 'bas' ? entete : bp;
-    if (h1.parentElement !== cible) cible.insertBefore(h1, cible.firstChild);
-    entete.classList.toggle('vide', !entete.querySelector('h1'));
+  if (h1 && bp){
+    if (h1.parentElement !== bp) bp.insertBefore(h1, bp.firstChild);
+    if (entete) entete.classList.add('vide');
   }
   const styles = t.styles || {};
   for (const s of STYLES_TEXTE){
     const v = styles[s.cle] || {};
     r.setProperty(`--${s.cle}`, ((v.taille ?? s.defaut) * echelle) + 'px');
-    r.setProperty(`--f-${s.cle}`, v.police || t.police || 'Segoe UI');
+    r.setProperty(`--f-${s.cle}`, '"' + (v.police || t.police || 'Segoe UI') + '"');
   }
   // les tailles propres à chaque carte se recalculent avec la taille globale
   appliquerTypoCartes();
@@ -5636,7 +6046,18 @@ function appliquerTheme(t){
   // sont reposées : sans cela elles seules ne suivaient pas le curseur
   $$('.page-grille').forEach(el => appliquerPositionsCartes(el));
   ajusterCitations();
+  ajusterTitresCartes();
   ajusterCartesVariables();
+  // une police téléchargée (Zen Maru Gothic, Kosugi Maru...) arrive après ce premier
+  // calcul : on remesure quand elle est prête, sinon la citation déborde au premier rendu
+  if (document.fonts && document.fonts.load){
+    document.fonts.load('16px "' + (t.police || 'Segoe UI') + '"').then(() => {
+      ajusterCitations();
+      ajusterTitresCartes();
+      ajusterCartesVariables();
+      if (typeof ajusterLargeurNav === 'function') ajusterLargeurNav();
+    }).catch(() => {});
+  }
 }
 function majRemplissage(el){
   const min = +el.min, max = +el.max;
@@ -5678,14 +6099,24 @@ function oublierApercuFond(){
   }
 }
 
+function majFondThemeUi(){
+  const bloc = document.getElementById('reglage-fond-theme');
+  if (!bloc || !BROUILLON) return;
+  const fixe = !!FONDS_FIXES[BROUILLON.theme.theme_actif || ''];
+  bloc.hidden = !fixe;
+  const c = document.getElementById('r-fond-theme');
+  if (c && fixe) c.checked = BROUILLON.theme.fond_theme !== false;
+}
+
 function majImageFondEtat(){
   const etat = document.getElementById('fond-image-etat');
   const suppr = document.getElementById('btn-fond-suppr');
   if (!etat) return;
   const image = !!(FOND_APERCU || (BROUILLON && BROUILLON.theme && BROUILLON.theme.image));
+  etat.hidden = !image;
   etat.textContent = FOND_APERCU
     ? 'Image choisie - Enregistrer pour appliquer.'
-    : (image ? 'Image actuelle.' : 'Aucune image.');
+    : (image ? 'Image actuelle.' : '');
   if (suppr) suppr.hidden = !image;
 }
 
@@ -5853,9 +6284,13 @@ function rendreThemes(){
   const sel = document.getElementById('r-theme');
   if (!sel || !BROUILLON) return;
   const t = BROUILLON.theme;
+  const actif = t.theme_actif || '';
+  const opt = n => `<option value="${echapper(n)}"${n === actif ? ' selected' : ''}>${echapper(n)}</option>`;
+  const fixes = Object.keys(THEMES_FIXES);
   const noms = Object.keys(t.themes || {}).sort((a, b) => a.localeCompare(b));
   sel.innerHTML = '<option value="">- thème actuel -</option>' +
-    noms.map(n => `<option value="${echapper(n)}"${n === (t.theme_actif || '') ? ' selected' : ''}>${echapper(n)}</option>`).join('');
+    (fixes.length ? '<optgroup label="Préinstallés (fixes)">' + fixes.map(opt).join('') + '</optgroup>' : '') +
+    (noms.length ? '<optgroup label="Mes thèmes">' + noms.map(opt).join('') + '</optgroup>' : '');
 }
 
 // Un réglage qui change la taille du texte déplace tout le tiroir : on garde le
@@ -5914,11 +6349,14 @@ document.addEventListener('input', e => {
 
 $('#r-theme').onchange = e => {
   const nom = e.target.value;
-  const th = nom && (BROUILLON.theme.themes || {})[nom];
+  const th = THEMES_FIXES[nom] || (nom && (BROUILLON.theme.themes || {})[nom]);
   if (!th) return;
   oublierApercuFond();
   const themes = BROUILLON.theme.themes;
-  Object.assign(BROUILLON.theme, JSON.parse(JSON.stringify(th)), {themes, theme_actif: nom});
+  const copie = JSON.parse(JSON.stringify(th));
+  const socle = copie.socle || {};
+  delete copie.socle;
+  Object.assign(BROUILLON.theme, copie, {themes, theme_actif: nom, socle, fond_theme: true});
   appliquerTheme(BROUILLON.theme);
   rendreReglages();
 };
@@ -5926,6 +6364,7 @@ $('#r-theme').onchange = e => {
 $('#r-theme-sauver').onclick = () => {
   const nom = ($('#r-theme-nom').value || '').trim() || $('#r-theme').value;
   if (!nom){ $('#retour').textContent = 'Donne un nom au thème'; return; }
+  if (THEMES_FIXES[nom]){ $('#retour').textContent = 'Ce nom est réservé au thème préinstallé'; return; }
   const th = {
     accent: BROUILLON.theme.accent, police: BROUILLON.theme.police,
     taille: BROUILLON.theme.taille, fond: BROUILLON.theme.fond,
@@ -5936,7 +6375,7 @@ $('#r-theme-sauver').onclick = () => {
     ombre_etale: BROUILLON.theme.ombre_etale, ombre_decalage: BROUILLON.theme.ombre_decalage,
     ombre_decalage_x: BROUILLON.theme.ombre_decalage_x,
     voile: BROUILLON.theme.voile, voile_couleur: BROUILLON.theme.voile_couleur,
-    noel: !!BROUILLON.theme.noel,
+    noel: !!BROUILLON.theme.noel, matrix: !!BROUILLON.theme.matrix,
     nuit_auto: !!BROUILLON.theme.nuit_auto, nuit_debut: BROUILLON.theme.nuit_debut,
     nuit_fin: BROUILLON.theme.nuit_fin, nuit_voile: BROUILLON.theme.nuit_voile,
     bandeau: BROUILLON.theme.bandeau || 'haut',
@@ -5952,7 +6391,9 @@ $('#r-theme-sauver').onclick = () => {
 
 $('#r-theme-suppr').onclick = async () => {
   const nom = $('#r-theme').value;
-  if (!nom || !BROUILLON.theme.themes) return;
+  if (!nom) return;
+  if (THEMES_FIXES[nom]){ $('#retour').textContent = 'Thème préinstallé : non supprimable'; return; }
+  if (!BROUILLON.theme.themes) return;
   const ok = await demander(`Êtes-vous sûr de vouloir supprimer le thème « ${nom} » de la liste ?`);
   if (!ok) return;
   delete BROUILLON.theme.themes[nom];
@@ -5975,6 +6416,7 @@ function ouvrirReglages(){
     plan: JSON.parse(JSON.stringify(ETAT.profil.plan || {grille: 10, texte: 1, pieces: []})),
     energie: JSON.parse(JSON.stringify(ETAT.profil.energie || {})),
     enfants: JSON.parse(JSON.stringify(ETAT.profil.enfants || {})),
+    ecran: JSON.parse(JSON.stringify(ETAT.profil.ecran || {})),
   };
   ORIGINAL = JSON.parse(JSON.stringify({
     pages: ETAT.profil.pages || {},
@@ -5985,6 +6427,7 @@ function ouvrirReglages(){
     cartes: ETAT.profil.cartes || {},
     energie: ETAT.profil.energie || {},
     enfants: ETAT.profil.enfants || {},
+    ecran: ETAT.profil.ecran || {},
   }));
   assurerPlanEtages(BROUILLON.plan);
   if (PLAN_ETAGE && BROUILLON.plan.etages.some(e => e.id === PLAN_ETAGE)){
@@ -6305,10 +6748,6 @@ function rendreReglages(){
   if (!BROUILLON) return;
 
   // 1. la page en cours
-  const pn = document.getElementById('page-nom');
-  if (pn) pn.textContent = nomPage(PAGE_ACTIVE);
-  const ge = document.getElementById('g-edit');
-  if (ge) ge.checked = MODE_GRILLE;
   const ee = document.getElementById('e-edit');
   if (ee) ee.checked = MODE_ELEMENTS;
   rendrePagesListe();
@@ -6326,6 +6765,7 @@ function rendreReglages(){
   majCurseurTextePlan();
   majCurseurTexteAccueil();
   majEtatMaj();
+  if (typeof rendreEcran === 'function') rendreEcran();
 
   // 4. apparence
   const t = BROUILLON.theme;
@@ -6344,23 +6784,18 @@ function rendreReglages(){
   $('#v-fond-alpha').textContent = Math.round((t.fond_alpha ?? 1) * 100) + ' %';
   $('#r-ombre').value = Math.round((t.ombre ?? 0) * 100);
   $('#v-ombre').textContent = Math.round((t.ombre ?? 0) * 100) + ' %';
-  $('#r-ombre-durete').value = Math.round((t.ombre_durete ?? 0.4) * 100);
-  $('#v-ombre-durete').textContent = Math.round((t.ombre_durete ?? 0.4) * 100) + ' %';
-  $('#r-ombre-etale').value = Math.round((t.ombre_etale ?? 0) * 100);
-  $('#v-ombre-etale').textContent = Math.round((t.ombre_etale ?? 0) * 100) + ' %';
-  $('#r-ombre-decalage').value = Math.round((t.ombre_decalage ?? 0.4) * 100);
-  $('#v-ombre-decalage').textContent = Math.round((t.ombre_decalage ?? 0.4) * 100) + ' %';
-  $('#r-ombre-decalage-x').value = Math.round((t.ombre_decalage_x ?? 0) * 100);
-  $('#v-ombre-decalage-x').textContent = Math.round((t.ombre_decalage_x ?? 0) * 100) + ' %';
   $('#r-voile-couleur').value = t.voile_couleur || '#000000';
   $('#r-nuit-auto').checked = !!t.nuit_auto;
+  majNuitChamps();
   $('#r-nuit-debut').value = t.nuit_debut || '22:00';
   $('#r-nuit-fin').value = t.nuit_fin || '07:00';
   $('#r-nuit-voile').value = Math.round((t.nuit_voile ?? 0.5) * 100);
   $('#v-nuit-voile').textContent = Math.round((t.nuit_voile ?? 0.5) * 100) + ' %';
+  majFondThemeUi();
   majImageFondEtat();
   $('#r-accent').value = t.accent || '#5FD6C1';
   $('#r-noel').checked = !!t.noel;
+  $('#r-matrix').checked = !!t.matrix;
   rendreTypoCartes();
   rendreThemes();
   $$('#tiroir input[type=range]').forEach(majRemplissage);
@@ -7147,8 +7582,6 @@ document.addEventListener('input', e => {
   if (e.target && e.target.matches && e.target.matches('input[type=range]')) majRemplissage(e.target);
   const ids = {'r-taille':'v-taille','r-fond':'v-fond','r-voile':'v-voile',
                'r-fond-alpha':'v-fond-alpha','r-ombre':'v-ombre',
-               'r-ombre-durete':'v-ombre-durete','r-ombre-etale':'v-ombre-etale',
-               'r-ombre-decalage':'v-ombre-decalage','r-ombre-decalage-x':'v-ombre-decalage-x',
                'r-nuit-voile':'v-nuit-voile'};
   if (ids[e.target.id]){
     $(`#${ids[e.target.id]}`).textContent = e.target.value + ' %';
@@ -7171,8 +7604,13 @@ document.addEventListener('input', e => {
     appliquerTheme(lireTheme());
   }
   if (e.target.id === 'r-nuit-auto' || e.target.id === 'r-nuit-debut' || e.target.id === 'r-nuit-fin'
-      || e.target.id === 'r-noel'){
+      || e.target.id === 'r-noel' || e.target.id === 'r-matrix' || e.target.id === 'r-fond-theme'){
     BROUILLON.theme = lireTheme(); appliquerTheme(BROUILLON.theme);
+    if (e.target.id === 'r-nuit-auto') majNuitChamps();
+    if (e.target.id === 'r-fond-theme'){
+      majFondThemeUi(); majImageFondEtat();
+      $('#retour').textContent = 'image - Enregistrer pour appliquer';
+    }
   }
 });
 
@@ -7186,11 +7624,14 @@ function lireTheme(){
     fond_alpha: +$('#r-fond-alpha').value / 100,
     carte_couleur: $('#r-carte-couleur').value,
     image: BROUILLON?.theme?.image || '',
+    fond_theme: $('#r-fond-theme') ? $('#r-fond-theme').checked : true,
     ombre: +$('#r-ombre').value / 100,
-    ombre_durete: +$('#r-ombre-durete').value / 100,
-    ombre_etale: +$('#r-ombre-etale').value / 100,
-    ombre_decalage: +$('#r-ombre-decalage').value / 100,
-    ombre_decalage_x: +$('#r-ombre-decalage-x').value / 100,
+    // dureté, étalement et décalages n'ont plus de curseur : on garde ceux du profil
+    // (ou du thème en cours), seuls « Ombre des cartes » et le thème les changent
+    ombre_durete: (BROUILLON?.theme?.ombre_durete ?? ETAT?.profil?.theme?.ombre_durete ?? 0.4),
+    ombre_etale: (BROUILLON?.theme?.ombre_etale ?? ETAT?.profil?.theme?.ombre_etale ?? 0),
+    ombre_decalage: (BROUILLON?.theme?.ombre_decalage ?? ETAT?.profil?.theme?.ombre_decalage ?? 0.4),
+    ombre_decalage_x: (BROUILLON?.theme?.ombre_decalage_x ?? ETAT?.profil?.theme?.ombre_decalage_x ?? 0),
     voile: +$('#r-voile').value / 100,
     voile_couleur: $('#r-voile-couleur').value,
     nuit_auto: $('#r-nuit-auto').checked,
@@ -7199,9 +7640,11 @@ function lireTheme(){
     nuit_voile: +$('#r-nuit-voile').value / 100,
     bandeau: $('#r-bandeau') ? $('#r-bandeau').value : 'haut',
     noel: $('#r-noel').checked,
+    matrix: $('#r-matrix').checked,
     styles: BROUILLON?.theme?.styles || {},
     themes: BROUILLON?.theme?.themes || {},
     theme_actif: BROUILLON?.theme?.theme_actif || '',
+    socle: BROUILLON?.theme?.socle || {},
   };
 }
 
@@ -7256,18 +7699,20 @@ function estModifie(){
     nuit_auto: !!t.nuit_auto, nuit_debut: t.nuit_debut, nuit_fin: t.nuit_fin,
     nuit_voile: t.nuit_voile,
     bandeau: t.bandeau || 'haut',
-    noel: !!t.noel, styles: t.styles || {}, themes: t.themes || {}, theme_actif: t.theme_actif || '',
+    noel: !!t.noel, matrix: !!t.matrix, fond_theme: t.fond_theme !== false,
+    styles: t.styles || {}, themes: t.themes || {}, theme_actif: t.theme_actif || '',
+    socle: t.socle || {},
   });
   const maintenant = {pages: BROUILLON.pages, noms_pages: BROUILLON.noms_pages,
                       ordre_pages: BROUILLON.ordre_pages,
                       theme: theme(lireTheme()), plan: BROUILLON.plan,
                       cartes: BROUILLON.cartes, energie: BROUILLON.energie,
-                      enfants: BROUILLON.enfants};
+                      enfants: BROUILLON.enfants, ecran: BROUILLON.ecran || {}};
   const depart = {pages: ORIGINAL.pages, noms_pages: ORIGINAL.noms_pages,
                   ordre_pages: ORIGINAL.ordre_pages,
                   theme: theme(ORIGINAL.theme), plan: ORIGINAL.plan,
                   cartes: ORIGINAL.cartes, energie: ORIGINAL.energie,
-                  enfants: ORIGINAL.enfants};
+                  enfants: ORIGINAL.enfants, ecran: ORIGINAL.ecran || {}};
   return JSON.stringify(stable(maintenant)) !== JSON.stringify(stable(depart));
 }
 
@@ -7283,7 +7728,6 @@ function fermerSansDemander(){
   // positions/options abandonnées continuaient d'être lues dans BROUILLON.
   MODE_GRILLE = false;
   document.body.classList.remove('edition-grille');
-  const ge = document.getElementById('g-edit'); if (ge) ge.checked = false;
   MODE_PLAN = false;
   PLAN_ETAGE = null;
   document.body.classList.remove('edition-plan');
@@ -7586,8 +8030,8 @@ const LAYOUT_DEFAUT = {cols:[0.35, 0.65], rows:[0.25, 0.25, 0.25, 0.25], rows_dr
 const THEME_DEFAUT = {accent:'#5FD6C1', police:'Segoe UI', taille:1, fond:1,
   fond_couleur:'#121416', fond_alpha:1, carte_couleur:'#191C1F', image:'', ombre:0,
   ombre_durete:0.4, ombre_etale:0, ombre_decalage:0.4, ombre_decalage_x:0, voile:0, voile_couleur:'#000000',
-  bandeau:'haut', styles:{}, themes:{}, theme_actif:'',
-  nuit_auto:false, nuit_debut:'22:00', nuit_fin:'07:00', nuit_voile:0.5, noel:false};
+  bandeau:'haut', styles:{}, themes:{}, theme_actif:'', socle:{}, fond_theme:true,
+  nuit_auto:false, nuit_debut:'22:00', nuit_fin:'07:00', nuit_voile:0.5, noel:false, matrix:false};
 $('#btn-defaut').onclick = async () => {
   const ok = await demander("Réinitialiser l'apparence et le layout historique (les pages, le plan et les thèmes enregistrés sont conservés) ?");
   if (!ok) return;
@@ -7604,6 +8048,9 @@ $('#btn-defaut').onclick = async () => {
 document.querySelectorAll('.onglets button').forEach(b => b.onclick = () => {
   document.querySelectorAll('.onglets button').forEach(x => x.classList.toggle('on', x === b));
   document.querySelectorAll('.volet').forEach(v => v.classList.toggle('on', v.dataset.volet === b.dataset.onglet));
+  // chaque onglet repart du haut : le défilement du précédent ne suit pas
+  const corps = document.querySelector('#tiroir .corps');
+  if (corps) corps.scrollTop = 0;
   // dans Apparence on veut voir le panneau derrière : voile transparent
   $('#voile').classList.toggle('apercu', b.dataset.onglet === 'apparence');
 });
@@ -7662,6 +8109,7 @@ async function enregistrerProfil(){
     pages_supprimees: BROUILLON.pages_supprimees || [],
     energie: BROUILLON.energie,
     enfants: BROUILLON.enfants,
+    ecran: (document.getElementById('e-type') ? lireEcran() : (BROUILLON.ecran || {})),
   };
   try {
     const r = await fetch('/api/profil', {method:'POST', headers:{'Content-Type':'application/json'},
@@ -7741,6 +8189,31 @@ function rendreNavPages(){
   nav.innerHTML = pagesListe().map(p =>
     `<button data-page="${echapper(p)}" class="${p === PAGE_ACTIVE ? 'on' : ''}">${echapper(nomPage(p))}</button>`
   ).join('');
+  ajusterLargeurNav();
+}
+
+/* Tous les boutons de pages ont la largeur du plus large (mesuré en gras, comme la
+   page active). Recalculé au rendu de la liste, au redimensionnement et quand la
+   police arrive (les largeurs changent avec la police). */
+let NAV_LARGEUR_RAF = null;
+function ajusterLargeurNav(){
+  const nav = document.getElementById('nav-pages');
+  if (!nav) return;
+  const bs = [...nav.querySelectorAll('button[data-page]')];
+  nav.style.removeProperty('--nav-l');
+  if (bs.length < 2) return;
+  nav.classList.add('mesure');
+  let max = 0;
+  for (const b of bs) max = Math.max(max, b.getBoundingClientRect().width);
+  nav.classList.remove('mesure');
+  if (max > 0) nav.style.setProperty('--nav-l', Math.ceil(max) + 'px');
+}
+window.addEventListener('resize', () => {
+  if (NAV_LARGEUR_RAF) cancelAnimationFrame(NAV_LARGEUR_RAF);
+  NAV_LARGEUR_RAF = requestAnimationFrame(() => { NAV_LARGEUR_RAF = null; ajusterLargeurNav(); });
+});
+if (document.fonts && document.fonts.ready){
+  document.fonts.ready.then(() => ajusterLargeurNav()).catch(() => {});
 }
 function afficherPage(nom){
   if (!pagesListe().includes(nom)) nom = 'dashboard';
@@ -7759,8 +8232,6 @@ function afficherPage(nom){
   }
   if (types.some(t => ['semaine', 'ecole_page', 'devoirs_page'].includes(t))) chargerAgenda(true);
   if (types.some(t => t.startsWith('cam:'))) demarrerCameras();
-  const edit = document.getElementById('g-edit');
-  if (edit) edit.checked = MODE_GRILLE;
   appliquerNomsPages();
   if (BROUILLON) {
     rendrePagesListe();
@@ -8372,6 +8843,7 @@ async function charger(leger = false){
     const revenu = SERVEUR_KO;
     SERVEUR_KO = false;
     appliquer(j);
+    if (typeof veilleArmer === 'function') veilleArmer();
     // Le HTTP répond : le flux n'est pas forcément mort. On repousse
     // l'échéance du garde-fou SSE, sans effacer un vrai FLUX_KO (onopen le fera).
     DERNIER_MESSAGE = Date.now();
@@ -8513,8 +8985,600 @@ NEIGE = (function creerNeige(){
 
   return { appliquer(voulu){ voulu ? demarrer() : arreter(); } };
 })();
-neigeAppliquer(!!(THEME_COURANT && THEME_COURANT.noel));
 
+/* ---------------- pluie Matrix : colonnes de caractères ---------------- */
+PLUIE = (function creerPluie(){
+  const cv = document.getElementById('pluie');
+  if (!cv) return null;
+  const ctx = cv.getContext('2d');
+  const reduit = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const CARACTERES = 'アカサタナハマヤラワガザダバパイキシチニヒミリギジビピウクスツヌフムユルグズヅブプエケセテネヘメレゲゼデベペオコソトノホモヨロゴゾドボポ0123456789ABCDEFXYZ<>*+=%$#@!?';
+  let cols = [], raf = null, actif = false, L = 0, H = 0, dernier = 0, taille = 16, couleur = '#39FF6A';
+
+  function dimensionner(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    L = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.round(L * dpr); cv.height = Math.round(H * dpr);
+    cv.style.width = L + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    taille = L < 600 ? 14 : 16;
+    const pas = taille * 0.92;
+    const n = Math.max(8, Math.ceil(L / pas));
+    cols = [];
+    for (let i = 0; i < n; i++) cols.push({ x: i * pas + 2, y: -Math.random() * H * 0.8,
+      v: 55 + Math.random() * 115, cellule: null, creux: Math.random() < 0.12 });
+  }
+  function glyphe(){ return CARACTERES[Math.floor(Math.random() * CARACTERES.length)]; }
+  function police(){ ctx.font = taille + 'px "Share Tech Mono", "Matrix Kana", "Courier New", monospace'; ctx.textBaseline = 'top'; }
+
+  function imageFixe(){
+    ctx.clearRect(0, 0, L, H); police();
+    for (const c of cols){
+      const k = 3 + Math.floor(c.v % 5);
+      for (let j = 0; j < k; j++){
+        const y = c.y + j * taille * 1.05;
+        if (y < 0 || y > H) continue;
+        ctx.globalAlpha = j === k - 1 ? 0.9 : 0.18 + j * 0.08;
+        ctx.fillStyle = j === k - 1 ? '#E9FFE9' : couleur;
+        ctx.fillText(glyphe(), c.x, y);
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  function boucle(t){
+    if (!actif) return;
+    const dt = Math.min(0.05, (dernier ? t - dernier : 16) / 1000);
+    dernier = t;
+    // effacement progressif en conservant la transparence du calque
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,0.11)';
+    ctx.fillRect(0, 0, L, H);
+    ctx.globalCompositeOperation = 'source-over';
+    police();
+    const pas = taille * 1.05;
+    for (const c of cols){
+      c.y += c.v * dt;
+      if (c.y > H + pas * 2){
+        c.y = -taille * (2 + Math.random() * 18);
+        c.v = 55 + Math.random() * 115; c.cellule = null; c.creux = Math.random() < 0.12;
+      }
+      const cellule = Math.floor(c.y / pas);
+      if (cellule !== c.cellule){
+        c.cellule = cellule;
+        const y = cellule * pas;
+        if (!c.creux){
+          ctx.shadowColor = couleur; ctx.shadowBlur = 7;
+          ctx.globalAlpha = 0.95; ctx.fillStyle = '#E9FFE9';
+          ctx.fillText(glyphe(), c.x, y);
+          ctx.shadowBlur = 0;
+          ctx.fillStyle = couleur;
+          ctx.globalAlpha = 0.55; ctx.fillText(glyphe(), c.x, y - pas);
+          ctx.globalAlpha = 0.30; ctx.fillText(glyphe(), c.x, y - 2 * pas);
+          ctx.globalAlpha = 1;
+        }
+      }
+    }
+    raf = requestAnimationFrame(boucle);
+  }
+
+  function demarrer(){
+    if (actif){ if (reduit) imageFixe(); return; }
+    actif = true; dernier = 0;
+    cv.hidden = false;
+    dimensionner();
+    if (reduit){ imageFixe(); return; }
+    ctx.clearRect(0, 0, L, H);
+    raf = requestAnimationFrame(boucle);
+  }
+
+  function arreter(){
+    actif = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = null;
+    ctx.clearRect(0, 0, L, H);
+    cv.hidden = true;
+  }
+
+  window.addEventListener('resize', () => { if (actif){ dimensionner(); if (reduit) imageFixe(); } });
+  document.addEventListener('visibilitychange', () => {
+    if (!actif || reduit) return;
+    if (document.hidden){ if (raf) cancelAnimationFrame(raf); raf = null; }
+    else { dernier = 0; raf = requestAnimationFrame(boucle); }
+  });
+
+  return { appliquer(voulu, col){
+    if (col) couleur = col;
+    if (!voulu){ arreter(); return; }
+    if (actif) return;                   // déjà en route
+    demarrer();                          // pas de délai : la pluie tombe tout de suite
+  } };
+})();
+
+neigeAppliquer(!!(THEME_COURANT && THEME_COURANT.noel));
+pluieAppliquer(!!(THEME_COURANT && THEME_COURANT.matrix), (THEME_COURANT && THEME_COURANT.accent) || '#39FF6A');
+
+
+/* ============================================================
+   Écrans de veille (Matrix, horloge + consommation, cadre photo)
+   ============================================================ */
+const ECRAN_DEFAUT = {type:'aucun', delai:120, photos_dossier:'', photos_duree:12, photos_transition:1.6, photos_aleatoire:true, photos_cadrage:'ajuster'};
+const VEILLE_MIN_ACTIVITE = 800;
+
+/* --- pluie Matrix de l'écran de veille : plein écran, plus dense, tête lumineuse --- */
+if (document.fonts && document.fonts.load){ try { document.fonts.load('16px "Matrix Kana"'); } catch(_){} }
+function eclaircirCouleur(c, part){
+  const m = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(String(c || '').trim());
+  if (!m) return '#ffffff';
+  let h = m[1];
+  if (h.length === 3) h = h.split('').map(x => x + x).join('');
+  const n = parseInt(h, 16);
+  const mix = v => Math.round(v + (255 - v) * part).toString(16).padStart(2, '0');
+  return '#' + mix((n >> 16) & 255) + mix((n >> 8) & 255) + mix(n & 255);
+}
+
+const VEILLE_MATRICE = (function(){
+  const cv = document.getElementById('veille-canvas');
+  if (!cv) return {demarrer(){}, arreter(){}};
+  const ctx = cv.getContext('2d');
+  const CAR = 'アカサタナハマヤラワガザダバパイキシチニヒミリギジビピウクスツヌフムユルグズヅブプエケセテネヘメレゲゼデベペオコソトノホモヨロゴゾドボポ0123456789ABCDEFXYZ<>*+=%$#@!?';
+  let cols = [], raf = null, actif = false, L = 0, H = 0, dernier = 0, taille = 16, pas = 17;
+  let teinte = '#39FF6A', tete = '#EAFFEA';   // pluie verte classique, ou couleur du thème (Matrix accent)
+  const reduit = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  function dimensionner(){
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    L = window.innerWidth; H = window.innerHeight;
+    cv.width = Math.max(1, Math.round(L * dpr)); cv.height = Math.max(1, Math.round(H * dpr));
+    cv.style.width = L + 'px'; cv.style.height = H + 'px';
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    taille = L < 600 ? 14 : (L < 1000 ? 16 : 18);
+    pas = taille * 0.96;
+    const n = Math.max(12, Math.floor(L / pas));
+    cols = [];
+    for (let i = 0; i < n; i++) cols.push({x: Math.round(i * pas + (L - n * pas) / 2), y: -Math.random() * H, v: 85 + Math.random() * 230, creux: Math.random() < 0.1, cellule: null});
+  }
+  function glyphe(){ return CAR[Math.floor(Math.random() * CAR.length)]; }
+  function police(){ ctx.font = taille + 'px "Share Tech Mono", "Matrix Kana", monospace'; ctx.textBaseline = 'top'; }
+  function imageFixe(){
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, L, H);
+    police();
+    for (const c of cols){
+      ctx.fillStyle = teinte;
+      for (let j = 0; j < 10; j++){ ctx.globalAlpha = 0.25 + Math.random() * 0.7; ctx.fillText(glyphe(), c.x, c.y + j * pas); }
+    }
+    ctx.globalAlpha = 1;
+  }
+  function boucle(t){
+    if (!actif) return;
+    const dt = Math.min(0.05, (dernier ? t - dernier : 16) / 1000); dernier = t;
+    ctx.shadowBlur = 0;
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.fillStyle = 'rgba(0,0,0,0.075)';
+    ctx.fillRect(0, 0, L, H);
+    ctx.globalCompositeOperation = 'source-over';
+    police();
+    for (const c of cols){
+      c.y += c.v * dt;
+      if (c.y > H + pas * 2){ c.y = -Math.random() * H * 0.6 - taille * 2; c.v = 85 + Math.random() * 230; c.cellule = null; c.creux = Math.random() < 0.1; continue; }
+      const cellule = Math.floor(c.y / pas);
+      if (cellule !== c.cellule){
+        c.cellule = cellule;
+        if (c.creux) continue;
+        const y = cellule * pas;
+        ctx.shadowColor = teinte; ctx.shadowBlur = 9;
+        ctx.fillStyle = tete; ctx.globalAlpha = 1;
+        ctx.fillText(glyphe(), c.x, y);
+        ctx.shadowBlur = 0; ctx.fillStyle = teinte;
+        ctx.globalAlpha = 0.6; ctx.fillText(glyphe(), c.x, y - pas);
+        ctx.globalAlpha = 0.32; ctx.fillText(glyphe(), c.x, y - 2 * pas);
+        ctx.globalAlpha = 1;
+      }
+    }
+    raf = requestAnimationFrame(boucle);
+  }
+  function demarrer(couleur){
+    const c = String(couleur || '').trim();
+    if (/^#([0-9a-f]{3}|[0-9a-f]{6})$/i.test(c)){
+      teinte = c; tete = eclaircirCouleur(c, 0.72);
+    } else {
+      teinte = '#39FF6A'; tete = '#EAFFEA';
+    }
+    cv.hidden = false;
+    actif = true; dernier = 0;
+    dimensionner();
+    ctx.fillStyle = '#000'; ctx.fillRect(0, 0, L, H);
+    if (reduit()){ imageFixe(); return; }
+    raf = requestAnimationFrame(boucle);
+  }
+  function arreter(){
+    actif = false;
+    if (raf) cancelAnimationFrame(raf);
+    raf = null;
+    ctx.clearRect(0, 0, L, H);
+    cv.hidden = true;
+  }
+  window.addEventListener('resize', () => { if (actif && !reduit()) dimensionner(); });
+  document.addEventListener('visibilitychange', () => {
+    if (!actif || reduit()) return;
+    if (document.hidden){ if (raf) cancelAnimationFrame(raf); raf = null; }
+    else if (!raf){ dernier = 0; raf = requestAnimationFrame(boucle); }
+  });
+  return {demarrer, arreter};
+})();
+
+const VEILLE = {actif:false, type:null, minuterie:null, horloge:null, photoEtat:null, derniere:0};
+
+function ecranConfig(){
+  const tiroir = document.getElementById('tiroir');
+  const ouvert = !!(tiroir && tiroir.classList.contains('on'));
+  const base = (typeof ETAT !== 'undefined' && ETAT && ETAT.profil && ETAT.profil.ecran) || {};
+  const brouil = (ouvert && typeof BROUILLON !== 'undefined' && BROUILLON && BROUILLON.ecran) || null;
+  return Object.assign({}, ECRAN_DEFAUT, base, brouil || {});
+}
+function veillePeutDemarrer(){
+  if (document.hidden) return false;
+  if (document.querySelector('.dialogue.on')) return false;
+  const t = document.getElementById('tiroir');
+  if (t && t.classList.contains('on') && !t.classList.contains('escamote')) return false;
+  if (document.body.classList.contains('edition-plan') || document.body.classList.contains('edition-carte') || document.body.classList.contains('edition-grille')) return false;
+  return true;
+}
+function veilleArmer(){
+  if (typeof VEILLE === 'undefined') return;
+  if (VEILLE.minuterie){ clearTimeout(VEILLE.minuterie); VEILLE.minuterie = null; }
+  if (VEILLE.actif) return;
+  const c = ecranConfig();
+  if (!c.type || c.type === 'aucun') return;
+  const delai = Math.max(5, Math.min(7200, Number(c.delai) || 120)) * 1000;
+  VEILLE.minuterie = setTimeout(() => {
+    VEILLE.minuterie = null;
+    if (veillePeutDemarrer()) veilleLancer(ecranConfig().type); else veilleArmer();
+  }, delai);
+}
+function veilleMessage(texte){
+  const el = document.querySelector('#veille .v-message');
+  if (!el) return;
+  el.hidden = !texte;
+  el.textContent = texte || '';
+}
+function veilleHorlogeDemarrer(){
+  document.querySelector('#veille .v-horloge').hidden = false;
+  const maj = () => {
+    const d = new Date();
+    document.getElementById('v-heure').textContent = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+    try {
+      document.getElementById('v-date').textContent = new Intl.DateTimeFormat('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).format(d);
+    } catch(_){ document.getElementById('v-date').textContent = d.toLocaleDateString(); }
+    const el = document.getElementById('v-conso');
+    const live = (typeof ETAT !== 'undefined' && ETAT && ETAT.energie_live) || {};
+    const num = v => { if (v === null || v === undefined || v === '') return null; const n = Number(String(v).replace(',', '.')); return Number.isFinite(n) ? n : null; };
+    const w = num(live.w);
+    el.textContent = '';
+    if (w === null){ el.hidden = true; return; }
+    el.hidden = false;
+    const b = document.createElement('b'); b.textContent = Math.round(w).toLocaleString('fr-FR') + ' W';
+    el.appendChild(b);
+    const sol = num(live.solaire);
+    if (sol !== null){ const sm = document.createElement('small'); sm.textContent = 'solaire ' + Math.round(sol).toLocaleString('fr-FR') + ' W'; el.appendChild(sm); }
+  };
+  maj();
+  VEILLE.horloge = setInterval(maj, 1000);
+}
+function veillePhotosDemarrer(c){
+  document.querySelector('#veille .v-photos').hidden = false;
+  const imgs = [document.getElementById('v-photo-a'), document.getElementById('v-photo-b')];
+  imgs.forEach(el => { el.classList.remove('on', 'v-zoom', 'cover'); el.removeAttribute('src'); });
+  const fons = [document.getElementById('v-fond-a'), document.getElementById('v-fond-b')];
+  fons.forEach(f => { if (f){ f.classList.remove('on'); f.style.backgroundImage = ''; } });
+  const duree = Math.max(3, Number(c.photos_duree) || 12);
+  const trans = Math.max(0, Math.min(10, Number(c.photos_transition)));
+  const cadrage = ['remplir', 'flou'].includes(c.photos_cadrage) ? c.photos_cadrage : 'ajuster';
+  VEILLE.photoEtat = {imgs, fons, cadrage, duree, trans, liste: [], i: 0, courant: 0, minuterie: null};
+  veilleMessage('Chargement des photos…');
+  fetch('/api/ecran/photos', {cache: 'no-store'}).then(r => r.json()).then(j => {
+    if (!VEILLE.actif || VEILLE.type !== 'photos') return;
+    const st = VEILLE.photoEtat;
+    if (!j || !j.trouve){
+      veilleMessage(j && j.dossier ? 'Dossier introuvable ou illisible : ' + j.dossier : 'Aucun dossier de photos configuré (Réglages → Apparence → Écran de veille).');
+      return;
+    }
+    const liste = Array.isArray(j.photos) ? j.photos.slice() : [];
+    if (!liste.length){ veilleMessage('Aucune photo dans ' + j.dossier); return; }
+    if (c.photos_aleatoire){
+      for (let k = liste.length - 1; k > 0; k--){ const r = Math.floor(Math.random() * (k + 1)); const t = liste[k]; liste[k] = liste[r]; liste[r] = t; }
+    }
+    st.liste = liste;
+    veilleMessage('');
+    veillePhotoSuivante();
+  }).catch(() => { if (VEILLE.actif) veilleMessage('Serveur injoignable'); });
+}
+function veillePhotoSuivante(){
+  const st = VEILLE.photoEtat;
+  if (!VEILLE.actif || VEILLE.type !== 'photos' || !st || !st.liste.length) return;
+  const nom = st.liste[st.i % st.liste.length]; st.i++;
+  const suivant = st.imgs[1 - st.courant];
+  const avant = st.imgs[st.courant];
+  suivant.onload = () => {
+    if (!VEILLE.actif || VEILLE.type !== 'photos') return;
+    // Cadrage : « remplir » → cover si la photo a le même sens que l'écran (paysage sur écran
+    // paysage, portrait sur écran portrait), sinon photo entière + côtés flous ; « flou » →
+    // toujours la photo entière (côtés flous) quel que soit le format (4:3, 5:7, écran portrait…).
+    const memeSens = (suivant.naturalWidth >= suivant.naturalHeight) === (window.innerWidth >= window.innerHeight);
+    const cover = st.cadrage === 'remplir' && memeSens;
+    const avecFond = st.cadrage === 'flou' || (st.cadrage === 'remplir' && !memeSens);
+    suivant.classList.toggle('cover', cover);
+    suivant.style.setProperty('--v-transition', st.trans + 's');
+    suivant.style.setProperty('--v-duree', (st.duree + st.trans) + 's');
+    const fondSuivant = st.fons && st.fons[1 - st.courant];
+    const fondAvant = st.fons && st.fons[st.courant];
+    if (avecFond && fondSuivant){
+      fondSuivant.style.backgroundImage = 'url("' + suivant.getAttribute('src') + '")';
+      fondSuivant.style.setProperty('--v-transition', st.trans + 's');
+      fondSuivant.classList.remove('on');
+      void fondSuivant.offsetWidth;
+      fondSuivant.classList.add('on');
+      if (fondAvant) fondAvant.classList.remove('on');
+    } else if (st.fons){
+      st.fons.forEach(f => { if (f) f.classList.remove('on'); });
+    }
+    suivant.classList.remove('v-zoom');
+    void suivant.offsetWidth;
+    suivant.classList.add('on', 'v-zoom');
+    avant.classList.remove('on');
+    st.courant = 1 - st.courant;
+    st.minuterie = setTimeout(veillePhotoSuivante, Math.round(st.duree * 1000));
+  };
+  suivant.onerror = () => {
+    if (!VEILLE.actif || VEILLE.type !== 'photos') return;
+    st.minuterie = setTimeout(veillePhotoSuivante, 800);
+  };
+  suivant.src = '/api/ecran/photo?nom=' + encodeURIComponent(nom) + '&n=' + st.i;
+}
+function veilleLancer(type){
+  if (!type || type === 'aucun') type = 'horloge';
+  const c = ecranConfig();
+  if (VEILLE.minuterie){ clearTimeout(VEILLE.minuterie); VEILLE.minuterie = null; }
+  VEILLE.actif = true; VEILLE.type = type;
+  const v = document.getElementById('veille');
+  v.classList.add('on'); v.setAttribute('aria-hidden', 'false');
+  document.getElementById('veille-canvas').hidden = true;
+  document.querySelector('#veille .v-scan').hidden = true;
+  document.querySelector('#veille .v-horloge').hidden = true;
+  document.querySelector('#veille .v-photos').hidden = true;
+  veilleMessage('');
+  if (type === 'matrix' || type === 'matrix_accent'){
+    document.querySelector('#veille .v-scan').hidden = false;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim();
+    VEILLE_MATRICE.demarrer(type === 'matrix_accent' ? (accent || '#39FF6A') : '#39FF6A');
+  }
+  else if (type === 'horloge') veilleHorlogeDemarrer();
+  else if (type === 'photos') veillePhotosDemarrer(c);
+}
+function veiller(){
+  if (!VEILLE.actif) return;
+  VEILLE.actif = false; VEILLE.type = null;
+  if (VEILLE.horloge){ clearInterval(VEILLE.horloge); VEILLE.horloge = null; }
+  if (VEILLE.photoEtat && VEILLE.photoEtat.minuterie){ clearTimeout(VEILLE.photoEtat.minuterie); VEILLE.photoEtat.minuterie = null; }
+  VEILLE.photoEtat = null;
+  VEILLE_MATRICE.arreter();
+  const v = document.getElementById('veille');
+  v.classList.remove('on'); v.setAttribute('aria-hidden', 'true');
+  document.querySelector('#veille .v-horloge').hidden = true;
+  document.querySelector('#veille .v-photos').hidden = true;
+  document.querySelectorAll('#veille .v-photo').forEach(el => { el.classList.remove('on', 'v-zoom'); el.removeAttribute('src'); });
+  veilleMessage('');
+  veilleArmer();
+}
+document.getElementById('veille').addEventListener('pointerdown', e => { if (VEILLE.actif){ e.preventDefault(); e.stopPropagation(); veiller(); } }, true);
+document.addEventListener('keydown', e => { if (VEILLE.actif){ e.preventDefault(); e.stopPropagation(); veiller(); } }, true);
+['pointerdown','pointermove','keydown','wheel','touchstart'].forEach(ev => document.addEventListener(ev, () => {
+  if (VEILLE.actif) return;
+  const t = Date.now();
+  if (t - VEILLE.derniere < VEILLE_MIN_ACTIVITE) return;
+  VEILLE.derniere = t;
+  veilleArmer();
+}, {passive: true}));
+
+/* --- réglages de l'écran de veille --- */
+async function ePhotosRafraichir(){
+  const grille = document.getElementById('e-photos-grille');
+  const nb = document.getElementById('e-photos-nb');
+  if (!grille || !nb) return;
+  try {
+    const rep = await fetch('/api/ecran/photos', {cache: 'no-store'});
+    if (!rep.ok) return;
+    const j = await rep.json();
+    const gere = String(j.gere || '');
+    const photos = Array.isArray(j.photos_gere) ? j.photos_gere : [];
+    nb.textContent = String(photos.length);
+    grille.textContent = '';
+    const vide = document.getElementById('e-photos-vide');
+    if (vide) vide.hidden = photos.length > 0;
+    const max = 240;
+    photos.slice(0, max).forEach(nom => {
+      const carte = document.createElement('div'); carte.className = 'e-photo-carte';
+      const img = document.createElement('img');
+      img.loading = 'lazy'; img.alt = nom; img.decoding = 'async';
+      img.src = '/api/ecran/photo?gere=1&nom=' + encodeURIComponent(nom);
+      const sp = document.createElement('span'); sp.className = 'nom'; sp.textContent = nom; sp.title = nom;
+      const b = document.createElement('button'); b.type = 'button'; b.textContent = 'Retirer';
+      b.onclick = async () => {
+        if (b.dataset.conf !== '1'){
+          b.dataset.conf = '1'; b.textContent = 'Confirmer ?';
+          setTimeout(() => { if (b.isConnected){ b.dataset.conf = ''; b.textContent = 'Retirer'; } }, 3000);
+          return;
+        }
+        b.disabled = true;
+        const etat = document.getElementById('e-photos-dlg-etat');
+        try {
+          const r = await fetch('/api/ecran/photos/supprimer', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({nom})});
+          const res = await r.json().catch(() => ({}));
+          if (!r.ok || !res.ok){
+            if (etat){ etat.hidden = false; etat.textContent = (res && res.erreur) || 'Suppression impossible.'; }
+            b.disabled = false; b.dataset.conf = ''; b.textContent = 'Retirer';
+            return;
+          }
+        } catch(_){ b.disabled = false; b.dataset.conf = ''; b.textContent = 'Retirer'; return; }
+        if (etat){ etat.hidden = false; etat.textContent = '« ' + nom + ' » retirée.'; }
+        carte.remove();
+        ePhotosRafraichir();
+      };
+      carte.appendChild(img); carte.appendChild(sp); carte.appendChild(b);
+      grille.appendChild(carte);
+    });
+    if (photos.length > max){
+      const p = document.createElement('div'); p.className = 'e-photos-plus';
+      p.textContent = '… et ' + (photos.length - max) + ' autres photos dans le dossier.';
+      grille.appendChild(p);
+    }
+    const avert = document.getElementById('e-photos-avert');
+    if (avert){
+      const dossier = String((BROUILLON && BROUILLON.ecran && BROUILLON.ecran.photos_dossier) || '').trim().replace(/\/+$/, '');
+      const gereNorm = gere.replace(/\/+$/, '');
+      if (dossier && gereNorm && dossier !== gereNorm){
+        avert.hidden = false;
+        avert.textContent = 'Le dossier configuré est « ' + dossier + ' » : le cadre photo lit ce dossier-là, pas les photos envoyées ici. Vide le champ « Dossier des photos » pour utiliser les photos envoyées.';
+      } else {
+        avert.hidden = true;
+        avert.textContent = '';
+      }
+    }
+  } catch(_){}
+}
+function ouvrirPhotos(){
+  const dlg = document.getElementById('e-photos-dlg');
+  if (!dlg) return;
+  const etat = document.getElementById('e-photos-dlg-etat');
+  if (etat) etat.hidden = true;
+  dlg.classList.add('on');
+  document.getElementById('e-photos-dlg-fermer').focus();
+  ePhotosRafraichir();
+}
+(function brancherGestionPhotos(){
+  const gerer = document.getElementById('e-photos-gerer');
+  const dlg = document.getElementById('e-photos-dlg');
+  const fermer = document.getElementById('e-photos-dlg-fermer');
+  if (!gerer || !dlg || !fermer) return;
+  gerer.addEventListener('click', ouvrirPhotos);
+  fermer.addEventListener('click', () => dlg.classList.remove('on'));
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.classList.remove('on'); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && dlg.classList.contains('on')) dlg.classList.remove('on'); });
+})();
+
+async function ePhotosEnvoyer(fichiers){
+  const etat = document.getElementById('e-photos-envoi');
+  const bouton = document.getElementById('e-photos-ajouter');
+  if (!fichiers || !fichiers.length) return;
+  if (bouton) bouton.disabled = true;
+  let ok = 0, erreurs = 0, dernierMotif = '', dossier = '';
+  for (let i = 0; i < fichiers.length; i++){
+    const f = fichiers[i];
+    if (etat){ etat.hidden = false; etat.textContent = 'Envoi ' + (i + 1) + ' / ' + fichiers.length + ' : ' + f.name + '…'; }
+    try {
+      const r = await fetch('/api/ecran/photos/envoyer?nom=' + encodeURIComponent(f.name), {
+        method: 'POST',
+        headers: {'Content-Type': f.type || 'application/octet-stream'},
+        body: f,
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok){ ok++; if (j.dossier) dossier = j.dossier; }
+      else { erreurs++; dernierMotif = (j && j.erreur) || ('erreur ' + r.status); }
+    } catch(_){ erreurs++; dernierMotif = 'serveur injoignable'; }
+  }
+  if (etat){
+    etat.hidden = false;
+    etat.textContent = ok + ' photo' + (ok > 1 ? 's' : '') + ' envoyée' + (ok > 1 ? 's' : '')
+      + (erreurs ? ' · ' + erreurs + ' refusée' + (erreurs > 1 ? 's' : '') + (dernierMotif ? ' (' + dernierMotif + ')' : '') : '') + '.';
+  }
+  if (dossier && BROUILLON){
+    const champ = document.getElementById('e-photos-dossier');
+    if (champ && !String(champ.value || '').trim()){
+      champ.value = dossier;
+      BROUILLON.ecran = lireEcran();
+      const r = document.getElementById('retour'); if (r) r.textContent = 'écran de veille - Enregistrer pour appliquer';
+    }
+  }
+  if (bouton) bouton.disabled = false;
+  ePhotosRafraichir();
+}
+(function brancherPhotos(){
+  const bouton = document.getElementById('e-photos-ajouter');
+  const champ = document.getElementById('e-photos-fichiers');
+  if (!bouton || !champ) return;
+  bouton.addEventListener('click', () => champ.click());
+  champ.addEventListener('change', () => {
+    const fichiers = Array.prototype.slice.call(champ.files || []);
+    champ.value = '';
+    ePhotosEnvoyer(fichiers);
+  });
+})();
+
+function majNuitChamps(){
+  const c = document.getElementById('r-nuit-auto');
+  const b = document.getElementById('nuit-auto-bloc');
+  if (c && b) b.hidden = !c.checked;
+}
+
+function majEcranChamps(){
+  const sel = document.getElementById('e-type');
+  const bloc = document.getElementById('e-photos-bloc');
+  if (sel && bloc) bloc.hidden = sel.value !== 'photos';
+}
+
+function rendreEcran(){
+  if (!BROUILLON) return;
+  const e = Object.assign({}, ECRAN_DEFAUT, BROUILLON.ecran || {});
+  const set = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+  set('e-type', (e.type && ['matrix','matrix_accent','horloge','photos'].includes(e.type)) ? e.type : 'aucun');
+  set('e-delai', e.delai ?? 120);
+  set('e-photos-dossier', e.photos_dossier || '');
+  set('e-photos-duree', e.photos_duree ?? 12);
+  set('e-photos-transition', e.photos_transition ?? 1.6);
+  const c = document.getElementById('e-photos-aleatoire'); if (c) c.checked = !!e.photos_aleatoire;
+  set('e-photos-cadrage', (e.photos_cadrage === 'remplir' || e.photos_cadrage === 'flou') ? e.photos_cadrage : 'ajuster');
+  majEcranChamps();
+  if (typeof ePhotosRafraichir === 'function') ePhotosRafraichir();
+}
+function lireEcran(){
+  const val = (id, def) => { const el = document.getElementById(id); return el ? el.value : def; };
+  const num = (id, def, min, max) => { const n = Number(String(val(id, def)).replace(',', '.')); return Number.isFinite(n) ? Math.max(min, Math.min(max, n)) : def; };
+  const chk = document.getElementById('e-photos-aleatoire');
+  const cadrage = document.getElementById('e-photos-cadrage');
+  return {
+    type: String(val('e-type', 'aucun') || 'aucun'),
+    delai: Math.round(num('e-delai', 120, 5, 7200)),
+    photos_dossier: String(val('e-photos-dossier', '') || '').trim().slice(0, 500),
+    photos_duree: Math.round(num('e-photos-duree', 12, 3, 600) * 10) / 10,
+    photos_transition: Math.round(num('e-photos-transition', 1.6, 0, 10) * 10) / 10,
+    photos_aleatoire: chk ? !!chk.checked : true,
+    photos_cadrage: (cadrage && ['ajuster', 'remplir', 'flou'].includes(cadrage.value)) ? cadrage.value : 'ajuster',
+  };
+}
+document.addEventListener('input', e => {
+  if (!BROUILLON || !e.target) return;
+  if (['e-type','e-delai','e-photos-dossier','e-photos-duree','e-photos-transition','e-photos-cadrage'].includes(e.target.id)){
+    BROUILLON.ecran = lireEcran();
+    const r = document.getElementById('retour'); if (r) r.textContent = 'écran de veille - Enregistrer pour appliquer';
+  }
+});
+document.addEventListener('change', e => {
+  if (!BROUILLON || !e.target) return;
+  if (e.target.id === 'e-photos-aleatoire' || e.target.id === 'e-type'){
+    BROUILLON.ecran = lireEcran();
+    majEcranChamps();
+    if (e.target.id === 'e-type'){
+      const r = document.getElementById('retour'); if (r) r.textContent = 'écran de veille - Enregistrer pour appliquer';
+    }
+  }
+});
+const boutonTester = document.getElementById('e-tester');
+if (boutonTester) boutonTester.onclick = () => {
+  if (BROUILLON) BROUILLON.ecran = lireEcran();
+  const c = ecranConfig();
+  veilleLancer((c.type && c.type !== 'aucun') ? c.type : 'horloge');
+};
+
+veilleArmer();
 connecterFlux();
 charger();
 
@@ -8616,8 +9680,23 @@ function paveMode(el){
   const ph = el.placeholder || '';
   if (/^\d{1,2}:\d{2}$/.test(v) || /^\d{1,2}:\d{2}$/.test(ph) || el.maxLength === 5) return {type: 'heure'};
   const m = /step="([0-9.]+)"/.exec(el.outerHTML);
-  const dec = m ? ((m[1].split('.')[1] || '').length) : 0;
-  return dec > 0 ? {type: 'decimal', dec} : {type: 'entier'};
+  const decPas = m ? ((m[1].split('.')[1] || '').length) : 0;
+  if (decPas <= 0) return {type: 'entier'};
+  // la valeur en place peut avoir plus de décimales que le pas (prix d'injection
+  // 0,13431 € pour un pas de 0,001) : le pavé garde la même précision qu'elle,
+  // sinon il afficherait une autre grandeur que la case (013,431 au lieu de 0,13431).
+  const dv = /\.(\d+)$/.exec(v.replace(',', '.'));
+  return {type: 'decimal', dec: Math.max(decPas, dv ? dv[1].length : 0)};
+}
+
+// valeur en place → chiffres du pavé, complétés à `dec` décimales par la droite
+// (« 1.5 » avec 3 décimales → « 1500 » → 1,500 ; « 0.13431 » → « 013431 »)
+function paveChiffres(valeur, dec){
+  const v = String(valeur || '').trim().replace(',', '.').replace(/[^0-9.]/g, '');
+  if (!v) return '';
+  const [ent, fra = ''] = v.split('.');
+  if (fra.length > dec) return ((ent === '0' ? '' : ent) + fra);
+  return ent + (fra + '0'.repeat(dec)).slice(0, dec);
 }
 
 function paveFormate(brut){
@@ -8630,6 +9709,9 @@ function paveFormate(brut){
     return d.slice(0, 2) + ':' + d.slice(2);
   }
   if (mode.type === 'decimal'){
+    // un zéro tapé en tête (« 013431 ») = tout ce qui suit est la partie décimale,
+    // autant de décimales que tapé : 0,13431
+    if (brut.length > 1 && brut[0] === '0') return '0,' + brut.slice(1);
     const d = brut.padStart(mode.dec + 1, '0');
     return d.slice(0, d.length - mode.dec) + ',' + d.slice(d.length - mode.dec);
   }
@@ -8655,8 +9737,10 @@ function paveAfficher(){
   if (!PAVE_TXT){
     // rien de tapé : on montre la valeur en place, en gris clair
     box.classList.add('vide');
-    box.innerHTML = echapper(paveFormate((PAVE_CIBLE.value || '').replace(/[^0-9]/g, '')) || '0')
-      + '<small>tape pour remplacer</small>';
+    const brut = PAVE_MODE.type === 'decimal'
+      ? paveChiffres(PAVE_CIBLE.value, PAVE_MODE.dec)
+      : (PAVE_CIBLE.value || '').replace(/[^0-9]/g, '');
+    box.innerHTML = echapper(paveFormate(brut) || '0');
     return;
   }
   box.classList.remove('vide');
@@ -8702,8 +9786,21 @@ function paveTouche(t){
 }
 
 document.addEventListener('pointerdown', e => {
-  if (!clavierDispo()) return;
+  const pave = document.getElementById('pave');
   const el = e.target.closest('input');
+  if (PAVE_CIBLE && pave && !pave.hidden){
+    if (e.target.closest('#pave')) return;              // dans le clavier
+    if (el === PAVE_CIBLE){ e.preventDefault(); return; }   // dans la case en cours : on garde la saisie
+    paveFermer();                                       // clic n'importe où ailleurs : on retire le pavé
+    if (!(clavierDispo() && paveNombre(el))){
+      if (champSaisie(el)) return;   // un autre champ de texte : il prend le focus normalement
+      // et ce clic ne fait rien de plus : le tiroir des réglages reste ouvert
+      CLIC_AVALE = true;
+      e.preventDefault();
+      return;
+    }
+  }
+  if (!clavierDispo()) return;
   if (!paveNombre(el)) return;
   e.preventDefault();          // pas de clavier système, donc pas de champ masqué
   el.blur();

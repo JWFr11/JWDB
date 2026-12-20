@@ -1,4 +1,4 @@
-# JWDB-01 : ce qu'il faut dans Home Assistant
+# JWDB : ce qu'il faut dans Home Assistant
 
 Pour chaque carte du panneau : les entités et intégrations nécessaires côté Home
 Assistant, et ce qui disparaît quand elles manquent.
@@ -7,7 +7,7 @@ Dernière mise à jour : 2026-12-15.
 
 ---
 
-## 1. Ce que JWDB-01 demande à Home Assistant, en général
+## 1. Ce que JWDB demande à Home Assistant, en général
 
 | Élément | Obligatoire | Remarque |
 |---|---|---|

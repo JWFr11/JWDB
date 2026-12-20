@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""JWDB-01 - panneau de tableau de bord Home Assistant.
+"""JWDB - Dashboard pour Home Assistant.
 
 Panneau Home Assistant distribuable : profil d'une maison, cartes cochables,
 page Énergie, Agenda, Caméras, réglages à la souris.
@@ -41,7 +41,7 @@ import acces
 import decouvrir
 import profil as mod_profil
 
-VERSION = "1.0.2-beta"
+VERSION = "1.0.3-beta"
 DEMARRE = time.time()
 
 RACINE = pathlib.Path(__file__).resolve().parent
@@ -3169,7 +3169,7 @@ def derniere_version() -> str:
         return MAJ_CACHE["version"]
     req = urllib.request.Request(
         f"https://api.github.com/repos/{DEPOT_GITHUB}/tags?per_page=5",
-        headers={"User-Agent": "JWDB-01", "Accept": "application/vnd.github+json"},
+        headers={"User-Agent": "JWDB", "Accept": "application/vnd.github+json"},
     )
     version = ""
     try:
@@ -3222,7 +3222,7 @@ def _commit_distant() -> str:
             pass
     req = urllib.request.Request(
         f"https://api.github.com/repos/{DEPOT_GITHUB}/commits/main",
-        headers={"User-Agent": "JWDB-01", "Accept": "application/vnd.github+json"},
+        headers={"User-Agent": "JWDB", "Accept": "application/vnd.github+json"},
     )
     commit = ""
     try:
@@ -3262,7 +3262,7 @@ def _commits_entre(avant: str, apres: str) -> list[dict]:
             pass
     req = urllib.request.Request(
         f"https://api.github.com/repos/{DEPOT_GITHUB}/compare/{avant}...{apres}",
-        headers={"User-Agent": "JWDB-01", "Accept": "application/vnd.github+json"},
+        headers={"User-Agent": "JWDB", "Accept": "application/vnd.github+json"},
     )
     try:
         with _ouvrir(req, timeout=10) as reponse:
@@ -3416,7 +3416,7 @@ def etat_maj(frais: bool = False) -> dict:
         # besoin d'un service côté hôte pour que le bouton fonctionne
         "automatique": True if docker else (BASE_DIR / ".git").exists(),
         "commande": ("bash /opt/jwdb/install.sh" if docker
-                     else "cd ~/tools/JWDB-01 && git pull && systemctl --user restart jwdb-panneau"),
+                     else "git pull && systemctl --user restart jwdb-panneau (dans le dossier du dépôt)"),
     }
 
 
@@ -3806,6 +3806,166 @@ def _trop_de_tentatives(ip: str) -> bool:
         return False
 
 
+# ---------------- écran de veille : cadre photo ----------------
+ECRAN_EXTS = {
+    ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png",
+    ".webp": "image/webp", ".gif": "image/gif", ".bmp": "image/bmp",
+}
+
+
+def _ecran_dossier(profil) -> "pathlib.Path | None":
+    """Dossier de photos configuré dans le profil (lecture seule), résolu."""
+    ecran = profil.get("ecran") if isinstance(profil, dict) else None
+    demande = str((ecran or {}).get("photos_dossier") or "").strip() if isinstance(ecran, dict) else ""
+    if not demande or "\x00" in demande:
+        return None
+    try:
+        dossier = pathlib.Path(demande).expanduser()
+        if not dossier.is_dir():
+            return None
+        return dossier.resolve()
+    except (OSError, RuntimeError, ValueError):
+        return None
+
+
+def photos_ecran(profil) -> tuple[str, list[str], str]:
+    """Liste triée des photos du dossier ; renvoie (dossier, noms, erreur)."""
+    ecran = profil.get("ecran") if isinstance(profil, dict) else None
+    demande = str((ecran or {}).get("photos_dossier") or "").strip() if isinstance(ecran, dict) else ""
+    if not demande:
+        return "", [], ""
+    dossier = _ecran_dossier(profil)
+    if dossier is None:
+        return demande, [], "dossier introuvable ou illisible"
+    noms = lister_images(dossier)
+    return str(dossier), noms[:3000], ""
+
+
+PHOTOS_TAILLE_MAX = 25 * 1024 * 1024  # 25 Mo par photo envoyée depuis le navigateur
+
+
+def dossier_photos_gere() -> pathlib.Path:
+    """Dossier des photos envoyées depuis le navigateur, à côté du profil (volume /data en Docker)."""
+    d = PROFIL_CHEMIN.parent / "photos"
+    d.mkdir(parents=True, exist_ok=True)
+    return d
+
+
+def precharger_photos_des_themes() -> list[str]:
+    """Recopie les fonds des thèmes (web/fonds/*.jpg) dans le dossier photos géré.
+
+    Au premier démarrage ils sont copiés (Yorugao.jpg, Sakura.jpg…) ; ensuite on les
+    rafraîchit seulement s'ils ont changé. Une photo retirée par l'utilisateur via
+    « Gérer les photos » n'est pas remise (liste des copies dans .fonds-precharges.json).
+    Si le profil ne désigne aucun dossier de photos, pointe sur le dossier géré.
+    """
+    source = RACINE / "web" / "fonds"
+    try:
+        dossier = dossier_photos_gere()
+    except OSError:
+        return []
+    etat_f = dossier / ".fonds-precharges.json"
+    try:
+        deja = set(json.loads(etat_f.read_text(encoding="utf-8")).get("copies") or [])
+    except Exception:  # noqa: BLE001
+        deja = set()
+    ajoutes = []
+    for fond in sorted(source.glob("*.jpg")):
+        cible_nom = fond.stem[:1].upper() + fond.stem[1:] + ".jpg"
+        cible = dossier / cible_nom
+        try:
+            if cible_nom in deja:
+                if not cible.exists():
+                    continue  # retirée par l'utilisateur : on la laisse retirée
+                if cible.stat().st_mtime >= fond.stat().st_mtime:
+                    continue  # déjà à jour
+                shutil.copy2(fond, cible)
+            else:
+                if cible.exists():
+                    deja.add(cible_nom)  # nom déjà pris par une photo à l'utilisateur
+                    continue
+                shutil.copy2(fond, cible)
+                deja.add(cible_nom)
+            ajoutes.append(cible_nom)
+        except OSError:
+            continue
+    try:
+        tmp = dossier / (".fonds-precharges." + secrets.token_hex(4) + ".tmp")
+        tmp.write_text(json.dumps({"copies": sorted(deja)}, ensure_ascii=False), encoding="utf-8")
+        os.replace(tmp, etat_f)
+    except OSError:
+        pass
+    # profil : si aucun dossier de photos n'est désigné, prendre le dossier géré
+    try:
+        profil = mod_profil.charger(PROFIL_CHEMIN, creer=False)
+        ecran = profil.get("ecran") if isinstance(profil, dict) else None
+        if isinstance(ecran, dict) and not str(ecran.get("photos_dossier") or "").strip():
+            ecran["photos_dossier"] = str(dossier)
+            mod_profil.enregistrer(PROFIL_CHEMIN, profil)
+    except Exception:  # noqa: BLE001
+        pass
+    return ajoutes
+
+
+def lister_images(dossier: pathlib.Path) -> list[str]:
+    """Noms de fichiers image d'un dossier, triés, sans les fichiers cachés."""
+    try:
+        return sorted(
+            n for n in os.listdir(dossier)
+            if not n.startswith(".")
+            and pathlib.Path(n).suffix.lower() in ECRAN_EXTS
+            and (dossier / n).is_file()
+        )
+    except OSError:
+        return []
+
+
+def type_image_octets(octets: bytes) -> str:
+    """Extension déduite du contenu (jamais du nom), ou '' si ce n'est pas une image acceptée."""
+    if octets[:8] == b"\x89PNG\r\n\x1a\n":
+        return ".png"
+    if octets[:3] == b"\xff\xd8\xff":
+        return ".jpg"
+    if octets[:6] in (b"GIF87a", b"GIF89a"):
+        return ".gif"
+    if octets[:4] == b"RIFF" and octets[8:12] == b"WEBP":
+        return ".webp"
+    if octets[:2] == b"BM":
+        return ".bmp"
+    return ""
+
+
+def nom_photo_propre(nom: str) -> str:
+    """Nom de fichier sûr pour une photo envoyée (jamais de chemin, jamais caché)."""
+    base = str(nom or "").replace("\\", "/").split("/")[-1].strip()
+    base = unicodedata.normalize("NFC", base)[:120]
+    base = "".join(ch if (ch.isalnum() or ch in "._- ") else "_" for ch in base).strip(" .")
+    return base or "photo"
+
+
+def photo_dans_dossier(dossier, nom: str) -> "pathlib.Path | None":
+    """Chemin d'une photo d'un dossier donné ; refuse tout nom hors dossier."""
+    if not nom or "/" in nom or "\\" in nom or "\x00" in nom or nom.startswith("."):
+        return None
+    if dossier is None:
+        return None
+    if pathlib.Path(nom).suffix.lower() not in ECRAN_EXTS:
+        return None
+    try:
+        dossier = pathlib.Path(dossier).resolve()
+        resolu = (dossier / nom).resolve()
+        if resolu.parent != dossier or not resolu.is_file():
+            return None
+    except OSError:
+        return None
+    return resolu
+
+
+def photo_ecran_chemin(profil, nom: str) -> "pathlib.Path | None":
+    """Chemin d'une photo du dossier configuré ; refuse tout nom hors dossier."""
+    return photo_dans_dossier(_ecran_dossier(profil), nom)
+
+
 class Handler(BaseHTTPRequestHandler):
     # HTTP/1.1 : les réponses ont un Content-Length (ou « Connection: close »
     # pour le flux SSE), donc les connexions peuvent rester ouvertes.
@@ -4002,6 +4162,77 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(octets)
 
+    def _ecran_photo_envoyer(self) -> None:
+        """Reçoit une photo depuis le navigateur (corps brut) et l'enregistre dans le dossier géré."""
+        qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        nom = (qs.get("nom") or [""])[0]
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = 0
+        if n <= 0:
+            self._json(400, {"ok": False, "erreur": "fichier vide"})
+            return
+        if n > PHOTOS_TAILLE_MAX:
+            self._json(413, {"ok": False, "erreur": "photo trop lourde (25 Mo maximum)"})
+            return
+        octets = self.rfile.read(n)
+        ext = type_image_octets(octets[:16])
+        if not ext:
+            self._json(415, {"ok": False, "erreur": "ce fichier n'est pas une image acceptée (jpg, png, webp, gif, bmp)"})
+            return
+        try:
+            dossier = dossier_photos_gere()
+        except OSError:
+            self._json(500, {"ok": False, "erreur": "dossier de photos inaccessible"})
+            return
+        tige = pathlib.Path(nom_photo_propre(nom)).stem[:110] or "photo"
+        candidat = dossier / (tige + ext)
+        k = 1
+        while candidat.exists():
+            candidat = dossier / (f"{tige}-{k}{ext}")
+            k += 1
+        tmp = dossier / (".envoi-" + secrets.token_hex(6) + ext)
+        try:
+            tmp.write_bytes(octets)
+            os.replace(tmp, candidat)
+        except OSError:
+            try:
+                tmp.unlink()
+            except OSError:
+                pass
+            self._json(500, {"ok": False, "erreur": "enregistrement impossible"})
+            return
+        self._json(200, {"ok": True, "nom": candidat.name, "dossier": str(dossier.resolve()), "taille": len(octets)})
+
+    def _ecran_photo_supprimer(self) -> None:
+        """Retire une photo du dossier géré (jamais ailleurs)."""
+        try:
+            corps = self._lire_json(2048)
+        except (ValueError, json.JSONDecodeError) as exc:
+            self._json(400, {"ok": False, "erreur": str(exc)})
+            return
+        nom = str(corps.get("nom") or "")
+        if (not nom or "/" in nom or "\\" in nom or "\x00" in nom or nom.startswith(".")
+                or pathlib.Path(nom).suffix.lower() not in ECRAN_EXTS):
+            self._json(400, {"ok": False, "erreur": "nom invalide"})
+            return
+        try:
+            dossier = dossier_photos_gere().resolve()
+            cible = (dossier / nom).resolve()
+        except OSError:
+            self._json(500, {"ok": False, "erreur": "dossier de photos inaccessible"})
+            return
+        if cible.parent != dossier or not cible.is_file():
+            self._json(404, {"ok": False, "erreur": "photo introuvable"})
+            return
+        try:
+            cible.unlink()
+        except OSError:
+            self._json(500, {"ok": False, "erreur": "suppression impossible"})
+            return
+        self._json(200, {"ok": True})
+
     def _statique(self, fichier: pathlib.Path, ctype: str,
                   cache: str = "public, max-age=86400") -> None:
         if not fichier.exists():
@@ -4012,6 +4243,66 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
         self.send_header("Cache-Control", cache)
+        self._entetes()
+        self.end_headers()
+        self.wfile.write(data)
+
+
+    def _ecran_photos(self) -> None:
+        """Liste les photos disponibles dans le dossier configuré (lecture seule)."""
+        try:
+            p = mod_profil.charger(PROFIL_CHEMIN, creer=False)
+        except Exception:  # noqa: BLE001
+            p = {}
+        dossier, noms, erreur = photos_ecran(p)
+        try:
+            gere = dossier_photos_gere()
+            noms_gere = lister_images(gere)[:3000]
+            gere_txt = str(gere.resolve())
+        except OSError:
+            noms_gere, gere_txt = [], ""
+        self._json(200, {
+            "ok": True,
+            "dossier": dossier,
+            "trouve": bool(dossier) and not erreur,
+            "photos": noms,
+            "total": len(noms),
+            "erreur": erreur,
+            "gere": gere_txt,
+            "photos_gere": noms_gere,
+            "total_gere": len(noms_gere),
+        })
+
+    def _ecran_photo(self) -> None:
+        """Sert une photo du dossier configuré ; jamais de chemin fourni par le client."""
+        qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+        nom = (qs.get("nom") or [""])[0]
+        gere = (qs.get("gere") or ["0"])[0].lower() in ("1", "oui", "true")
+        if gere:
+            try:
+                chemin = photo_dans_dossier(dossier_photos_gere(), nom)
+            except OSError:
+                chemin = None
+        else:
+            try:
+                p = mod_profil.charger(PROFIL_CHEMIN, creer=False)
+            except Exception:  # noqa: BLE001
+                p = {}
+            chemin = photo_ecran_chemin(p, nom)
+        if chemin is None:
+            self._json(404, {"erreur": "photo introuvable"})
+            return
+        mime = ECRAN_EXTS[chemin.suffix.lower()]
+        try:
+            data = chemin.read_bytes()
+        except OSError:
+            self._json(404, {"erreur": "photo illisible"})
+            return
+        self.send_response(200)
+        self.send_header("Content-Type", mime)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", "private, max-age=60" if gere else "private, max-age=300")
+        self.send_header("Content-Security-Policy", "default-src 'none'; sandbox")
         self._entetes()
         self.end_headers()
         self.wfile.write(data)
@@ -4027,7 +4318,7 @@ class Handler(BaseHTTPRequestHandler):
             or chemin in ("/favicon.svg", "/manifest.webmanifest")
         )
         if not public and not _autorise(self):
-            if chemin.startswith("/api/") or chemin == "/fond.jpg":
+            if chemin.startswith("/api/") or chemin == "/fond.jpg" or chemin.startswith("/fonds/"):
                 self._json(401, {"ok": False, "erreur": "Code d'accès requis."})
             else:
                 self._rediriger("/connexion?suite=" + urllib.parse.quote(self.path))
@@ -4068,6 +4359,18 @@ class Handler(BaseHTTPRequestHandler):
         if chemin == "/fond.jpg":
             self._statique(FOND_CHEMIN, "image/jpeg", cache="no-store")
             return
+        if chemin.startswith("/fonds/"):
+            nom = chemin.rsplit("/", 1)[-1]
+            m = re.match(r"^([a-z0-9_-]+)\.(jpg|png|webp)$", nom)
+            if not m:
+                self._json(404, {"erreur": "inconnu"})
+                return
+            mime = {"jpg": "image/jpeg", "png": "image/png", "webp": "image/webp"}[m.group(2)]
+            self._statique(
+                RACINE / "web" / "fonds" / nom, mime,
+                cache="public, max-age=86400",
+            )
+            return
         if chemin == "/api/sante":
             self._json(200, {
                 "ok": True,
@@ -4078,6 +4381,12 @@ class Handler(BaseHTTPRequestHandler):
                 "erreur": ETAT["erreur"],
                 "ha_ok": bool(HA_CFG["url"]) and ETAT["erreur"] is None,
             })
+            return
+        if chemin == "/api/ecran/photos":
+            self._ecran_photos()
+            return
+        if chemin == "/api/ecran/photo":
+            self._ecran_photo()
             return
         if chemin == "/api/maj/annonce":
             self._json(200, {"ok": True, **lire_annonce()})
@@ -4213,6 +4522,12 @@ class Handler(BaseHTTPRequestHandler):
         if not _autorise(self):
             self._json(401, {"ok": False, "erreur": "Code d'accès requis."})
             return
+        if chemin == "/api/ecran/photos/envoyer":
+            self._ecran_photo_envoyer()
+            return
+        if chemin == "/api/ecran/photos/supprimer":
+            self._ecran_photo_supprimer()
+            return
         if chemin == "/api/fond":
             self._fond()
             return
@@ -4346,7 +4661,7 @@ class Handler(BaseHTTPRequestHandler):
 
 def main(argv=None) -> int:
     global PROFIL_CHEMIN, CONFIG_CHEMIN, CODE_HASH, FOND_CHEMIN, SECRET, TOKEN_CHEMIN
-    p = argparse.ArgumentParser(description="JWDB-01 - panneau Home Assistant")
+    p = argparse.ArgumentParser(description="JWDB - Dashboard pour Home Assistant")
     p.add_argument("--url", default="", help="URL de Home Assistant (ou HA_URL)")
     p.add_argument("--token-file", default=None,
                    help="fichier contenant le jeton (défaut : ~/ha.token)")
@@ -4412,14 +4727,20 @@ def main(argv=None) -> int:
             mod_profil.enregistrer(PROFIL_CHEMIN, profil)
             publier(force=True, complet=True)
 
+    # photos des thèmes préchargées dans le dossier photos de l'écran de veille
+    try:
+        precharger_photos_des_themes()
+    except Exception:  # noqa: BLE001 - ne jamais empêcher le démarrage
+        pass
+
     # surveillance des nouvelles versions : pastille sur la roue des réglages
     threading.Thread(target=surveiller_maj, daemon=True, name="maj").start()
 
     srv = ThreadingHTTPServer((args.host, args.port), Handler)
     if PRET["ok"]:
-        print(f"JWDB-01 {VERSION} : http://{args.host}:{args.port}/  (profil {PROFIL_CHEMIN})")
+        print(f"JWDB {VERSION} : http://{args.host}:{args.port}/  (profil {PROFIL_CHEMIN})")
     else:
-        print(f"JWDB-01 {VERSION} - assistant : http://{args.host}:{args.port}/  (aucune configuration)")
+        print(f"JWDB {VERSION} - assistant : http://{args.host}:{args.port}/  (aucune configuration)")
     try:
         srv.serve_forever()
     except KeyboardInterrupt:

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-#  JWDB-01 : création du conteneur Proxmox + installation
+#  JWDB : création du conteneur Proxmox + installation
 #
 #  À lancer SUR LE SERVEUR PROXMOX, en root :
 #
@@ -115,7 +115,7 @@ question() {
 ipv4_valide() { [[ "$1" =~ ^[0-9]{1,3}(\.[0-9]{1,3}){3}$ ]]; }
 
 # --- 2. questions ------------------------------------------------------------
-printf '\n\033[1mJWDB-01 : quatre questions, puis le script travaille seul.\033[0m\n'
+printf '\n\033[1mJWDB : quatre questions, puis le script travaille seul.\033[0m\n'
 printf '   (Entrée = valeur proposée entre crochets)\n\n'
 
 if [ -z "$CTID" ]; then
@@ -202,7 +202,7 @@ pct create "$CTID" "$MODELE" \
   --nameserver "$DNS" \
   --unprivileged 1 --features nesting=1,keyctl=1 \
   --onboot 1 --password "$MOTDEPASSE" \
-  --description "JWDB-01 : panneau Home Assistant" >/dev/null
+  --description "JWDB : Dashboard pour Home Assistant" >/dev/null
 info "créé"
 
 etape "Démarrage"
@@ -258,7 +258,7 @@ pct exec "$CTID" -- env DEPOT="$DEPOT" bash /root/install.sh
 
 # --- 8. résumé ---------------------------------------------------------------
 HOTE=${IP%%/*}
-fini "JWDB-01 tourne dans le conteneur $CTID."
+fini "JWDB tourne dans le conteneur $CTID."
 printf '\n   Adresse à ouvrir depuis un autre appareil :\n\n'
 printf '       \033[1;36mhttp://%s:9142/\033[0m\n\n' "$HOTE"
 if [ "$GENERE" -eq 1 ]; then

@@ -1,4 +1,4 @@
-# Installer JWDB-01 chez soi
+# Installer JWDB (Dashboard) chez soi
 
 Guide pas à pas, pour quelqu'un qui n'a jamais installé de conteneur.
 Compter **10 minutes**, dont 2 devant Home Assistant.
@@ -95,7 +95,7 @@ Ouvre **http://ADRESSE-DE-LA-MACHINE:9142/** depuis un ordinateur du réseau
    (elle ne sera plus jamais visible).
 3. **Code d'accès** : 4 caractères minimum, **obligatoire**. Il est demandé à
    chaque écran : sans lui, n'importe qui sur le réseau pourrait commander la maison.
-   Il se change ensuite dans **Réglages → Connexion → Code d'accès**.
+   Il se change ensuite dans **Réglages → Mise en page → bas du volet → Code d'accès**.
 4. **Tester et démarrer** : le panneau s'ouvre, déjà rempli avec tes pièces et tes capteurs.
 
 Le jeton est enregistré dans `data/config.json` (droits 600). Il ne sort jamais de la machine.
@@ -104,28 +104,33 @@ reste lisible par les autres comptes de la machine hôte.
 
 ## 5. Régler
 
-Bouton **Réglages** (la roue en haut à droite) :
+Bouton **Réglages** (la roue en haut à droite), en trois onglets :
 
-- **Mise en page** : quelles cartes afficher, où, et leur taille. Glisse pour déplacer,
-  poignée pour redimensionner. La palette ajoute une carte ; × la retire.
-- **Apparence** : couleur et image de fond, opacité de la couleur de fond (voile sur
-  l'image), couleur de fond et opacité des cartes, ombre des cartes (intensité, dureté,
-  étalement, décalage vertical et horizontal), voile et mode nuit automatique (horaires +
-  intensité + couleur), mode Noël (flocons), police, taille, couleur d'accent.
-  Les « Styles de texte » se déplient dans Apparence.
-- **Plan** : « Générer depuis les pièces Home Assistant » construit la grille depuis tes
-  pièces HA. « Modifier le plan » passe en plein écran : glisser une pièce, poignée pour
-  redimensionner, liste pour choisir le thermomètre, l'humidité et les lampes.
-- **Énergie** : capteurs de consommation / production, tarifs, heures creuses.
-- **Horaires d'école** : associe chaque enfant à son calendrier (carte École).
-- **Connexion** : changer de Home Assistant, définir ou retirer le code d'accès, se déconnecter.
+- **Mise en page** : les pages (nom, ordre, ajout, suppression — crayon pour modifier),
+  quelles cartes afficher, où, et leur taille. Glisse pour déplacer, poignée pour
+  redimensionner. La palette ajoute une carte ; × la retire. En dessous : la **Connexion**
+  (changer de Home Assistant, changer le jeton seul), la **Mise à jour** et le
+  **Code d'accès** (« Se déconnecter » à côté de « Retirer le code »).
+- **Apparence** : thème enregistré (préinstallés ou personnels), fond d'écran du thème,
+  image de fond, couleur et opacité de la couleur de fond (voile sur l'image), couleur de
+  fond et opacité des cartes, ombre des cartes (intensité, dureté, étalement, décalage
+  vertical et horizontal), police globale, taille globale, bandeau de navigation, clavier
+  tactile, voile et mode nuit automatique (horaires + intensité + couleur), mode Noël
+  (flocons), **écran de veille** (Matrix, Matrix accent, horloge + consommation, cadre
+  photo). Les « Styles de texte » se déplient dans Apparence.
+- **Cartes** : options de chaque carte (titre masqué, tailles et polices par rôle,
+  « Taille du texte », placement des éléments), et les options du **Plan** :
+  « Générer depuis les pièces Home Assistant » construit la grille depuis tes pièces HA ;
+  « Modifier le plan » passe en plein écran (glisser une pièce, poignée pour redimensionner,
+  liste pour choisir le thermomètre, l'humidité et les lampes). Énergie (capteurs, tarifs,
+  heures creuses) et horaires d'école (enfant → calendrier) s'y règlent aussi.
 
 **Enregistrer** persiste dans `data/profil.json`.
 
 ## 6. Mettre à jour
 
-Depuis le panneau : **Réglages**, section **Mise à jour**, bouton **Mettre à
-jour**. Il compare les versions, reconstruit l'image et redémarre. Au retour, une
+Depuis le panneau : **Réglages → Mise en page → Mise à jour**, bouton **Mettre à
+jour**. Il compare les versions, installe la nouvelle et redémarre. Au retour, une
 fenêtre liste les changements apportés ; le bouton **Dernières modifications**
 les montre aussi avant de mettre à jour.
 
@@ -167,7 +172,7 @@ Pour restaurer : remets `data/` à sa place et relance `docker compose up -d`.
 | Le conteneur redémarre sans arrêt | `data/` n'appartient pas à `1000` | `chown -R 1000:1000 data` puis `docker compose up -d` |
 | Build en échec sur une adresse `[2600:…]` | IPv6 sans accès réseau | désactive IPv6 (étape 1, Proxmox) |
 | « Rien ne répond à cette adresse » | mauvaise IP ou HA éteint | vérifie l'IP et le port `8123` ; teste `http://IP:8123` dans le navigateur |
-| « Jeton refusé » | jeton expiré ou mal copié | recrée un jeton, puis Réglages → Connexion → Changer de Home Assistant. Si l'adresse change, saisis à nouveau le jeton |
+| « Jeton refusé » | jeton expiré ou mal copié | recrée un jeton, puis Réglages → Mise en page → Connexion → Changer de Home Assistant (ou saisis le nouveau jeton dans le champ « Jeton d'accès »). Si l'adresse change, saisis à nouveau le jeton |
 | « Ce n'est pas Home Assistant » | mauvais port | l'adresse se termine souvent par `:8123` |
 | Page blanche / connexion refusée | port 9142 déjà utilisé | change `"9142:9142"` en `"9143:9142"` dans `docker-compose.yml`, puis `docker compose up -d` |
 | Le panneau est figé | HA injoignable | `docker compose logs` ; le panneau reprend seul au retour de HA |
