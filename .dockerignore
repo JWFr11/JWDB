@@ -12,6 +12,7 @@ fond.jpg
 .env
 .env.*
 decouverte*.json
+sessions-revoquees.json
 *.png
 *.md
 entites_test.py

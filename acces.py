@@ -60,6 +60,30 @@ def jeton_valide(valeur: str, secret: str, empreinte: str) -> bool:
     return hmac.compare_digest(valeur, jeton(secret, empreinte))
 
 
+def jeton_session(secret: str, empreinte: str, identifiant: str) -> str:
+    """Cookie d'une session nommée : l'identifiant permet de la révoquer seule.
+
+    L'ancien cookie (HMAC seul) ne distinguait pas deux sessions : se déconnecter
+    effaçait le cookie du navigateur sans pouvoir le refuser ensuite. L'identifiant
+    aléatoire, signé avec le secret et l'empreinte du code, rend la révocation
+    possible côté serveur.
+    """
+    message = f"jwdb:{empreinte}:{identifiant}".encode("utf-8")
+    signature = hmac.new(secret.encode("utf-8"), message, hashlib.sha256).hexdigest()
+    return f"{identifiant}.{signature}"
+
+
+def session_valide(valeur: str, secret: str, empreinte: str) -> str | None:
+    """Identifiant de session si la signature du cookie est bonne, sinon None."""
+    identifiant, _, signature = (valeur or "").partition(".")
+    if not identifiant or not signature:
+        return None
+    attendu = jeton_session(secret, empreinte, identifiant).partition(".")[2]
+    if not hmac.compare_digest(signature, attendu):
+        return None
+    return identifiant
+
+
 def code_acceptable(code: str) -> bool:
     """Au moins 4 caractères, sans espace : un code court reste mémorisable."""
     c = (code or "").strip()

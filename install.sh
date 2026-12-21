@@ -54,10 +54,22 @@ etape "Installation de Docker (le moteur qui fait tourner le panneau)"
 if command -v docker >/dev/null; then
   info "déjà présent : $(docker --version)"
 else
-  info "téléchargement du script officiel Docker, 30 à 60 secondes…"
+  # Dépôt officiel Docker : les paquets sont signés par sa clé GPG, que apt
+  # vérifie. On n'exécute pas un script téléchargé à la volée.
+  . /etc/os-release 2>/dev/null || true
+  DISTRO_ID="${ID:-debian}"
+  CODENAME="${VERSION_CODENAME:-bookworm}"
+  info "ajout du dépôt officiel Docker (paquets signés), 30 à 60 secondes…"
   ok=0
   for essai in 1 2; do
-    if curl -fsSL https://get.docker.com | sh >/tmp/docker-install.log 2>&1; then ok=1; break; fi
+    if (
+      install -m 0755 -d /etc/apt/keyrings &&
+      curl -fsSL "https://download.docker.com/linux/$DISTRO_ID/gpg" -o /etc/apt/keyrings/docker.asc &&
+      chmod a+r /etc/apt/keyrings/docker.asc &&
+      echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.asc] https://download.docker.com/linux/$DISTRO_ID $CODENAME stable" > /etc/apt/sources.list.d/docker.list &&
+      apt-get update -qq &&
+      DEBIAN_FRONTEND=noninteractive apt-get install -y -qq docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+    ) >/tmp/docker-install.log 2>&1; then ok=1; break; fi
     info "essai $essai en échec (réseau ou miroir Debian), nouvelle tentative dans 5 secondes"
     sleep 5
     apt-get update -qq >/dev/null 2>&1 || true
@@ -120,7 +132,7 @@ Description=JWDB : reconstruction et redemarrage demandes par le panneau
 [Service]
 Type=oneshot
 WorkingDirectory=$DEST
-ExecStart=/bin/bash -c 'rm -f $DEST/data/maj-demande && docker compose up -d --build'
+ExecStart=/bin/bash -c 'rm -f $DEST/data/maj-demande && git -C $DEST pull --ff-only && docker compose up -d --build && git -C $DEST rev-parse --short HEAD > $DEST/data/commit && chown 1000:1000 $DEST/data/commit'
 UNIT
   cat > /etc/systemd/system/jwdb-maj.path <<UNIT
 [Unit]

@@ -24,8 +24,11 @@ le fichier concerné. Une réponse arrive sous quelques jours.
   passent par le serveur (`/api/camera/…`), le jeton reste côté serveur.
 - Le **code d'accès** est stocké **haché** (PBKDF2 + sel) dans `config.json` ;
   la session est un cookie HMAC `HttpOnly`.
-- Rien n'est envoyé ailleurs qu'à l'adresse Home Assistant configurée. Aucun
-  CDN, aucune police distante, aucune statistique.
+- Rien n'est envoyé ailleurs qu'à l'adresse Home Assistant configurée, à une
+  exception près : toutes les 30 minutes, le panneau interroge l'API GitHub du
+  dépôt (dernière étiquette, dernier commit) pour savoir si une mise à jour
+  existe. Aucune donnée de la maison n'y passe. Aucun CDN, aucune police
+  distante, aucune statistique.
 
 ## Réglages recommandés
 
@@ -43,14 +46,32 @@ le fichier concerné. Une réponse arrive sous quelques jours.
 4. `./data` contient le jeton et le profil : sauvegarde-le, ne le publie pas,
    et garde-le en `600`.
 
+## Mises à jour
+
+- Rien ne s'installe sans un clic : le panneau signale une nouveauté (pastille sur
+  la roue des réglages), il ne l'applique que sur « Mettre à jour ».
+- Le code vient du dépôt GitHub en HTTPS, pour le commit annoncé par l'API GitHub
+  (et non pour une branche qui pourrait bouger entre la vérification et le
+  téléchargement). Il n'y a **pas** de signature : un compte GitHub compromis
+  pourrait publier du code malveillant, comme pour toute installation qui suit un
+  dépôt. C'est le prix d'une mise à jour en un clic ; pour une installation qui
+  doit survivre à cela, installe depuis un commit vérifié et désactive le bouton.
+- Le script `scripts/jwdb-proxmox.sh` affiche l'empreinte sha256 de `install.sh`
+  quand il le télécharge ; la variable `JWDB_INSTALL_SHA256` permet d'imposer une
+  empreinte connue et d'arrêter l'installation si elle diffère.
+
 ## Limites connues
 
 - Tant qu'aucun code n'est défini, `POST /api/configurer` est ouvert au réseau
   local : c'est ce qui permet l'assistant de premier démarrage. Il refuse
   d'enregistrer une configuration sans code.
-- Le code d'accès est limité à cinq essais par minute et par adresse, puis
-  bloqué dix minutes après dix échecs. Le compteur vit en mémoire : redémarrer
-  le panneau le remet à zéro.
+- Le code d'accès est limité à cinq essais par minute et par adresse, à trente
+  essais par minute toutes adresses confondues, puis bloqué dix minutes après dix
+  échecs. Les compteurs vivent en mémoire : redémarrer le panneau les remet à zéro.
+- Les déconnexions sont mémorisées dans `sessions-revoquees.json` (à côté de
+  `config.json`, droits `600`) : effacer ce fichier annule les révocations.
+- Le panneau plafonne les écrans connectés en temps réel (32 flux) et les
+  connexions simultanées (64) ; au-delà, la requête reçoit un refus court (503).
 - Le panneau peut commander des appareils : ne le laisse pas accessible à un
   réseau que tu ne contrôles pas.
 - Le jeton Home Assistant, s'il est fourni par variables d'environnement

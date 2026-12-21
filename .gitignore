@@ -22,3 +22,7 @@ maj-commit.json
 maj-demande
 maj-auto
 commit
+
+# sessions déconnectées (sessions-revoquees.json.tmp pendant l'écriture)
+sessions-revoquees.json
+sessions-revoquees.tmp

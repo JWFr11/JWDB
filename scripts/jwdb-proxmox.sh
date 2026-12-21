@@ -248,7 +248,13 @@ if [ ! -f "$INSTALL_LOCAL" ]; then
   INSTALL_LOCAL=$(mktemp /tmp/jwdb-install.XXXXXX.sh)
   curl -fsSL "$DEPOT_BRUT/install.sh" -o "$INSTALL_LOCAL" \
     || stop "install.sh introuvable : télécharge le dépôt complet (git clone) puis relance."
-  info "récupéré"
+  # Empreinte affichée pour comparaison avec la page des versions ; si
+  # JWDB_INSTALL_SHA256 est renseignée, le script refuse une autre empreinte.
+  EMPREINTE=$(sha256sum "$INSTALL_LOCAL" | cut -d' ' -f1)
+  info "récupéré (sha256 $EMPREINTE)"
+  if [ -n "${JWDB_INSTALL_SHA256:-}" ] && [ "$EMPREINTE" != "$JWDB_INSTALL_SHA256" ]; then
+    stop "Empreinte de install.sh différente de JWDB_INSTALL_SHA256 : installation arrêtée."
+  fi
 fi
 
 etape "Copie de install.sh dans le conteneur"

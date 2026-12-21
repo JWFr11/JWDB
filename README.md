@@ -24,7 +24,7 @@ réellement possibles, et se règle à la souris. Un seul fichier de profil déc
   dans **Réglages → Mise en page → Connexion**.
 - **Code d'accès obligatoire à l'installation** : haché avec un sel (PBKDF2) dans `config.json`, cookie HttpOnly, cinq essais par minute.
 - **Plan multi-niveaux** : RDC, étages et cave, avec une pastille de sélection à gauche du plan ;
-  les lampes du plan sont cliquables (cercle de 18 px, cible tactile de 40 px). Le bouton
+  les lampes du plan sont cliquables (cercle de 36 px de diamètre, cible tactile de 80 px). Le bouton
   « Générer depuis les pièces Home Assistant » reprend les étages et areas de HA, même sans
   capteur ; un filtre aide à retrouver une lampe ou une prise (`switch`) dans l’éditeur.
 - **Apparence** : thème enregistré (thèmes préinstallés ou personnels), fond d'écran du thème,
@@ -44,9 +44,10 @@ réellement possibles, et se règle à la souris. Un seul fichier de profil déc
   par photo, fondu, ordre aléatoire et cadrage : **ajuster** (photo entière), **remplir**
   (recadrée si le même sens, sinon côtés flous) ou **remplir avec flou**. Les fonds des thèmes
   préinstallés sont préchargés dans le dossier géré.
-- **Cartes** : Accueil, Énergie, Au programme, Agenda, La maison parle, Repères, Piles,
-  Véhicule, Citation, Devoirs à venir, École - horaires, Journée, Courbe, Commandes
-  (lampes / prises), Plan. Chaque carte se règle (titre masqué, tailles et polices par rôle,
+- **Cartes** : Accueil, La maison parle, Plan de la maison, Énergie · aujourd'hui, Courbe 24 h,
+  Journée, Repères, Au programme, Calendrier, École - horaires, Devoirs et moyennes, Caméras,
+  Véhicule (charge, batterie, autonomie), Lampes (pastilles cliquables), Prises pilotables,
+  Piles, Citation du jour. Chaque carte se règle (titre masqué, tailles et polices par rôle,
   « Taille du texte » qui agit sur tous les textes de la carte, placement libre des éléments
   en glisser-déposer). Les titres de carte restent sur une ligne et la citation est ajustée
   à son cadre sans jamais déborder.
@@ -111,7 +112,10 @@ Le thème contient `accent`, `fond`, `fond_couleur`, `fond_alpha`, `carte_couleu
 `ecran` décrit l'écran de veille : `type` (`aucun`, `matrix`, `matrix_accent`, `horloge`,
 `photos`), `delai` (secondes sans activité, 5 à 7200), `photos_dossier` (chemin lu sur le
 serveur), `photos_duree` (3 à 600 s), `photos_transition` (0 à 10 s), `photos_aleatoire`,
-`photos_cadrage` (`ajuster`, `remplir`, `flou`).
+`photos_cadrage` (`ajuster`, `remplir`, `flou`), `conso_entite` (capteur de puissance en W
+affiché par l'horloge ; vide = celui de la page Énergie). L'horloge affiche la couleur Tempo
+du jour et colore la consommation : vert quand elle est négative (injection), blanc en usage
+normal, rouge au-delà de 11 000 W.
 
 Règles qui protègent une installation :
 
@@ -151,7 +155,7 @@ Règles qui protègent une installation :
 | `GET /api/maj/commits`, `GET /api/maj/annonce`, `POST /api/maj/annonce/vu` | dernières modifications, annonce de nouvelle version |
 | `POST /api/plan/generer` | régénère le plan depuis les pièces HA |
 | `POST /api/profil` | fusion du profil (profil ≤ 128 Kio) |
-| `POST /api/lampe` | bascule / luminosité / couleur, **entité du plan uniquement** |
+| `POST /api/lampe` | bascule / luminosité / couleur, sur les lampes du plan et les lampes et prises détectées |
 | `POST /api/jeton` | change le jeton Home Assistant sans changer d'adresse |
 | `POST /api/configurer` | test + enregistrement + démarrage de la session |
 | `POST /api/connexion`, `POST /api/deconnexion` | code d'accès |
@@ -179,10 +183,17 @@ l'auteur s'élargit si le nom ne tient pas. Une phrase trop longue est réduite 
   volet → Code d'accès** (ou le champ « Code d'accès » de l'assistant au premier démarrage).
   « Se déconnecter » est à côté de « Retirer le code ».
 - Le code est stocké haché (PBKDF2, 200 000 itérations, sel aléatoire), jamais en clair.
-- Cookie `HttpOnly`, `SameSite=Lax`, 30 jours ; changer le code invalide les sessions.
+- Cookie `HttpOnly`, `SameSite=Lax`, 30 jours, et `Secure` quand la requête arrive par HTTPS
+  (reverse proxy). Chaque session porte un identifiant signé : « Se déconnecter » la révoque
+  côté serveur, et cette révocation survit à un redémarrage. Changer le code invalide toutes
+  les sessions.
+- Les requêtes `POST` doivent venir du panneau : l'en-tête `Origin` (et `Sec-Fetch-Site` quand
+  le navigateur l'envoie) est vérifié, et les routes JSON exigent
+  `Content-Type: application/json`.
 - En-têtes `X-Frame-Options`, `nosniff`, `Referrer-Policy` sur toutes les réponses ;
-  `Content-Security-Policy` sur les pages HTML, les redirections et le flux SSE.
-  Les réponses JSON et les images n'embarquent pas de CSP (elles ne rendent pas de HTML).
+  `Content-Security-Policy` sur les pages HTML, les redirections et le flux SSE, et une CSP
+  `default-src 'none'; sandbox` sur les images qui peuvent porter un contenu choisi
+  (`/photo-vehicule`, photo du cadre photo). Les autres réponses JSON et images n'en portent pas.
 - Hôtes autorisés : IP, noms courts, `.local`, `.lan`, `.home`, `.ts.net` ; un domaine
   personnalisé s'ajoute avec `JWDB_HOSTS=mon.domaine.fr`.
 - Ne pas exposer le panneau sur Internet sans un reverse proxy avec HTTPS.
@@ -193,8 +204,11 @@ Depuis le panneau : **Réglages → Mise en page → Mise à jour** → « Véri
 puis « Mettre à jour ». La section indique la version installée ; « Dernières modifications »
 liste les commits publiés depuis, « Revoir l'annonce » réaffiche la note de version. En cas de
 succès, le panneau se recharge de lui-même ; le profil et les photos ne sont pas touchés.
-Sur une installation Docker, la mise à jour remplace le code dans le volume (`data/app`) sans
-reconstruire l'image.
+Sur une installation Docker faite par `install.sh`, le bouton tire le dépôt puis reconstruit
+l'image (service `jwdb-maj.service` de l'hôte) ; sur une installation déjà en place, relancer
+`sudo bash /opt/jwdb/install.sh` réécrit ce service. Sans ce service, le panneau remplace
+lui-même le code dans le volume (`data/app`) et redémarre, sans reconstruire l'image. Dans les
+deux cas la mise à jour exige un clic : le panneau signale les nouveautés, il ne les installe pas seul.
 
 ## Développement
 

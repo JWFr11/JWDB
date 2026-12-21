@@ -143,6 +143,7 @@ ECRAN_DEFAUT = {
     "photos_transition": 1.6,     # secondes de fondu entre deux photos
     "photos_aleatoire": True,
     "photos_cadrage": "ajuster",  # ajuster (bandes noires) | remplir (cover si même sens, sinon côtés flous) | flou (toujours photo entière + côtés flous)
+    "conso_entite": "",           # entité (W) de l'horloge ; vide = capteur de conso de la page Énergie
 }
 CADRAGES = ("ajuster", "remplir", "flou")
 
@@ -573,6 +574,10 @@ def _valider(profil: dict) -> None:
             v = ecran["photos_dossier"]
             if not isinstance(v, str) or len(v) > 500 or "\x00" in v:
                 raise ProfilInvalide("ecran.photos_dossier invalide")
+        if "conso_entite" in ecran:
+            v = ecran["conso_entite"]
+            if not isinstance(v, str) or len(v) > 200 or "\x00" in v:
+                raise ProfilInvalide("ecran.conso_entite invalide")
 
 
 def migrer(profil: dict) -> dict:
@@ -807,7 +812,7 @@ def fusionner(base: dict, modification: dict) -> dict:
         p.setdefault("ecran", deepcopy(ECRAN_DEFAUT))
         if not isinstance(p["ecran"], dict):
             p["ecran"] = deepcopy(ECRAN_DEFAUT)
-        for cle in ("type", "delai", "photos_dossier", "photos_duree", "photos_transition", "photos_aleatoire", "photos_cadrage"):
+        for cle in ("type", "delai", "photos_dossier", "photos_duree", "photos_transition", "photos_aleatoire", "photos_cadrage", "conso_entite"):
             if cle in ecran:
                 p["ecran"][cle] = deepcopy(ecran[cle])
     if "energie" in modification:

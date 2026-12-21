@@ -16,6 +16,7 @@ import argparse
 import asyncio
 import base64
 import hashlib
+import ipaddress
 import json
 import os
 import pathlib
@@ -41,7 +42,7 @@ import acces
 import decouvrir
 import profil as mod_profil
 
-VERSION = "1.0.3-beta"
+VERSION = "1.0.4-beta"
 DEMARRE = time.time()
 
 RACINE = pathlib.Path(__file__).resolve().parent
@@ -57,6 +58,8 @@ FOND_CHEMIN = RACINE / "fond.jpg"
 ETAT: dict = {"brut": None, "decouverte": None, "donnees": None, "maj": 0, "erreur": None}
 VERROU = threading.Lock()
 ABONNES: list[queue.Queue] = []
+MAX_ABONNES = 32                     # flux SSE simultanés (écrans ouverts)
+MAX_CONNEXIONS = 64                  # connexions HTTP traitées en même temps
 HA_CFG = {"url": "", "token": ""}
 SESSION: dict = {"thread": None, "stop": threading.Event(), "ws": None, "loop": None}
 PRET: dict = {"ok": False}   # une configuration existe (assistant passé ou --sans-reseau)
@@ -2609,6 +2612,13 @@ def payload_etat(complet: bool = True, avec_profil: bool = True) -> dict:
         + [c["id"].split("#")[0] for c in pages.get("dashboard", [])]
         + ["piles", "vehicule"]
     ))
+    # conso de l'écran de veille : entité choisie dans le profil, sinon celle de la page Énergie
+    ecran_p = p.get("ecran") if isinstance(p.get("ecran"), dict) else {}
+    eid_veille = ecran_p.get("conso_entite") if isinstance(ecran_p.get("conso_entite"), str) else ""
+    w_veille = (
+        _val(_etats(brut), eid_veille) if eid_veille
+        else (donnees.get("energie") or {}).get("w")
+    )
     corps: dict = {
         "profil": p,
         "cartes": rendre_cartes(donnees, dec, actives),
@@ -2617,6 +2627,7 @@ def payload_etat(complet: bool = True, avec_profil: bool = True) -> dict:
             "w": (donnees.get("energie") or {}).get("w"),
             "solaire": (donnees.get("energie") or {}).get("solaire_w"),
         },
+        "veille_conso": {"w": w_veille},
         "plan": plan_donnees(p, _etats(brut)),
         "layout": p.get("layout") or mod_profil.LAYOUT_DEFAUT,
         "emplacements": p.get("emplacements") or mod_profil.EMPLACEMENTS_DEFAUT,
@@ -3420,7 +3431,7 @@ def etat_maj(frais: bool = False) -> dict:
     }
 
 
-CODE_TARBALL = "https://codeload.github.com/JWFr11/JWDB/tar.gz/refs/heads/main"
+CODE_TARBALL = "https://codeload.github.com/JWFr11/JWDB/tar.gz/{ref}"
 
 
 def _extraire_archive(tar: tarfile.TarFile, dest: pathlib.Path) -> None:
@@ -3460,10 +3471,14 @@ def _maj_par_code() -> tuple[int, dict]:
     base = pathlib.Path("/data")
     travail = base / ".maj"
     shutil.rmtree(travail, ignore_errors=True)
+    # L'archive est demandée pour le commit annoncé par GitHub (et non pour
+    # « main », qui peut bouger entre la vérification et le téléchargement).
+    distant = _commit_distant()
+    ref = distant or "refs/heads/main"
     try:
         travail.mkdir(parents=True)
         archive = travail / "code.tar.gz"
-        with _ouvrir(urllib.request.Request(CODE_TARBALL), timeout=60) as rep:
+        with _ouvrir(urllib.request.Request(CODE_TARBALL.format(ref=ref)), timeout=60) as rep:
             with open(archive, "wb") as fichier:
                 shutil.copyfileobj(rep, fichier)
         with tarfile.open(archive, "r:gz") as tar:
@@ -3472,6 +3487,11 @@ def _maj_par_code() -> tuple[int, dict]:
         if not racines:
             return 500, {"ok": False, "erreur": "Archive vide."}
         racine = racines[0]
+        if distant and distant[:7] not in racine.name:
+            return 500, {
+                "ok": False,
+                "erreur": "L'archive téléchargée ne correspond pas au commit annoncé.",
+            }
         # Si les dépendances changent, l'image doit être reconstruite : le code
         # seul ne suffirait pas et le panneau refuserait de démarrer.
         nouveau = (racine / "requirements.txt").read_text(encoding="utf-8").strip()
@@ -3492,7 +3512,6 @@ def _maj_par_code() -> tuple[int, dict]:
             cible.rename(ancienne)
         neuve.rename(cible)
         # commit installé, pour que la pastille et l'annonce soient justes
-        distant = _commit_distant()
         if distant:
             (base / "commit").write_text(distant, encoding="utf-8")
     except Exception as exc:  # noqa: BLE001
@@ -3746,11 +3765,102 @@ def _cookies(handler) -> SimpleCookie:
     return c
 
 
+def _cle_ancien_cookie(valeur: str) -> str:
+    """Clé de révocation d'un cookie d'avant les sessions nommées (HMAC seul)."""
+    return "ancien:" + hashlib.sha256(valeur.encode("utf-8")).hexdigest()[:16]
+
+
 def _autorise(handler) -> bool:
     if not auth_requise():
         return True
     m = _cookies(handler).get("jwdb")
-    return bool(m and acces.jeton_valide(m.value, SECRET, CODE_HASH))
+    if not m:
+        return False
+    identifiant = acces.session_valide(m.value, SECRET, CODE_HASH)
+    if identifiant:
+        return not _session_revoquee(identifiant)
+    # Ancien cookie (HMAC seul) : encore accepté pour ne pas déconnecter les
+    # écrans existants ; se déconnecter le révoque comme les nouveaux.
+    if acces.jeton_valide(m.value, SECRET, CODE_HASH):
+        return not _session_revoquee(_cle_ancien_cookie(m.value))
+    return False
+
+
+REVOQUES: dict[str, float] = {}      # identifiants de session déconnectés -> fin de validité
+REVOQUES_CHEMIN = CONFIG_CHEMIN.with_name("sessions-revoquees.json")
+
+
+def _charger_revoques() -> None:
+    """Relit les déconnexions enregistrées (elles survivent à un redémarrage)."""
+    try:
+        donnees = json.loads(REVOQUES_CHEMIN.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return
+    maintenant = time.time()
+    if isinstance(donnees, dict):
+        with VERROU:
+            REVOQUES.update(
+                {
+                    str(k): float(v)
+                    for k, v in donnees.items()
+                    if isinstance(v, (int, float)) and v > maintenant
+                }
+            )
+
+
+def _enregistrer_revoques() -> None:
+    maintenant = time.time()
+    with VERROU:
+        a_garder = {k: v for k, v in REVOQUES.items() if v > maintenant}
+    if not a_garder:
+        try:
+            REVOQUES_CHEMIN.unlink(missing_ok=True)
+        except OSError:
+            pass
+        return
+    try:
+        tmp = REVOQUES_CHEMIN.with_suffix(".tmp")
+        tmp.write_text(json.dumps(a_garder), encoding="utf-8")
+        os.chmod(tmp, 0o600)
+        os.replace(tmp, REVOQUES_CHEMIN)
+    except OSError:
+        pass
+
+
+def _session_revoquee(identifiant: str) -> bool:
+    with VERROU:
+        fin = REVOQUES.get(identifiant)
+        if fin is None:
+            return False
+        if fin <= time.time():
+            REVOQUES.pop(identifiant, None)
+            return False
+        return True
+
+
+def _revoquer_session(valeur: str) -> None:
+    identifiant = acces.session_valide(valeur, SECRET, CODE_HASH)
+    if not identifiant:
+        if acces.jeton_valide(valeur, SECRET, CODE_HASH):
+            identifiant = _cle_ancien_cookie(valeur)
+        else:
+            return
+    with VERROU:
+        REVOQUES[identifiant] = time.time() + acces.DUREE_COOKIE
+    _enregistrer_revoques()
+
+
+def _origine_locale(origine: str, hote: str) -> bool:
+    """L'en-tête Origin désigne-t-il ce panneau (même hôte, http ou https) ?"""
+    try:
+        u = urllib.parse.urlsplit((origine or "").strip())
+    except ValueError:
+        return False
+    return (
+        u.scheme in ("http", "https")
+        and bool(u.netloc)
+        and u.netloc.lower() == (hote or "").strip().lower()
+    )
 
 
 def _hote_autorise(hote: str) -> bool:
@@ -3782,6 +3892,29 @@ def _hote_autorise(hote: str) -> bool:
     return h in extras
 
 
+def _adresse_privee(adresse: str) -> bool:
+    try:
+        ip = ipaddress.ip_address(adresse)
+    except ValueError:
+        return False
+    return ip.is_private or ip.is_loopback
+
+
+def _ip_client(handler) -> str:
+    """Adresse à compter pour les essais de code.
+
+    Derrière un reverse proxy local (127.0.0.1 ou le réseau privé), la vraie
+    adresse est la première entrée de X-Forwarded-For. Elle n'est crue que si
+    la connexion vient d'une adresse privée : un client du réseau qui la
+    falsifierait ne gagne que le plafond global de 30 essais par minute.
+    """
+    directe = handler.client_address[0]
+    xff = (handler.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+    if xff and _adresse_privee(directe) and len(xff) <= 64:
+        return xff
+    return directe
+
+
 def _trop_de_tentatives(ip: str) -> bool:
     """Cinq essais par minute et par adresse, et blocage après trop d'échecs.
 
@@ -3802,7 +3935,14 @@ def _trop_de_tentatives(ip: str) -> bool:
             return True
         if len([t for t in essais if maintenant - t < 60]) >= 5:
             return True
+        # Plafond global : un client qui change d'adresse annoncée ou dispose de
+        # plusieurs adresses du réseau ne doit pas multiplier les essais.
+        toutes = [t for t in TENTATIVES.get("*", []) if maintenant - t < 60]
+        TENTATIVES["*"] = toutes
+        if len(toutes) >= 30:
+            return True
         essais.append(maintenant)
+        toutes.append(maintenant)
         return False
 
 
@@ -3966,6 +4106,48 @@ def photo_ecran_chemin(profil, nom: str) -> "pathlib.Path | None":
     return photo_dans_dossier(_ecran_dossier(profil), nom)
 
 
+class Serveur(ThreadingHTTPServer):
+    """Serveur à threads, avec un plafond de connexions simultanées.
+
+    Sans plafond, une rafale de connexions ouvre autant de threads que demandé
+    (le flux SSE garde le sien ouvert). Au-delà, la connexion reçoit un 503 et
+    est fermée tout de suite.
+    """
+
+    daemon_threads = True
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._places = threading.BoundedSemaphore(MAX_CONNEXIONS)
+
+    def process_request(self, request, client_address) -> None:
+        if not self._places.acquire(blocking=False):
+            # `request` est le socket de socketserver ; getattr évite seulement
+            # une annotation fausse (le stub de socketserver le type comme un tuple).
+            envoi = getattr(request, "sendall", None)
+            if envoi is not None:
+                try:
+                    envoi(
+                        b"HTTP/1.1 503 Service Unavailable\r\nContent-Length: 0\r\n"
+                        b"Connection: close\r\n\r\n"
+                    )
+                except OSError:
+                    pass
+            self.shutdown_request(request)
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self._places.release()
+            raise
+
+    def process_request_thread(self, request, client_address) -> None:
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._places.release()
+
+
 class Handler(BaseHTTPRequestHandler):
     # HTTP/1.1 : les réponses ont un Content-Length (ou « Connection: close »
     # pour le flux SSE), donc les connexions peuvent rester ouvertes.
@@ -3985,6 +4167,26 @@ class Handler(BaseHTTPRequestHandler):
                 "style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline'; "
                 "connect-src 'self'; font-src 'self'; frame-ancestors 'none'",
             )
+
+    def _vider(self) -> None:
+        """Avale le corps d'une requête refusée avant de répondre.
+
+        Sans cela, sur une connexion HTTP/1.1 gardée ouverte, le corps non lu
+        serait pris pour la requête suivante (réponse 400 en prime).
+        """
+        try:
+            n = int(self.headers.get("Content-Length") or 0)
+        except ValueError:
+            n = 0
+        if getattr(self, "_corps", None) is not None:
+            return                      # corps JSON déjà lu au début de do_POST
+        if 0 < n <= 65536:
+            try:
+                self.rfile.read(n)
+            except OSError:
+                pass
+        elif n > 65536:
+            self.close_connection = True
 
     def _json(self, code: int, obj) -> None:
         corps = json.dumps(obj, ensure_ascii=False).encode()
@@ -4013,23 +4215,36 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
 
     def _cookie_session(self, valeur: str, duree: int) -> None:
+        # Secure dès que la requête arrive par HTTPS (reverse proxy) ; en HTTP local
+        # le navigateur refuserait le cookie et la connexion ne tiendrait pas.
+        secure = (
+            "; Secure"
+            if (self.headers.get("X-Forwarded-Proto") or "").strip().lower() == "https"
+            else ""
+        )
         self.send_header(
             "Set-Cookie",
-            f"jwdb={valeur}; Path=/; HttpOnly; SameSite=Lax; Max-Age={duree}",
+            f"jwdb={valeur}; Path=/; HttpOnly; SameSite=Lax{secure}; Max-Age={duree}",
         )
 
     def _lire_json(self, maxi: int) -> dict:
-        n = int(self.headers.get("Content-Length") or 0)
-        if n <= 0 or n > maxi:
+        corps = getattr(self, "_corps", None)
+        if corps is None:
+            n = int(self.headers.get("Content-Length") or 0)
+            if n <= 0 or n > maxi:
+                raise ValueError("Corps vide ou trop volumineux.")
+            corps = self.rfile.read(n)
+        elif len(corps) > maxi:
             raise ValueError("Corps vide ou trop volumineux.")
-        corps = json.loads(self.rfile.read(n).decode())
-        if not isinstance(corps, dict):
+        donnees = json.loads(corps.decode())
+        if not isinstance(donnees, dict):
             raise ValueError("Corps JSON invalide.")
-        return corps
+        return donnees
 
     def _connexion(self) -> None:
-        ip = self.client_address[0]
+        ip = _ip_client(self)
         if _trop_de_tentatives(ip):
+            self._vider()
             self._json(429, {
                 "ok": False,
                 "erreur": "Trop de tentatives. Réessaie dans une minute.",
@@ -4051,7 +4266,9 @@ class Handler(BaseHTTPRequestHandler):
         self.send_header("Content-Type", "application/json; charset=utf-8")
         self.send_header("Content-Length", str(len(reponse)))
         self.send_header("Cache-Control", "no-store")
-        self._cookie_session(acces.jeton(SECRET, CODE_HASH), acces.DUREE_COOKIE)
+        self._cookie_session(
+            acces.jeton_session(SECRET, CODE_HASH, secrets.token_hex(12)), acces.DUREE_COOKIE
+        )
         self._entetes()
         self.end_headers()
         self.wfile.write(reponse)
@@ -4060,7 +4277,12 @@ class Handler(BaseHTTPRequestHandler):
         """Server-Sent Events : l'écran ne redemande jamais rien, il reçoit."""
         q: queue.Queue = queue.Queue(maxsize=8)
         with VERROU:
-            ABONNES.append(q)
+            trop = len(ABONNES) >= MAX_ABONNES
+            if not trop:
+                ABONNES.append(q)
+        if trop:
+            self._json(503, {"ok": False, "erreur": "Trop d'écrans connectés."})
+            return
         self.close_connection = True
         self.send_response(200)
         self.send_header("Content-Type", "text/event-stream; charset=utf-8")
@@ -4372,13 +4594,15 @@ class Handler(BaseHTTPRequestHandler):
             )
             return
         if chemin == "/api/sante":
+            # Route publique : on ne renvoie pas le message d'erreur brut de la
+            # boucle Home Assistant (il peut contenir une adresse ou une URL interne).
             self._json(200, {
                 "ok": True,
                 "version": VERSION,
                 "demarrage": DEMARRE,
                 "configure": bool(HA_CFG["url"]),
                 "auth": auth_requise(),
-                "erreur": ETAT["erreur"],
+                "erreur": "Home Assistant injoignable" if ETAT["erreur"] else None,
                 "ha_ok": bool(HA_CFG["url"]) and ETAT["erreur"] is None,
             })
             return
@@ -4500,6 +4724,11 @@ class Handler(BaseHTTPRequestHandler):
                 print(f"[jwdb] caméra indisponible ({err})", flush=True)
                 self._json(502, {"erreur": "Caméra indisponible pour le moment."})
                 return
+            # Le type annoncé par Home Assistant n'est pas recopié tel quel : seul
+            # un vrai type d'image passe, sinon on force image/jpeg.
+            ctype = (ctype or "").split(";", 1)[0].strip().lower()
+            if not ctype.startswith("image/"):
+                ctype = "image/jpeg"
             self.send_response(200)
             self.send_header("Content-Type", ctype)
             self.send_header("Content-Length", str(len(corps)))
@@ -4513,13 +4742,50 @@ class Handler(BaseHTTPRequestHandler):
     def do_POST(self):
         global CODE_HASH
         chemin = self.path.split("?", 1)[0]
-        if not _hote_autorise(self.headers.get("Host", "")):
+        self._corps = None
+        hote = self.headers.get("Host", "")
+        if not _hote_autorise(hote):
+            self._vider()
             self._json(421, {"erreur": "hôte non autorisé"})
             return
+        # CSRF : en navigateur, l'en-tête Origin dit d'où vient la requête. Il doit
+        # désigner ce panneau ; un service voisin sur la même adresse IP (autre port)
+        # est refusé. Sec-Fetch-Site est vérifié quand le navigateur l'envoie.
+        origine = self.headers.get("Origin")
+        if origine and not _origine_locale(origine, hote):
+            self._vider()
+            self._json(403, {"ok": False, "erreur": "Origine refusée."})
+            return
+        site = (self.headers.get("Sec-Fetch-Site") or "").strip().lower()
+        if site and site not in ("same-origin", "none"):
+            self._vider()
+            self._json(403, {"ok": False, "erreur": "Origine refusée."})
+            return
+        # Toutes les routes POST parlent JSON, sauf les deux envois d'image qui
+        # portent leur propre type. Sans ce contrôle, un formulaire texte pourrait
+        # poster du JSON sans CORS.
+        if chemin not in ("/api/fond", "/api/ecran/photos/envoyer"):
+            ctype = (self.headers.get("Content-Type") or "").split(";", 1)[0].strip().lower()
+            if ctype != "application/json":
+                self._vider()
+                self._json(415, {"ok": False, "erreur": "Content-Type application/json attendu."})
+                return
+            # Le corps JSON est lu tout de suite, même par les routes qui n'en
+            # ont pas besoin : sinon il resterait dans la connexion HTTP/1.1 et
+            # serait pris pour la requête suivante.
+            try:
+                taille = int(self.headers.get("Content-Length") or 0)
+            except ValueError:
+                taille = 0
+            if taille > 200000:
+                self.close_connection = True
+            elif taille > 0:
+                self._corps = self.rfile.read(taille)
         if chemin == "/api/connexion":
             self._connexion()
             return
         if not _autorise(self):
+            self._vider()
             self._json(401, {"ok": False, "erreur": "Code d'accès requis."})
             return
         if chemin == "/api/ecran/photos/envoyer":
@@ -4568,6 +4834,9 @@ class Handler(BaseHTTPRequestHandler):
             self._json(200, {"ok": True, "auth": auth_requise()})
             return
         if chemin == "/api/deconnexion":
+            m = _cookies(self).get("jwdb")
+            if m and m.value:
+                _revoquer_session(m.value)
             reponse = b'{"ok": true}'
             self.send_response(200)
             self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -4692,6 +4961,7 @@ def main(argv=None) -> int:
         CODE_HASH = str(config.get("code") or "")
     definir_fuseau(str(config.get("fuseau") or os.environ.get("TZ") or ""))
     SECRET = secret_sessions(CONFIG_CHEMIN)
+    _charger_revoques()
 
     url = (args.url or os.environ.get("HA_URL", "") or str(config.get("url") or "")).strip().rstrip("/")
     token = os.environ.get(args.token_env, "").strip()
@@ -4736,7 +5006,7 @@ def main(argv=None) -> int:
     # surveillance des nouvelles versions : pastille sur la roue des réglages
     threading.Thread(target=surveiller_maj, daemon=True, name="maj").start()
 
-    srv = ThreadingHTTPServer((args.host, args.port), Handler)
+    srv = Serveur((args.host, args.port), Handler)
     if PRET["ok"]:
         print(f"JWDB {VERSION} : http://{args.host}:{args.port}/  (profil {PROFIL_CHEMIN})")
     else:

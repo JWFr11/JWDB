@@ -77,7 +77,7 @@
     src:url('/fonts/share-tech-mono-400.woff2') format('woff2');
     unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
   @font-face{font-family:'Matrix Kana'; font-style:normal; font-weight:400; font-display:block;
-    src:url(fonts/matrix-kana.woff2?v=1.0.3-beta) format('woff2');}
+    src:url(fonts/matrix-kana.woff2?v=1.0.4-beta) format('woff2');}
   *{box-sizing:border-box}
   [hidden]{display:none !important}
   html,body{margin:0;height:100%}
@@ -1192,14 +1192,22 @@
   #pluie[hidden]{display:none}
   /* écran de veille : plein écran par-dessus tout */
   #veille{position:fixed; inset:0; z-index:80; display:none; background:#000; overflow:hidden; color:#f2f5f8}
-  #veille.on{display:block}
+  #veille.on{display:block; cursor:none}
   #veille canvas{position:absolute; inset:0; width:100%; height:100%; display:block}
   #veille [hidden]{display:none !important}
   .v-horloge{position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.4vh;
     background:radial-gradient(1200px 700px at 50% 35%, #10151c 0%, #05070a 70%)}
-  .v-heure{font-size:min(27vw, 33vh); line-height:.92; font-weight:600; letter-spacing:.01em; font-variant-numeric:tabular-nums}
+  .v-heure{font-size:min(27vw, 33vh); line-height:.92; font-weight:600; letter-spacing:.01em; font-variant-numeric:tabular-nums; color:#a8b2bc}
   .v-date{font-size:min(3.8vw, 4.4vh); color:#9aa7b8; letter-spacing:.02em}
-  .v-conso{margin-top:3.4vh; font-size:min(5vw, 5.6vh); font-weight:600; color:var(--accent); font-variant-numeric:tabular-nums}
+  .v-tempo{margin-top:1.2vh; font-size:max(13px, min(2.4vw, 2.8vh)); letter-spacing:.14em; text-transform:uppercase; color:#8d97a1}
+  .v-tempo b{font-weight:600; letter-spacing:.06em; color:#f4f7fb}
+  .v-tempo.t-bleu b{color:var(--tempo-bleu)}
+  .v-tempo.t-rouge b{color:var(--tempo-rouge)}
+  .v-tempo.t-blanc b{color:#f4f7fb}
+  .v-conso{margin-top:3.4vh; font-size:min(5vw, 5.6vh); font-weight:600; font-variant-numeric:tabular-nums}
+  .v-conso.n-vert b{color:var(--ok)}
+  .v-conso.n-blanc b{color:#f4f7fb}
+  .v-conso.n-rouge b{color:var(--tempo-rouge)}
   .v-conso small{font-size:.48em; font-weight:400; color:#9aa7b8; margin-left:.5em}
   .v-photos{position:absolute; inset:0; background:#000}
   .v-photo{position:absolute; inset:0; width:100%; height:100%; object-fit:contain; opacity:0;
@@ -1483,6 +1491,7 @@
   <div class="v-horloge" hidden>
     <div class="v-heure" id="v-heure">--:--</div>
     <div class="v-date" id="v-date"></div>
+    <div class="v-tempo" id="v-tempo" hidden></div>
     <div class="v-conso" id="v-conso" hidden></div>
   </div>
   <div class="v-photos" hidden>
@@ -1755,6 +1764,12 @@
       </div>
       <div class="reglage">
         <label class="ligne-reglage"><span>Délai d'activation (s)</span><input type="number" id="e-delai" min="5" max="7200" step="5"></label>
+      </div>
+      <div id="e-horloge-bloc" hidden>
+        <div class="reglage">
+          <div class="ligne-reglage"><span>Entité pour la consommation (W)</span></div>
+          <select id="e-veille-conso"></select>
+        </div>
       </div>
       <div id="e-photos-bloc" hidden>
         <div class="reglage">
@@ -3128,11 +3143,48 @@ function ajusterTitreCarte(h, carte){
   }
 }
 
+/* Ligne « 0 W solaire · prévision 6,4 kWh » de la carte Énergie : cadre posé plus
+   étroit que le texte (le texte se repliait sur deux lignes alors que la carte avait
+   de la place). Même règle : une seule ligne, cadre élargi vers la droite jusqu'à la
+   pièce suivante sur la même ligne ou la marge de la carte, sinon police réduite. */
+function ajusterSousTitreEnergie(s, carte){
+  if (s.style.position !== 'absolute' || getComputedStyle(s).display === 'none') return;
+  if (s.dataset.wPose !== undefined) s.style.width = s.dataset.wPose;
+  if (!s.style.width) return;
+  s.style.whiteSpace = 'nowrap';
+  if (s.scrollWidth <= s.clientWidth + 1) return;
+  const rc = carte.getBoundingClientRect(), rs = s.getBoundingClientRect();
+  if (rs.width <= 0 || s.clientWidth <= 0) return;
+  const ech = rs.width / s.clientWidth;                 // carte de l'éditeur mise à l'échelle
+  let droite = rc.right - 4 * ech;
+  carte.querySelectorAll('[data-piece]').forEach(el => {
+    if (el === s) return;
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) return;
+    const memeLigne = r.bottom > rs.top + 1 * ech && r.top < rs.bottom - 1 * ech;
+    if (memeLigne && r.left > rs.left + 2 * ech && r.left < droite) droite = r.left;
+  });
+  const libre = Math.floor((droite - rs.left) / ech);
+  if (Math.ceil(s.scrollWidth) <= libre){
+    s.style.width = Math.ceil(s.scrollWidth + 1) + 'px';
+    return;
+  }
+  s.style.width = Math.max(0, libre) + 'px';
+  let f = parseFloat(getComputedStyle(s).fontSize) || 12, g = 0;
+  while (s.scrollWidth > s.clientWidth + 1 && f > 12 && g++ < 100){
+    f = Math.max(12, f - 0.5);
+    s.style.fontSize = f + 'px';
+  }
+}
+
 function ajusterTitresCartes(racine){
   const r = racine || document;
   const cartes = [...r.querySelectorAll('.carte')];
   if (r.matches && r.matches('.carte')) cartes.unshift(r);   // la racine elle-même est une carte
-  cartes.forEach(carte => carte.querySelectorAll('h2').forEach(h => ajusterTitreCarte(h, carte)));
+  cartes.forEach(carte => {
+    carte.querySelectorAll('h2').forEach(h => ajusterTitreCarte(h, carte));
+    carte.querySelectorAll('.c-energy .sub').forEach(s => ajusterSousTitreEnergie(s, carte));
+  });
 }
 
 // La carte peut être redimensionnée à la souris sans que son contenu soit
@@ -3477,6 +3529,8 @@ function poserPiece(el, carte, p){
   if (el.matches('.cit-texte')) el.dataset.hPose = el.style.height || '';
   // citation : largeur posée du cadre de l'auteur (ajusterCitation peut l'élargir vers la droite)
   if (el.matches('.cit-auteur')) el.dataset.wPose = el.style.width || '';
+  // Énergie : largeur posée du cadre de la ligne « solaire · prévision »
+  if (el.matches('.c-energy .sub')) el.dataset.wPose = el.style.width || '';
   // la pastille du jour grossit ses polices avec sa boîte (facteur sc)
   if (el.matches('.ag-une-pastille')) el.style.setProperty('--p-sc', String(sc));
   // La taille du texte vient des variables --tN de la carte (rôles du thème ×
@@ -4580,6 +4634,7 @@ function rendreCapteurs(){
     ).join('');
   };
   remplir('e-conso', e.puissances, c.conso);
+  remplir('e-veille-conso', e.puissances, ((BROUILLON || {}).ecran || {}).conso_entite || '');
   remplir('e-solaire', e.puissances, c.solaire);
   remplir('e-prevision', e.energies, c.prevision_jour);
   const en = (BROUILLON || {}).energie || {};
@@ -7825,7 +7880,7 @@ document.getElementById('maj-dlg-fermer').onclick = async () => {
   document.getElementById('maj-dlg').classList.remove('on');
   MAJ_ANNONCE = null;
   if (annonce && neuf){
-    try { await fetch('/api/maj/annonce/vu', {method: 'POST'}); } catch (err){ /* sans effet */ }
+    try { await fetch('/api/maj/annonce/vu', {method: 'POST', headers: {'Content-Type': 'application/json'}}); } catch (err){ /* sans effet */ }
   }
 };
 document.getElementById('maj-dlg').onclick = e => {
@@ -7914,7 +7969,7 @@ $('#btn-maj').onclick = async () => {
   bouton.disabled = true;
   etat.textContent = 'Mise à jour en cours…';
   try {
-    const r = await fetch('/api/maj', {method: 'POST'});
+    const r = await fetch('/api/maj', {method: 'POST', headers: {'Content-Type': 'application/json'}});
     const d = await r.json();
     if (!d.ok){
       etat.textContent = d.erreur || 'Mise à jour impossible.';
@@ -7960,7 +8015,7 @@ $('#btn-jeton').onclick = async () => {
   }
 };
 $('#btn-deconnexion').onclick = async () => {
-  await fetch('/api/deconnexion', {method: 'POST'}).catch(() => {});
+  await fetch('/api/deconnexion', {method: 'POST', headers: {'Content-Type': 'application/json'}}).catch(() => {});
   location.href = '/connexion';
 };
 
@@ -8059,7 +8114,7 @@ $('#btn-generer-plan').onclick = async () => {
   const ok = await demander(
     'Cela remplace le plan actuel (étages, pièces, positions, lampes). Continuer ?');
   if (!ok) return;
-  const r = await fetch('/api/plan/generer', {method: 'POST'});
+  const r = await fetch('/api/plan/generer', {method: 'POST', headers: {'Content-Type': 'application/json'}});
   const j = await r.json();
   $('#plan-info').textContent = j.ok
     ? `${j.pieces} pièce(s) générée(s) depuis Home Assistant${j.etages > 1 ? ` sur ${j.etages} étages` : ''}.`
@@ -8519,13 +8574,13 @@ function renderEnergie(en){
   if (reperes){
     const lignes = [];
     if (en.tempo_jour || en.tempo_demain)
-      lignes.push(`<div class="ev"><time>${(en.tempo_jour || '-').toLowerCase()}</time>` +
-        `<span>Aujourd'hui - demain : <b>${(en.tempo_demain || '-').toLowerCase()}</b> · heures creuses ${plagesHeuresCreuses(en)}</span></div>`);
+      lignes.push(`<div class="ev"><time>${echapper((en.tempo_jour || '-').toLowerCase())}</time>` +
+        `<span>Aujourd'hui - demain : <b>${echapper((en.tempo_demain || '-').toLowerCase())}</b> · heures creuses ${echapper(plagesHeuresCreuses(en))}</span></div>`);
     if (en.tarif_actuel || jr.bleu || jr.blanc || jr.rouge)
-      lignes.push(`<div class="ev"><time>${String(en.tarif_actuel || '-').replace('.', ',')}</time>` +
+      lignes.push(`<div class="ev"><time>${echapper(String(en.tarif_actuel || '-').replace('.', ','))}</time>` +
         `<span>€/kWh en ce moment` +
         ((jr.bleu || jr.blanc || jr.rouge)
-          ? ` · jours restants : <b>${nettoie(jr.bleu)}</b> bleus, <b>${nettoie(jr.blanc)}</b> blancs, <b>${nettoie(jr.rouge)}</b> rouges`
+          ? ` · jours restants : <b>${echapper(nettoie(jr.bleu))}</b> bleus, <b>${echapper(nettoie(jr.blanc))}</b> blancs, <b>${echapper(nettoie(jr.rouge))}</b> rouges`
           : '') + `</span></div>`);
     reperes.innerHTML = lignes.join('');
   }
@@ -9102,7 +9157,7 @@ pluieAppliquer(!!(THEME_COURANT && THEME_COURANT.matrix), (THEME_COURANT && THEM
 /* ============================================================
    Écrans de veille (Matrix, horloge + consommation, cadre photo)
    ============================================================ */
-const ECRAN_DEFAUT = {type:'aucun', delai:120, photos_dossier:'', photos_duree:12, photos_transition:1.6, photos_aleatoire:true, photos_cadrage:'ajuster'};
+const ECRAN_DEFAUT = {type:'aucun', delai:120, photos_dossier:'', photos_duree:12, photos_transition:1.6, photos_aleatoire:true, photos_cadrage:'ajuster', conso_entite:''};
 const VEILLE_MIN_ACTIVITE = 800;
 
 /* --- pluie Matrix de l'écran de veille : plein écran, plus dense, tête lumineuse --- */
@@ -9241,6 +9296,33 @@ function veilleMessage(texte){
   el.hidden = !texte;
   el.textContent = texte || '';
 }
+/* couleurs de la consommation de l'écran de veille : vert réservé au négatif
+   (injection), blanc en consommation normale, rouge au-delà de 11 000 W
+   (seuil déjà utilisé par le panneau mural, abonnement 12 kVA) */
+const VEILLE_CONSO_SEUIL_ROUGE = 11000;
+function veilleNiveauConso(w){
+  if (w < 0) return 'n-vert';
+  if (w > VEILLE_CONSO_SEUIL_ROUGE) return 'n-rouge';
+  return 'n-blanc';
+}
+function veilleMajTempo(){
+  const vt = document.getElementById('v-tempo');
+  if (!vt) return;
+  let jour = '';
+  try {
+    const cartes = (typeof ETAT !== 'undefined' && ETAT && ETAT.cartes) || [];
+    const acc = cartes.find(c => c && c.extra && c.extra.tempo);
+    jour = String((acc && acc.extra.tempo.jour) || '').trim();
+  } catch(_){}
+  const norm = jour.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
+  const couleur = /rouge/.test(norm) ? 'rouge' : /blanc/.test(norm) ? 'blanc' : /bleu/.test(norm) ? 'bleu' : '';
+  if (!couleur){ vt.hidden = true; vt.textContent = ''; vt.className = 'v-tempo'; return; }
+  vt.className = 'v-tempo t-' + couleur;
+  vt.textContent = 'Tempo ';
+  const b = document.createElement('b'); b.textContent = couleur;
+  vt.appendChild(b);
+  vt.hidden = false;
+}
 function veilleHorlogeDemarrer(){
   document.querySelector('#veille .v-horloge').hidden = false;
   const maj = () => {
@@ -9249,13 +9331,17 @@ function veilleHorlogeDemarrer(){
     try {
       document.getElementById('v-date').textContent = new Intl.DateTimeFormat('fr-FR', {weekday:'long', day:'numeric', month:'long', year:'numeric'}).format(d);
     } catch(_){ document.getElementById('v-date').textContent = d.toLocaleDateString(); }
+    veilleMajTempo();
     const el = document.getElementById('v-conso');
     const live = (typeof ETAT !== 'undefined' && ETAT && ETAT.energie_live) || {};
+    const vc = (typeof ETAT !== 'undefined' && ETAT && ETAT.veille_conso) || null;
     const num = v => { if (v === null || v === undefined || v === '') return null; const n = Number(String(v).replace(',', '.')); return Number.isFinite(n) ? n : null; };
-    const w = num(live.w);
+    const w = vc ? num(vc.w) : num(live.w);
     el.textContent = '';
+    el.className = 'v-conso';
     if (w === null){ el.hidden = true; return; }
     el.hidden = false;
+    el.className = 'v-conso ' + veilleNiveauConso(w);
     const b = document.createElement('b'); b.textContent = Math.round(w).toLocaleString('fr-FR') + ' W';
     el.appendChild(b);
     const sol = num(live.solaire);
@@ -9344,6 +9430,7 @@ function veilleLancer(type){
   document.getElementById('veille-canvas').hidden = true;
   document.querySelector('#veille .v-scan').hidden = true;
   document.querySelector('#veille .v-horloge').hidden = true;
+  document.querySelector('#veille .v-tempo').hidden = true;
   document.querySelector('#veille .v-photos').hidden = true;
   veilleMessage('');
   if (type === 'matrix' || type === 'matrix_accent'){
@@ -9364,6 +9451,7 @@ function veiller(){
   const v = document.getElementById('veille');
   v.classList.remove('on'); v.setAttribute('aria-hidden', 'true');
   document.querySelector('#veille .v-horloge').hidden = true;
+  document.querySelector('#veille .v-tempo').hidden = true;
   document.querySelector('#veille .v-photos').hidden = true;
   document.querySelectorAll('#veille .v-photo').forEach(el => { el.classList.remove('on', 'v-zoom'); el.removeAttribute('src'); });
   veilleMessage('');
@@ -9522,7 +9610,9 @@ function majNuitChamps(){
 function majEcranChamps(){
   const sel = document.getElementById('e-type');
   const bloc = document.getElementById('e-photos-bloc');
+  const hb = document.getElementById('e-horloge-bloc');
   if (sel && bloc) bloc.hidden = sel.value !== 'photos';
+  if (sel && hb) hb.hidden = sel.value !== 'horloge';
 }
 
 function rendreEcran(){
@@ -9536,6 +9626,14 @@ function rendreEcran(){
   set('e-photos-transition', e.photos_transition ?? 1.6);
   const c = document.getElementById('e-photos-aleatoire'); if (c) c.checked = !!e.photos_aleatoire;
   set('e-photos-cadrage', (e.photos_cadrage === 'remplir' || e.photos_cadrage === 'flou') ? e.photos_cadrage : 'ajuster');
+  const vc = document.getElementById('e-veille-conso');
+  if (vc){
+    const voulu = e.conso_entite || '';
+    if (voulu && !Array.from(vc.options).some(o => o.value === voulu)){
+      const o = document.createElement('option'); o.value = voulu; o.textContent = voulu; vc.appendChild(o);
+    }
+    vc.value = voulu;
+  }
   majEcranChamps();
   if (typeof ePhotosRafraichir === 'function') ePhotosRafraichir();
 }
@@ -9552,18 +9650,19 @@ function lireEcran(){
     photos_transition: Math.round(num('e-photos-transition', 1.6, 0, 10) * 10) / 10,
     photos_aleatoire: chk ? !!chk.checked : true,
     photos_cadrage: (cadrage && ['ajuster', 'remplir', 'flou'].includes(cadrage.value)) ? cadrage.value : 'ajuster',
+    conso_entite: String(val('e-veille-conso', '') || '').trim().slice(0, 200),
   };
 }
 document.addEventListener('input', e => {
   if (!BROUILLON || !e.target) return;
-  if (['e-type','e-delai','e-photos-dossier','e-photos-duree','e-photos-transition','e-photos-cadrage'].includes(e.target.id)){
+  if (['e-type','e-delai','e-veille-conso','e-photos-dossier','e-photos-duree','e-photos-transition','e-photos-cadrage'].includes(e.target.id)){
     BROUILLON.ecran = lireEcran();
     const r = document.getElementById('retour'); if (r) r.textContent = 'écran de veille - Enregistrer pour appliquer';
   }
 });
 document.addEventListener('change', e => {
   if (!BROUILLON || !e.target) return;
-  if (e.target.id === 'e-photos-aleatoire' || e.target.id === 'e-type'){
+  if (e.target.id === 'e-photos-aleatoire' || e.target.id === 'e-type' || e.target.id === 'e-veille-conso'){
     BROUILLON.ecran = lireEcran();
     majEcranChamps();
     if (e.target.id === 'e-type'){
