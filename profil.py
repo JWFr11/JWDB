@@ -54,7 +54,6 @@ PAGES_DEFAUT = {
     ],
     "agenda": [
         {"id": "semaine", "x": 0, "y": 0, "w": 13, "h": 20},
-        {"id": "ecole_page", "x": 13, "y": 0, "w": 7, "h": 10},
         {"id": "devoirs_page", "x": 13, "y": 10, "w": 7, "h": 10},
     ],
     "cameras": [],
@@ -97,7 +96,6 @@ ORDRE_PREFERE = [
     "agenda",
     "ecole",
     "maison",
-    "devoirs",
     "lampes",
     "vehicule",
     "cameras",
@@ -248,16 +246,15 @@ def depuis_decouverte(decouverte: dict, url: str = "") -> dict:
     max_actives = 4 + (1 if "accueil" in possibles else 0) + (1 if "plan" in possibles else 0)
     for cid in ORDRE_PREFERE:
         if cid in possibles:
-            # Les cartes scolaires (École, Devoirs) ne s'activent qu'une fois les
-            # enfants réglés : au premier lancement ils ne le sont pas, elles
-            # resteraient vides ou afficheraient des prénoms bruts. Elles restent
-            # proposées, décochées, dans les réglages.
-            actif = cid not in ("ecole", "devoirs") and len(p["ordre"]) < max_actives
+            # La carte École ne s'active qu'une fois les enfants réglés : au
+            # premier lancement ils ne le sont pas, elle resterait vide ou
+            # afficherait des prénoms bruts. Elle reste proposée, décochée.
+            actif = cid != "ecole" and len(p["ordre"]) < max_actives
             p["cartes"][cid] = {"actif": actif, "options": {}}
             if actif:
                 p["ordre"].append(cid)
             if cid == "agenda":
-                # « Au programme » naît sans calendrier coché : l'utilisateur choisit
+                # « Agenda » naît sans calendrier coché : l'utilisateur choisit
                 # les siens dans Réglages → Cartes → Agenda. Sans ces deux listes
                 # vides, le repli de `calendriers_utiles()` prendrait tout (Pronote
                 # compris) et noierait la carte dès la première ouverture.

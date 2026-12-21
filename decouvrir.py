@@ -32,7 +32,7 @@ try:
 except ImportError:  # pragma: no cover
     sys.exit("Le module 'websockets' est requis : pip install websockets")
 
-VERSION = "1.0.4-beta"
+VERSION = "1.0.5-beta"
 
 # --------------------------------------------------------------------------
 # Heuristiques de classement
@@ -464,7 +464,7 @@ def analyser(
         ),
         carte(
             "agenda",
-            "Au programme",
+            "Agenda",
             "ok" if compte("calendriers") else "non",
             f"{compte('calendriers')} calendrier(s)",
             [f["entity_id"] for f in familles["calendriers"]],
@@ -479,15 +479,6 @@ def analyser(
             if calendriers_ecole
             else "Aucun calendrier scolaire détecté",
             [f["entity_id"] for f in calendriers_ecole],
-        ),
-        carte(
-            "devoirs",
-            "Devoirs et moyennes",
-            "ok" if compte("pronote") else "non",
-            f"{compte('pronote')} capteur(s) Pronote"
-            if compte("pronote")
-            else "Aucun carnet de notes détecté",
-            [f["entity_id"] for f in familles["pronote"][:4]],
         ),
         carte(
             "cameras",

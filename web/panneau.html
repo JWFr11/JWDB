@@ -77,7 +77,7 @@
     src:url('/fonts/share-tech-mono-400.woff2') format('woff2');
     unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
   @font-face{font-family:'Matrix Kana'; font-style:normal; font-weight:400; font-display:block;
-    src:url(fonts/matrix-kana.woff2?v=1.0.4-beta) format('woff2');}
+    src:url(fonts/matrix-kana.woff2?v=1.0.5-beta) format('woff2');}
   *{box-sizing:border-box}
   [hidden]{display:none !important}
   html,body{margin:0;height:100%}
@@ -642,8 +642,8 @@
   .agj::before{content:''; position:absolute; left:calc(-1 * var(--marge-carte));
     top:3px; bottom:3px; width:6px; border-radius:3px; background:transparent}
   .agj:last-child{border-bottom:0}
-  /* carte « Au programme » : la pastille reste à gauche, seules les tâches défilent */
-  /* carte « Au programme » : en flux (mobile, sans disposition), la carte
+  /* carte « Agenda » : la pastille reste à gauche, seules les tâches défilent */
+  /* carte « Agenda » : en flux (mobile, sans disposition), la carte
      elle-même est une grille et remet la pastille et les tâches côte à côte */
   .carte-g[data-id="agenda"] .carte.a-semaine{display:grid;
     grid-template-columns:auto minmax(0,1fr); gap:0 11px;
@@ -678,7 +678,8 @@
      l'éditeur pour pouvoir régler sa place */
   .agj-date.ag-une-pastille.masquee{display:none}
   body.edition-carte .agj-date.ag-une-pastille.masquee{display:flex; opacity:.45}
-  .carte.a-semaine.t-rouge::before{background:var(--tempo-rouge); animation:pouls 2.4s cubic-bezier(.4,0,.6,1) infinite}
+  .carte.a-semaine.t-rouge::before{background:var(--tempo-rouge); animation:pouls 2.4s cubic-bezier(.4,0,.6,1) infinite;
+    animation-delay:var(--pouls-delai, 0s); will-change:opacity, transform}
   .carte.a-semaine.t-blanc::before{background:#f4f7fb}
   .carte.a-semaine.t-bleu::before{background:var(--tempo-bleu)}
   .ag-une-taches{display:flex; flex-direction:column; gap:6px; min-width:0; min-height:0;
@@ -688,7 +689,7 @@
   .agj.t-blanc::before{background:#f4f7fb}
   .agj.t-bleu::before{background:var(--tempo-bleu)}
   .agj.on .agj-date span{color:#08201C}
-  /* pastille compacte : elle doit tenir dans une petite carte (Au programme) */
+  /* pastille compacte : elle doit tenir dans une petite carte (Agenda) */
   .agj-date{display:flex; flex-direction:column; align-items:center; gap:0; line-height:1;
     min-width:42px; padding:4px 6px; border-radius:7px; background:rgba(255,255,255,.04)}
   .agj-date b{font-size:calc(var(--t6) * .78); font-family:var(--f-t8); font-weight:600;
@@ -845,7 +846,10 @@
   .mico.veh-branche{color:#6cb6ff}
   .mico.veh-blanc{color:#fff}
   @keyframes pouls{0%,100%{opacity:.45; transform:scale(.94)}50%{opacity:1; transform:scale(1.06)}}
-  @media (prefers-reduced-motion: reduce){.mico.pulse,.tempo-rouge,.carte.a-semaine.t-rouge::before{animation:none; opacity:1; will-change:auto}}
+  /* texte qui pulse : l'opacité seule (pas de scale) est confiée au compositeur,
+     le texte reste net et n'est pas ré-rasterisé à chaque image */
+  @keyframes poulsTexte{0%,100%{opacity:.5}50%{opacity:1}}
+  @media (prefers-reduced-motion: reduce){.mico.pulse,.a-t-gauche .tempo-rouge,.v-tempo.t-rouge b,.carte.a-semaine.t-rouge::before{animation:none; opacity:1; will-change:auto}}
   .msg b{display:block; font-weight:500}
   .msg small{display:block; color:var(--doux); font-size:var(--t8); font-family:var(--f-t8)}
 
@@ -880,7 +884,10 @@
   .a-t-demain em{font-style:italic; text-transform:none; letter-spacing:.02em}
   .a-tempo b{font-weight:600; letter-spacing:0}
   .a-t-gauche b, .a-t-demain b{font-weight:700}
-  .tempo-rouge{color:var(--tempo-rouge); animation:pouls 2.4s cubic-bezier(.4,0,.6,1) infinite}
+  .tempo-rouge{color:var(--tempo-rouge)}
+  /* seule la couleur du jour pulse ; celle de demain reste fixe */
+  .a-t-gauche .tempo-rouge{animation:poulsTexte 2.4s ease-in-out infinite;
+    animation-delay:var(--pouls-delai, 0s); will-change:opacity}
   .tempo-blanc{color:#f4f7fb}
   .tempo-bleu{color:var(--tempo-bleu)}
 
@@ -1202,7 +1209,8 @@
   .v-tempo{margin-top:1.2vh; font-size:max(13px, min(2.4vw, 2.8vh)); letter-spacing:.14em; text-transform:uppercase; color:#8d97a1}
   .v-tempo b{font-weight:600; letter-spacing:.06em; color:#f4f7fb}
   .v-tempo.t-bleu b{color:var(--tempo-bleu)}
-  .v-tempo.t-rouge b{color:var(--tempo-rouge)}
+  .v-tempo.t-rouge b{color:var(--tempo-rouge); animation:poulsTexte 2.4s ease-in-out infinite;
+    animation-delay:var(--pouls-delai, 0s); will-change:opacity}
   .v-tempo.t-blanc b{color:#f4f7fb}
   .v-conso{margin-top:3.4vh; font-size:min(5vw, 5.6vh); font-weight:600; font-variant-numeric:tabular-nums}
   .v-conso.n-vert b{color:var(--ok)}
@@ -2426,6 +2434,10 @@ function planCourant(){
   };
 }
 
+/* phase de la pulsation Tempo (2,4 s) : un rendu complet (poussée SSE toutes
+   les 2 s) recrée les nœuds ; ce délai négatif replace l'animation au même
+   point du cycle au lieu de la faire repartir de zéro (saut visible) */
+function delaiPouls(){ return (Date.now() / 1000 % 2.4).toFixed(2); }
 function echapper(t){
   return String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -2471,7 +2483,7 @@ function carteHTML(c, titre){
            <div class="a-date" data-piece="date">${echapper(date)}</div></div>
       <div class="a-tempo">
         <i class="a-ligne" data-piece="ligne"></i>
-        <div class="a-t-gauche" data-piece="tempo-jour">Tempo <b class="tempo-${echapper(couleur)}">${echapper(tempo.jour || '-')}</b></div>
+        <div class="a-t-gauche" data-piece="tempo-jour">Tempo <b class="tempo-${echapper(couleur)}" style="--pouls-delai:-${delaiPouls()}s">${echapper(tempo.jour || '-')}</b></div>
         <div class="a-t-milieu" data-piece="tempo-milieu">${total ? `<b>${n}</b> ${motPieces}` : ''}</div>
         <div class="a-t-demain" data-piece="tempo-demain"><em>Demain</em> <b class="${(() => { const d = String(tempo.demain ?? '').trim(); const vide = !d || /^(unavailable|indisponible|inconnu|unknown|-+)$/i.test(d); return vide ? '' : 'tempo-' + echapper(d.toLowerCase()); })()}">${(() => { const d = String(tempo.demain ?? '').trim(); return /^(unavailable|indisponible|inconnu|unknown|-+)$/i.test(d) ? '--' : (d || '--'); })()}</b></div>
       </div>
@@ -2498,7 +2510,7 @@ function carteHTML(c, titre){
   }
   if (c.type === 'agenda'){
     // même forme que la carte Calendrier : pastille du jour + tâches des
-    // calendriers cochés dans « Au programme »
+    // calendriers cochés dans « Agenda »
     const jours = c.extra?.liste || [];
     if (c.extra?.sans_calendriers){
       return `<section class="carte a-semaine">${t}<div class="agj-vide">Aucun calendrier choisi : ⚙ → Cartes → Agenda</div></section>`;
@@ -2516,7 +2528,7 @@ function carteHTML(c, titre){
           '<div class="agj-vide">Rien de prévu</div>'}</div>`
       : '<div class="agj-vide">Rien de prévu</div>';
 
-    return `<section class="carte a-semaine${tempoCarte}">${t}${corps}</section>`;
+    return `<section class="carte a-semaine${tempoCarte}" style="--pouls-delai:-${delaiPouls()}s">${t}${corps}</section>`;
   }
   if (c.type === 'ecole'){
     const enfants = c.extra?.enfants || [];
@@ -3263,10 +3275,6 @@ function carteSemaine(titre){
   </section>`;
 }
 
-function carteEcolePage(titre){
-  return `<section class="carte"><h2>${echapper(titre || 'École - horaires')}</h2><div class="ecole" data-agenda-ecole></div></section>`;
-}
-
 function carteDevoirsPage(titre, id){
   return `<section class="carte a-devoirs" data-dev-carte="${echapper(id || 'devoirs_page')}">
     <h2>${echapper(titre || 'Devoirs à venir')}</h2>
@@ -3380,7 +3388,6 @@ function contenuCarte(page, id){
   if (type === 'journee') return carteJournee(titre);
   if (type === 'reperes') return carteReperes(titre);
   if (type === 'semaine') return carteSemaine(titre);
-  if (type === 'ecole_page') return carteEcolePage(titre);
   if (type === 'devoirs_page') return carteDevoirsPage(titre, id);
   if (type === 'citation') return carteCitation(titre);
   if (type.startsWith('cam:')) return carteCamera(type.slice(4), titre);
@@ -3390,7 +3397,7 @@ function contenuCarte(page, id){
 }
 
 /* Cartes retirées du produit : un profil ancien peut encore en garder une place. */
-const CARTES_RETIREES = new Set(['presence', 'climat', 'aspirateur', 'medias', 'meteo', 'tempo']);
+const CARTES_RETIREES = new Set(['presence', 'climat', 'aspirateur', 'medias', 'meteo', 'tempo', 'devoirs', 'ecole_page']);
 
 function cartesDe(page){
   const tiroirOuvert = document.getElementById('tiroir')?.classList.contains('on');
@@ -4196,10 +4203,7 @@ function brancherElements(el){
     const nom = (carte?.querySelector('h2, .entete-courbe, .ag-tete')?.textContent || '').trim()
       || typeDe(g.dataset.id);
     if (!await demander(`Réinitialiser la disposition de la carte « ${nom} » ?`)) return;
-    [g.dataset.id, typeDe(g.dataset.id)].forEach(cle => {
-      const o = (BROUILLON.cartes || {})[cle]?.options;
-      if (o && o.positions) { delete o.positions; delete o.refLargeur; delete o.refHauteur; }
-    });
+    reinitialiserDispositionCarte(typeDe(g.dataset.id));
     rendrePage(PAGE_ACTIVE);
     $('#retour').textContent = 'Disposition de la carte réinitialisée';
   });
@@ -4341,7 +4345,7 @@ function rendrePage(page){
     if (ENERGIE_JOUR) renderEnergie(ENERGIE_JOUR);   // les gabarits repartent à « - »
   }
   if (AGENDA_DATA && cartesDe(page).some(c =>
-      ['semaine', 'ecole_page', 'devoirs_page'].includes(typeDe(c.id)))) renderAgendaPage(AGENDA_DATA);
+      ['semaine', 'devoirs_page'].includes(typeDe(c.id)))) renderAgendaPage(AGENDA_DATA);
   if (cartesDe(page).some(c => typeDe(c.id).startsWith('cam:'))) renderCameras(DERNIERES_CAMS);
   const svgPlan = document.querySelector('#grille-' + page + ' .plan-svg');
   if (svgPlan){
@@ -4372,7 +4376,6 @@ const CATALOGUE_PAGES = {
   ],
   agenda: [
     {id:'semaine', nom:'Calendrier', w:13, h:20},
-    {id:'ecole_page', nom:'École', w:7, h:10},
     {id:'devoirs_page', nom:'Devoirs', w:7, h:10},
   ],
 };
@@ -4685,7 +4688,7 @@ function rendreCalendriers(){
   const choisisProg = new Set(opts.calendriers || []);
   const choisisPage = new Set(calsPage);
   const entete = dispo.length
-    ? '<div class="cal-entete"><span></span><span>Calendrier</span><span>Au programme</span></div>'
+    ? '<div class="cal-entete"><span></span><span>Calendrier</span><span>Agenda</span></div>'
     : '';
   box.innerHTML = entete + dispo.map(c => {
     const id = echapper(c.id), nom = echapper(c.nom);
@@ -4695,12 +4698,12 @@ function rendreCalendriers(){
       <span class="cal-nom" title="${nom}">${nom}</span>
       <label title="Afficher dans le calendrier"><input type="checkbox" data-cal-page="${id}"
         aria-label="Calendrier : ${nom}"${choisisPage.has(c.id) ? ' checked' : ''}>${nPage ? `<span class="cal-ordre">${nPage}</span>` : ''}</label>
-      <label title="Afficher dans Au programme"><input type="checkbox" data-cal="${id}"
-        aria-label="Au programme : ${nom}"${choisisProg.has(c.id) ? ' checked' : ''}>${nProg ? `<span class="cal-ordre">${nProg}</span>` : ''}</label>
+      <label title="Afficher dans Agenda"><input type="checkbox" data-cal="${id}"
+        aria-label="Agenda : ${nom}"${choisisProg.has(c.id) ? ' checked' : ''}>${nProg ? `<span class="cal-ordre">${nProg}</span>` : ''}</label>
     </div>`;
   }).join('');
   // deux éléments d'affichage en plus des calendriers : les horaires d'école et
-  // l'indicateur de couleur Tempo, chacun pour « Calendrier » et « Au programme »
+  // l'indicateur de couleur Tempo, chacun pour « Calendrier » et « Agenda »
   if (dispo.length){
     const nEcolePage = ordrePage.indexOf('ecole') + 1;
     const nEcoleProg = ordreProg.indexOf('ecole') + 1;
@@ -4709,12 +4712,12 @@ function rendreCalendriers(){
     box.innerHTML += `<div class="cal-deux cal-extra">
         <span class="cal-nom">Horaires écoles</span>
         <label title="Afficher dans le calendrier"><input type="checkbox" data-extra="ecole_calendrier">${nEcolePage ? `<span class="cal-ordre">${nEcolePage}</span>` : ''}</label>
-        <label title="Afficher dans Au programme"><input type="checkbox" data-extra="ecole_programme">${nEcoleProg ? `<span class="cal-ordre">${nEcoleProg}</span>` : ''}</label>
+        <label title="Afficher dans Agenda"><input type="checkbox" data-extra="ecole_programme">${nEcoleProg ? `<span class="cal-ordre">${nEcoleProg}</span>` : ''}</label>
       </div>
       <div class="cal-deux cal-extra">
         <span class="cal-nom">Indicateur couleur tempo</span>
         <label title="Afficher dans le calendrier"><input type="checkbox" data-extra="tempo_calendrier">${nTempoPage ? `<span class="cal-ordre">${nTempoPage}</span>` : ''}</label>
-        <label title="Afficher dans Au programme"><input type="checkbox" data-extra="tempo_programme">${nTempoProg ? `<span class="cal-ordre">${nTempoProg}</span>` : ''}</label>
+        <label title="Afficher dans Agenda"><input type="checkbox" data-extra="tempo_programme">${nTempoProg ? `<span class="cal-ordre">${nTempoProg}</span>` : ''}</label>
       </div>`;
     box.querySelectorAll('[data-extra]').forEach(x => { x.checked = !!opts[x.dataset.extra]; });
   }
@@ -5841,7 +5844,6 @@ const LIBELLES_TYPO = {
   agenda:  {t2: 'Titre', t6: 'Libellés', t7: 'Textes secondaires', t8: 'Petit texte'},
   semaine: {t2: 'Titre', t6: 'Libellés', t7: 'Textes secondaires', t8: 'Petit texte'},
   ecole:   {t2: 'Titre', t6: 'Libellés', t7: 'Textes secondaires', t8: 'Petit texte'},
-  ecole_page: {t2: 'Titre', t6: 'Libellés', t7: 'Textes secondaires', t8: 'Petit texte'},
 };
 
 /* Rôles de texte qu'une carte utilise vraiment (ce que son gabarit et sa CSS
@@ -5856,8 +5858,6 @@ const TYPO_CARTES = {
   agenda:       ['t2', 't6', 't7', 't8'],
   semaine:      ['t2', 't6', 't7', 't8'],
   ecole:        ['t2', 't6', 't7', 't8'],
-  ecole_page:   ['t2', 't6', 't7', 't8'],
-  devoirs:      ['t2', 't3', 't6', 't7'],
   devoirs_page: ['t2', 't6', 't7', 't8'],
   maison:       ['t2', 't7', 't8'],
   citation:     ['t2', 't3', 't7'],
@@ -6226,8 +6226,10 @@ $('#btn-fond-suppr').onclick = retirerImageFond;
    des cartes. */
 const PANNEAUX_TYPO = {accueil: 'accueil-panneau', energie: 'energie-panneau', agenda: 'agenda-panneau', maison: 'maison-panneau',
   reperes: 'reperes-panneau', piles: 'piles-panneau', vehicule: 'vehicule-panneau', citation: 'citation-panneau'};
-const NOM_TYPO = {accueil: 'Accueil', courbe: 'Courbe 24 h', journee: 'Journée', semaine: 'Calendrier',
-  ecole: 'École (tableau de bord)', ecole_page: 'École (page)', devoirs: 'Devoirs et moyennes', devoirs_page: 'Devoirs (page)',
+const NOM_TYPO = {accueil: 'Accueil', energie: 'Énergie', courbe: 'Courbe 24 h', journee: 'Journée',
+  reperes: 'Repères', semaine: 'Calendrier', agenda: 'Agenda', maison: 'La maison parle',
+  piles: 'Piles', citation: 'Citation du jour', vehicule: 'Véhicule',
+  ecole: 'École (tableau de bord)', devoirs_page: 'Devoirs (page)',
   lampes: 'Lampes', prises: 'Prises', cameras: 'Caméras'};
 
 function rendreTypoCartes(){
@@ -7201,24 +7203,56 @@ function syncAimantCases(){
   document.querySelectorAll('#p-aimant, #a-aimant, [data-aimant-carte]').forEach(c => { c.checked = AIMANT; });
 }
 
+/* Clés de profil d'une carte : son type ('reperes'), ses copies sur une page
+   ('agenda#2') et, pour les caméras, chaque entité ('cam:xxx'). */
+function clesCartesDe(type){
+  const source = (BROUILLON && BROUILLON.cartes) || {};
+  const cles = Object.keys(source).filter(k => k === type || typeDe(k) === type
+    || (type === 'cameras' && k.startsWith('cam:')));
+  if (cles.length) return cles;
+  return (BROUILLON && BROUILLON.cartes && BROUILLON.cartes[type]) ? [type] : [];
+}
+
+/* Remet une carte dans sa disposition d'origine : les cadres enregistrés
+   (positions, référence de taille) sont effacés pour que le gabarit reprenne
+   sa mise en page par défaut, comme sur un profil neuf. L'accueil reçoit sa
+   disposition de référence (ACCUEIL_POSITIONS_DEFAUT). Les options de la carte
+   (entités, titre, polices…) ne sont pas touchées. */
+function reinitialiserDispositionCarte(type){
+  clesCartesDe(type).forEach(cle => {
+    const o = assurerCarte(cle);
+    delete o.positions; delete o.positionsTexte;
+    if (typeDe(cle) === 'accueil'){
+      // disposition de référence de l'accueil ; sa référence de taille (refLargeur /
+      // refHauteur) reste, elle sert à l'échelle des polices
+      o.positions = JSON.parse(JSON.stringify(ACCUEIL_POSITIONS_DEFAUT));
+      o.positionsTexte = true;
+    } else {
+      delete o.refLargeur; delete o.refHauteur;
+    }
+  });
+}
+
 function reinitPositionsCarte(type){
-  const o = assurerCarte(type);
-  if (type === 'accueil'){
-    o.positions = JSON.parse(JSON.stringify(ACCUEIL_POSITIONS_DEFAUT));
-    o.positionsTexte = true;
-    return;
-  }
   const zoom = ZOOM_CARTE;
   ZOOM_CARTE = 1;
-  delete o.positions; delete o.refLargeur; delete o.refHauteur; delete o.positionsTexte;
+  reinitialiserDispositionCarte(type);
+  if (typeDe(type) === 'accueil'){ ZOOM_CARTE = zoom; return; }
   rendrePage(PAGE_ACTIVE);
-  const g = [...document.querySelectorAll('.carte-g')].find(x => typeDe(x.dataset.id) === type);
-  const carte = g && g.querySelector('.carte');
-  if (carte && carte.offsetWidth > 0){
-    o.refLargeur = carte.clientWidth; o.refHauteur = carte.clientHeight;
-    o.positions = capturerEtGarderEchelles(carte, {});
-    o.positionsTexte = true;
-    CARTE_TAILLE = {l: carte.offsetWidth, h: carte.offsetHeight};
+  // en modification de cette carte, la disposition d'origine est recapturée en
+  // cadres : la carte reste manipulable, comme à la première entrée dans
+  // l'éditeur (sinon elle resterait « en flux », sans poignées).
+  if (MODE_CARTE === type){
+    const g = [...document.querySelectorAll('#grille-' + PAGE_ACTIVE + ' .carte-g')]
+      .find(x => typeDe(x.dataset.id) === type);
+    const carte = g && g.querySelector('.carte');
+    if (carte && carte.offsetWidth > 0 && carte.offsetHeight > 0){
+      const o = assurerCarte(type);
+      o.refLargeur = carte.clientWidth; o.refHauteur = carte.clientHeight;
+      o.positions = capturerEtGarderEchelles(carte, {});
+      o.positionsTexte = true;
+      CARTE_TAILLE = {l: carte.offsetWidth, h: carte.offsetHeight};
+    }
   }
   ZOOM_CARTE = zoom;
 }
@@ -7369,6 +7403,16 @@ $('#a-texte').oninput = e => {
   if (!BROUILLON) return;
   assurerCarte('accueil').texte = v / 100;
   rendrePage(PAGE_ACTIVE);
+};
+// « Réinitialiser la disposition » de l'accueil : ce bouton n'avait aucun
+// gestionnaire ; il repasse par la même remise à zéro que les autres cartes
+// (disposition de référence ACCUEIL_POSITIONS_DEFAUT).
+$('#a-reset').onclick = async () => {
+  if (!BROUILLON) return;
+  if (!await demander('Réinitialiser la disposition de la carte « Accueil » ?')) return;
+  reinitPositionsCarte('accueil');
+  rendrePage(PAGE_ACTIVE);
+  $('#retour').textContent = 'Disposition de la carte réinitialisée';
 };
 // curseur « Taille du texte » des autres cartes : un par carte dans son volet
 // de polices, il ne fait varier que les textes de cette carte
@@ -7842,6 +7886,16 @@ let MAJ_AUTO = true;          // l'installation sait-elle se mettre à jour seul
 let MAJ_COMMANDE = '';
 let MAJ_ANNONCE = null;      // annonce affichée, pour savoir s'il faut la marquer vue
 
+/* Libellé lisible de la version en ligne : « 1.0.5-beta · fb57963 ». Le numéro
+   vient de la dernière étiquette publiée sur GitHub (`derniere`), le commit du
+   bout de `main` ; si l'étiquette n'est pas plus récente que l'installée
+   (commits d'avance après l'étiquette), le commit seul suffit. */
+function libelleDistant(info){
+  if (!info || !info.commit_distant) return '';
+  const v = info.derniere && info.derniere !== info.version ? info.derniere : '';
+  return v ? v + ' · ' + info.commit_distant : info.commit_distant;
+}
+
 function ouvrirListeMaj(titre, sous, entrees, annonce){
   MAJ_ANNONCE = annonce || null;
   document.getElementById('maj-dlg-titre').textContent = titre;
@@ -7931,7 +7985,8 @@ async function majEtatMaj(){
     const d = await (await fetch('/api/maj?frais=1')).json();
     MAJ_INFO = d;
     if (ETAT){
-      ETAT.mise_a_jour = {disponible: !d.a_jour, commit: d.commit, commit_distant: d.commit_distant};
+      ETAT.mise_a_jour = {disponible: !d.a_jour, commit: d.commit,
+        commit_distant: d.commit_distant, derniere: d.derniere || ''};
       majSignalerMaj();
     }
     version.textContent = (d.version || '-') + (d.commit ? ' · ' + d.commit : '');
@@ -7941,7 +7996,7 @@ async function majEtatMaj(){
     } else if (!d.commit_distant){
       etat.textContent = 'Version en ligne illisible (pas de réseau ?).';
     } else {
-      etat.textContent = 'Nouvelle version disponible (' + d.commit_distant + ').';
+      etat.textContent = 'Nouvelle version disponible : ' + libelleDistant(d) + '.';
     }
     MAJ_AUTO = !!d.automatique;
     MAJ_COMMANDE = d.commande || '';
@@ -7960,7 +8015,7 @@ $('#btn-maj').onclick = async () => {
       + ' » dans la console du conteneur : le bouton fonctionnera ensuite.';
     return;
   }
-  const cible = MAJ_INFO && MAJ_INFO.commit_distant ? ' (' + MAJ_INFO.commit_distant + ')' : '';
+  const cible = MAJ_INFO && MAJ_INFO.commit_distant ? ' vers ' + libelleDistant(MAJ_INFO) : '';
   const sur = await demander(
     'Mettre à jour le panneau' + cible + ' ? Il redémarre et reste indisponible '
     + 'une minute environ. Le profil et le code d’accès sont conservés.'
@@ -8175,7 +8230,7 @@ async function enregistrerProfil(){
     await charger();
     // la page Agenda a ses propres données : sans ce rechargement, décocher un
     // calendrier n'avait d'effet qu'après un F5
-    if (cartesDe(PAGE_ACTIVE).some(c => ['semaine', 'ecole_page', 'devoirs_page'].includes(typeDe(c.id))))
+    if (cartesDe(PAGE_ACTIVE).some(c => ['semaine', 'devoirs_page'].includes(typeDe(c.id))))
       chargerAgenda(true);
     ORIGINAL = JSON.parse(JSON.stringify({
       pages: ETAT.profil.pages || {},
@@ -8285,7 +8340,7 @@ function afficherPage(nom){
     requestAnimationFrame(() => { if (ENERGIE_JOUR) dessinerCourbeEnergie(ENERGIE_JOUR); });
     chargerJour();
   }
-  if (types.some(t => ['semaine', 'ecole_page', 'devoirs_page'].includes(t))) chargerAgenda(true);
+  if (types.some(t => ['semaine', 'devoirs_page'].includes(t))) chargerAgenda(true);
   if (types.some(t => t.startsWith('cam:'))) demarrerCameras();
   appliquerNomsPages();
   if (BROUILLON) {
@@ -8690,7 +8745,7 @@ function pastilleJourHTML(j){
   return `<div class="agj-date">${pastilleContenuHTML(j)}</div>`;
 }
 
-/* Pastille du jour de la carte « Au programme » : empilée (jour), en paysage
+/* Pastille du jour de la carte « Agenda » : empilée (jour), en paysage
    sur une seule ligne, en mot « Aujourd'hui », ou masquée. C'est la pièce
    `pastille` de la carte. */
 function pastilleAgendaHTML(j, mode){
@@ -8757,17 +8812,6 @@ function renderAgendaPage(a){
           sem.scrollTop + r.top - sr.top - (sem.clientHeight - r.height) / 2);
       }
     }
-  });
-  $$('[data-agenda-ecole]').forEach(eco => {
-    const liste = a.ecole || [];
-    eco.innerHTML = liste.length
-      ? '<div class="trow thead"><b></b><span>Aujourd\'hui</span><span>Demain</span></div>' +
-        liste.map(e =>
-          `<div class="trow"><b>${echapper(majPremiere(e.nom))}</b>` +
-          (e.aujourdhui ? `<span>${echapper(e.aujourdhui)}</span>` : '<span class="repos">-</span>') +
-          (e.demain ? `<span>${echapper(e.demain)}</span>` : '<span class="repos">-</span>') +
-          '</div>').join('')
-      : '<div class="dev-vide">Aucun horaire d\'école configuré.</div>';
   });
   $$('[data-agenda-devoirs]').forEach(dev => {
     const carte = dev.closest('[data-dev-carte]');
@@ -8913,9 +8957,13 @@ let DERNIER_MESSAGE = Date.now();
 function majSignalerMaj(){
   const roue = document.getElementById('btn-reglages');
   if (!roue) return;
-  const dispo = !!(ETAT && ETAT.mise_a_jour && ETAT.mise_a_jour.disponible);
+  const m = (ETAT && ETAT.mise_a_jour) || {};
+  const dispo = !!m.disponible;
   roue.classList.toggle('maj-dispo', dispo);
-  roue.title = dispo ? 'Réglages : une mise à jour est disponible' : 'Réglages';
+  const cible = dispo && m.commit_distant
+    ? libelleDistant({commit_distant: m.commit_distant, derniere: m.derniere, version: ETAT.version})
+    : '';
+  roue.title = dispo ? ('Réglages : mise à jour disponible' + (cible ? ' : ' + cible : '')) : 'Réglages';
 }
 
 function majPastille(){
@@ -9316,11 +9364,18 @@ function veilleMajTempo(){
   } catch(_){}
   const norm = jour.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
   const couleur = /rouge/.test(norm) ? 'rouge' : /blanc/.test(norm) ? 'blanc' : /bleu/.test(norm) ? 'bleu' : '';
-  if (!couleur){ vt.hidden = true; vt.textContent = ''; vt.className = 'v-tempo'; return; }
-  vt.className = 'v-tempo t-' + couleur;
-  vt.textContent = 'Tempo ';
-  const b = document.createElement('b'); b.textContent = couleur;
-  vt.appendChild(b);
+  if (!couleur){ vt.hidden = true; vt.textContent = ''; vt.className = 'v-tempo'; delete vt.dataset.tempo; return; }
+  // Ne reconstruire le texte que si la couleur change : les nœuds recréés à
+  // chaque seconde (maj() tourne toutes les secondes) feraient repartir la
+  // pulsation de zéro. Le délai négatif garde la phase après un changement.
+  if (vt.dataset.tempo !== couleur){
+    vt.dataset.tempo = couleur;
+    vt.className = 'v-tempo t-' + couleur;
+    vt.style.setProperty('--pouls-delai', '-' + delaiPouls() + 's');
+    vt.textContent = 'Tempo ';
+    const b = document.createElement('b'); b.textContent = couleur;
+    vt.appendChild(b);
+  }
   vt.hidden = false;
 }
 function veilleHorlogeDemarrer(){

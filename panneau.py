@@ -42,7 +42,7 @@ import acces
 import decouvrir
 import profil as mod_profil
 
-VERSION = "1.0.4-beta"
+VERSION = "1.0.5-beta"
 DEMARRE = time.time()
 
 RACINE = pathlib.Path(__file__).resolve().parent
@@ -852,7 +852,7 @@ def plages_enfants(profil: dict, evts: list[dict], jours: list[str]) -> dict:
 
 def lignes_horaires_ecole(plages: dict, aujourd: str, demain: str,
                           priorite: int = 99) -> list[dict]:
-    """Lignes « Horaires d'école » de la carte Au programme.
+    """Lignes « Horaires d'école » de la carte Agenda.
 
     En semaine : une ligne par enfant avec les horaires du jour, et ceux de
     demain à droite. Le dimanche, l'école du jour n'existe pas : on affiche
@@ -1766,7 +1766,7 @@ def ordre_agenda(profil: dict | None, cle_ordre: str, cle_calendriers: str,
 
 
 def cle_calendriers_page(profil: dict | None) -> str:
-    """Clé des calendriers de la page Calendrier (repli sur Au programme)."""
+    """Clé des calendriers de la page Calendrier (repli sur Agenda)."""
     opts = _options_agenda(profil)
     return "calendriers_calendrier" if isinstance(opts.get("calendriers_calendrier"), list) else "calendriers"
 
@@ -1782,7 +1782,7 @@ def priorites_agenda(profil: dict | None, cle_ordre: str, cle_calendriers: str,
 
 
 def choix_calendriers(profil: dict | None) -> list[str] | None:
-    """Calendriers choisis pour la carte « Au programme » (option de carte).
+    """Calendriers choisis pour la carte « Agenda » (option de carte).
 
     `None` = réglage absent (utiliser les calendriers par défaut) ; une liste
     vide est un choix explicite : aucun calendrier. L'ordre suit
@@ -1799,7 +1799,7 @@ def choix_calendriers(profil: dict | None) -> list[str] | None:
 
 
 def choix_calendriers_page(profil: dict | None) -> list[str] | None:
-    """Calendriers choisis pour la vue Calendrier ; repli sur « Au programme »."""
+    """Calendriers choisis pour la vue Calendrier ; repli sur « Agenda »."""
     opts = _options_agenda(profil)
     cle = cle_calendriers_page(profil)
     if not isinstance(opts.get(cle), list):
@@ -1823,7 +1823,7 @@ def calendriers_ecole(dec: dict, profil: dict | None) -> list[dict]:
 
 
 def calendriers_utiles(dec: dict, profil: dict | None, choix: list[str] | None = None) -> list[dict]:
-    """Calendriers de la carte « Au programme », jamais ceux de l'école par défaut."""
+    """Calendriers de la carte « Agenda », jamais ceux de l'école par défaut."""
     cal = (dec.get("familles") or {}).get("calendriers", [])
     par_id = {c["entity_id"]: c for c in cal}
     if choix is not None:
@@ -2200,7 +2200,7 @@ def construire_donnees(
     priorites = priorites_agenda(
         profil, "ordre_programme", "calendriers", "ecole_programme", "tempo_programme"
     )
-    # « Horaires écoles » dans Au programme = uniquement les plages début → fin,
+    # « Horaires écoles » dans Agenda = uniquement les plages début → fin,
     # ajoutées plus bas avec plages_enfants(). Ne jamais ajouter les calendriers
     # d'école à `utiles` ici : cela afficherait tout l'emploi du temps Pronote.
     evts: list[dict] = []
@@ -2235,7 +2235,7 @@ def construire_donnees(
             "evenements": evts[:12],
             "jours": jours_agenda(evts, 1, None),
             # même présentation que la carte Calendrier : pastille du jour + tâches
-            # « Au programme » ne montre que la journée en cours
+            # « Agenda » ne montre que la journée en cours
             "liste": jours_liste(
                 evts,
                 1,
@@ -2243,7 +2243,7 @@ def construire_donnees(
                 AGENDA_CACHE.get("tempo") or {},
             ),
         }
-    # école : ses propres calendriers, indépendants de « Au programme »
+    # école : ses propres calendriers, indépendants de l'Agenda
     cals_ecole = calendriers_ecole(dec, profil)
     evts_ecole: list[dict] = []
     if cals_ecole:
@@ -2288,9 +2288,9 @@ def construire_donnees(
 
 
 TYPES_CONNUS = (
-    "accueil", "maison", "energie", "agenda", "ecole", "devoirs",
+    "accueil", "maison", "energie", "agenda", "ecole",
     "piles", "lampes", "prises", "cameras", "vehicule", "plan", "citation",
-    "courbe", "journee", "reperes", "semaine", "ecole_page", "devoirs_page", "vide",
+    "courbe", "journee", "reperes", "semaine", "devoirs_page", "vide",
 )
 
 
@@ -2352,10 +2352,6 @@ def rendre_cartes(donnees: dict, dec: dict, actives: list[str]) -> list[dict]:
             carte.update(type="vehicule", extra={**v, **vehicule_etat(v)})
         elif cid == "ecole":
             carte.update(type="ecole", extra={"enfants": d.get("enfants") or []})
-        elif cid == "devoirs" and d.get("devoirs"):
-            el = d["devoirs"]["eleves"]
-            carte.update(type="liste", sous="Pronote",
-                         lignes=[[e["nom"], f"{e.get('devoirs', '-')} devoir(s) · moy. {fr(e.get('moyenne'))}" if e.get("moyenne") else f"{e.get('devoirs', '-')} devoir(s)"] for e in el])
         elif cid == "agenda" and d.get("agenda"):
             carte.update(
                 type="agenda",
@@ -3164,7 +3160,7 @@ BASE_DIR = pathlib.Path(__file__).resolve().parent
 DEPOT_GITHUB = "JWFr11/JWDB"
 MAJ_CACHE: dict = {"ts_version": 0.0, "version": "", "ts_commit": 0.0, "commit": ""}
 # état de la surveillance, poussé à chaque écran (petit : quelques dizaines d'octets)
-MAJ_ETAT: dict = {"disponible": False, "commit": "", "commit_distant": ""}
+MAJ_ETAT: dict = {"disponible": False, "commit": "", "commit_distant": "", "derniere": ""}
 
 
 def _en_docker() -> bool:
@@ -3411,7 +3407,9 @@ def etat_maj(frais: bool = False) -> dict:
     a_jour = (commit == distant) if (commit and distant) else (VERSION == derniere_version())
     # La vérification met à jour l'état partagé : la pastille de la roue suit
     # immédiatement, sans attendre le contrôle de fond suivant.
-    MAJ_ETAT.update(disponible=not a_jour, commit=commit, commit_distant=distant)
+    MAJ_ETAT.update(
+        disponible=not a_jour, commit=commit, commit_distant=distant, derniere=derniere_version()
+    )
     if frais:
         publier()
     return {

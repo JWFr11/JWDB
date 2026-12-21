@@ -45,7 +45,7 @@ réellement possibles, et se règle à la souris. Un seul fichier de profil déc
   (recadrée si le même sens, sinon côtés flous) ou **remplir avec flou**. Les fonds des thèmes
   préinstallés sont préchargés dans le dossier géré.
 - **Cartes** : Accueil, La maison parle, Plan de la maison, Énergie · aujourd'hui, Courbe 24 h,
-  Journée, Repères, Au programme, Calendrier, École - horaires, Devoirs et moyennes, Caméras,
+  Journée, Repères, Agenda, Calendrier, École - horaires, Caméras,
   Véhicule (charge, batterie, autonomie), Lampes (pastilles cliquables), Prises pilotables,
   Piles, Citation du jour. Chaque carte se règle (titre masqué, tailles et polices par rôle,
   « Taille du texte » qui agit sur tous les textes de la carte, placement libre des éléments
@@ -161,7 +161,7 @@ Règles qui protègent une installation :
 | `POST /api/connexion`, `POST /api/deconnexion` | code d'accès |
 | `POST /api/code` | définit ou retire le code (haché dans `config.json`) |
 
-Dans « Au programme » et « Calendrier », l'ordre des calendriers cochés est l'ordre de
+Dans « Agenda » et « Calendrier », l'ordre des calendriers cochés est l'ordre de
 priorité : le premier coché passe en haut, puis les suivants ; à l'intérieur d'un calendrier,
 les événements restent triés par heure. Tout décocher est un choix explicite : plus aucun
 calendrier. Les tâches terminées sont barrées et retirées de « La maison parle ».
