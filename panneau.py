@@ -42,7 +42,7 @@ import acces
 import decouvrir
 import profil as mod_profil
 
-VERSION = "1.0.5-beta"
+VERSION = "1.0.6-beta"
 DEMARRE = time.time()
 
 RACINE = pathlib.Path(__file__).resolve().parent
@@ -3246,6 +3246,32 @@ def _annonce_chemin() -> pathlib.Path:
     return pathlib.Path(PROFIL_CHEMIN).parent / "maj-annonce.json"
 
 
+def _message_commit(message: str) -> dict:
+    """Sujet et corps d'un message de commit : l'annonce montre le corps
+    (les points listés d'une version groupée, par exemple), pas seulement
+    la première ligne « JWDB 1.x-beta »."""
+    lignes = message.replace("\r\n", "\n").strip().splitlines()
+    sujet = lignes[0].strip() if lignes else ""
+    corps = "\n".join(lignes[1:]).strip()
+    return {"sujet": sujet, **({"corps": corps} if corps else {})}
+
+
+def _lire_commits_git(sortie: str) -> list[dict]:
+    """Décode `%h%x1f%s%x1f%ad%x1f%b%x1e` (un enregistrement par commit)."""
+    entrees = []
+    for bloc in sortie.split("\x1e"):
+        parts = bloc.split("\x1f")
+        if len(parts) < 3:
+            continue
+        entree = {"sha": parts[0].strip(), "sujet": parts[1].strip(),
+                  "date": parts[2].strip()}
+        corps = parts[3].strip() if len(parts) > 3 else ""
+        if corps:
+            entree["corps"] = corps
+        entrees.append(entree)
+    return entrees
+
+
 def _commits_entre(avant: str, apres: str) -> list[dict]:
     """Sujets des commits entre deux versions, par Git ou par l'API GitHub."""
     if not (avant and apres) or avant == apres:
@@ -3254,15 +3280,11 @@ def _commits_entre(avant: str, apres: str) -> list[dict]:
         try:
             r = subprocess.run(
                 ["git", "-C", str(BASE_DIR), "log", f"{avant}..{apres}",
-                 "--pretty=format:%h%x1f%s%x1f%ad", "--date=short"],
+                 "--pretty=format:%h%x1f%s%x1f%ad%x1f%b%x1e", "--date=short"],
                 capture_output=True, text=True, timeout=20,
             )
             if r.returncode == 0:
-                entrees = []
-                for ligne in r.stdout.splitlines():
-                    parts = ligne.split("\x1f")
-                    if len(parts) == 3:
-                        entrees.append({"sha": parts[0], "sujet": parts[1], "date": parts[2]})
+                entrees = _lire_commits_git(r.stdout)
                 if entrees:
                     return entrees
         except (OSError, subprocess.SubprocessError):
@@ -3279,12 +3301,13 @@ def _commits_entre(avant: str, apres: str) -> list[dict]:
         return []
     entrees = []
     for c in data.get("commits") or []:
-        message = str(((c.get("commit") or {}).get("message") or "")).splitlines()
-        entrees.append({
+        commit = c.get("commit") or {}
+        entree = {
             "sha": str(c.get("sha") or "")[:7],
-            "sujet": message[0] if message else "",
-            "date": str(((c.get("commit") or {}).get("author") or {}).get("date") or "")[:10],
-        })
+            "date": str((commit.get("author") or {}).get("date") or "")[:10],
+        }
+        entree.update(_message_commit(str(commit.get("message") or "")))
+        entrees.append(entree)
     return entrees
 
 
@@ -3294,16 +3317,11 @@ def _derniers_commits(n: int = 6) -> list[dict]:
         try:
             r = subprocess.run(
                 ["git", "-C", str(BASE_DIR), "log", f"-{n}",
-                 "--pretty=format:%h%x1f%s%x1f%ad", "--date=short"],
+                 "--pretty=format:%h%x1f%s%x1f%ad%x1f%b%x1e", "--date=short"],
                 capture_output=True, text=True, timeout=15,
             )
             if r.returncode == 0:
-                entrees = []
-                for ligne in r.stdout.splitlines():
-                    parts = ligne.split("\x1f")
-                    if len(parts) == 3:
-                        entrees.append({"sha": parts[0], "sujet": parts[1], "date": parts[2]})
-                return entrees
+                return _lire_commits_git(r.stdout)
         except (OSError, subprocess.SubprocessError):
             pass
     return []

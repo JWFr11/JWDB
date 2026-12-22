@@ -104,13 +104,15 @@ reste lisible par les autres comptes de la machine hôte.
 
 ## 5. Régler
 
-Bouton **Réglages** (la roue en haut à droite), en trois onglets :
+Bouton **Réglages** (la roue en haut à droite), en trois onglets ; le volet s'ouvre toujours
+sur **Mise en page**, en haut :
 
 - **Mise en page** : les pages (nom, ordre, ajout, suppression — crayon pour modifier),
   quelles cartes afficher, où, et leur taille. Glisse pour déplacer, poignée pour
   redimensionner. La palette ajoute une carte ; × la retire. En dessous : la **Connexion**
-  (changer de Home Assistant, changer le jeton seul), la **Mise à jour** et le
-  **Code d'accès** (« Se déconnecter » à côté de « Retirer le code »).
+  (changer de Home Assistant — bouton « Annuler » pour revenir sans rien changer —,
+  changer le jeton seul), la **Mise à jour** et le **Code d'accès** (« Se déconnecter » à
+  côté de « Retirer le code »).
 - **Apparence** : thème enregistré (préinstallés ou personnels), fond d'écran du thème,
   image de fond, couleur et opacité de la couleur de fond (voile sur l'image), couleur de
   fond et opacité des cartes, ombre des cartes (intensité, dureté, étalement, décalage
@@ -118,12 +120,20 @@ Bouton **Réglages** (la roue en haut à droite), en trois onglets :
   tactile, voile et mode nuit automatique (horaires + intensité + couleur), mode Noël
   (flocons), **écran de veille** (Matrix, Matrix accent, horloge + consommation, cadre
   photo). Les « Styles de texte » se déplient dans Apparence.
-- **Cartes** : options de chaque carte (titre masqué, tailles et polices par rôle,
-  « Taille du texte », placement des éléments), et les options du **Plan** :
-  « Générer depuis les pièces Home Assistant » construit la grille depuis tes pièces HA ;
-  « Modifier le plan » passe en plein écran (glisser une pièce, poignée pour redimensionner,
-  liste pour choisir le thermomètre, l'humidité et les lampes). Énergie (capteurs, tarifs,
-  heures creuses) et horaires d'école (enfant → calendrier) s'y règlent aussi.
+- **Cartes** : la liste des cartes de la page — titre, T (masquer le titre), ✎ (modifier la
+  carte), × (retirer), « ＋ Ajouter une carte ». ✎ ouvre l'éditeur de la carte : la page
+  reste affichée en entier à gauche, à ses proportions réelles (fond gris uni, cartes
+  opaques, sans ombres portées), la carte éditée est entourée d'un liseré et son titre
+  s'affiche en haut ; un clic sur une autre carte de la page passe le volet de droite à ses
+  options. On y règle la carte (taille et polices par rôle, « Taille du texte », aimantation
+  aux bords, « Réinitialiser la disposition », placement des éléments) et ses options :
+  capteurs et tarifs de l'Énergie (abonnement saisi à l'année, prix journalier converti
+  affiché), calendriers et horaires d'école de l'Agenda, lignes personnalisées, sources de
+  « La maison parle », seuils et photo du Véhicule, pastilles des piles, etc. Le **Plan**
+  reste modifié en plein écran par le bouton « Modifier le plan » affiché sur sa carte
+  pendant la modification (glisser une pièce, poignée pour redimensionner, liste pour
+  choisir le thermomètre, l'humidité et les lampes ; « Générer depuis les pièces Home
+  Assistant » construit la grille depuis tes pièces HA).
 
 **Enregistrer** persiste dans `data/profil.json`.
 

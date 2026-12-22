@@ -93,12 +93,13 @@ elles servent au coût et au tarif « en ce moment ».
 
 ### Agenda / Calendrier
 Au moins un `calendar.*`. Le panneau lit les événements par l'API REST (`/api/calendars`).
-Les calendriers sont sélectionnables un par un dans Réglages → Cartes → Agenda.
+Les calendriers sont sélectionnables un par un dans **Réglages → Cartes → ✎ Agenda** (ou
+d'un clic sur la carte Agenda pendant une modification).
 
 ### École et Devoirs
 - **École** : un calendrier dédié dont le nom contient `ecole`, `école`, `emploi`,
   `school` ou `pronote` (sinon la carte est « partiel »). La carte lit ensuite le
-  calendrier associé à chaque enfant dans **Réglages → Cartes → Options · Agenda →
+  calendrier associé à chaque enfant dans **Réglages → Cartes → ✎ Agenda →
   Horaires d'école** : c'est ce mapping qui fait foi, pas le nom seul.
 - **Devoirs** : capteurs Pronote (`sensor.pronote_*`), intégration Pronote (HACS).
   La carte affiche le nombre de devoirs et la moyenne par enfant.
@@ -132,7 +133,7 @@ du fond de la carte : un PNG détouré garde ses couleurs, sans voile ni rectang
 La jauge est colorée par **seuils réglables** (défaut 20 % / 50 %) : rouge, jaune, vert. Elle se met à l'échelle de la
 carte (police et blocs suivent largeur **et** hauteur) et s'ajoute depuis ⚙ → Cartes.
 
-Les capteurs mal reconnus se corrigent dans **⚙ → Cartes → Options · Véhicule** : un
+Les capteurs mal reconnus se corrigent dans **⚙ → Cartes → ✎ Véhicule** : un
 sélecteur par rôle (niveau, autonomie, statut, puissance, pistolet, début, fin, objectif,
 mode) et une photo (réduite à 1000 px, stockée dans le profil). **Les mêmes capteurs
 alimentent la ligne de « La maison parle »** : un seul réglage pour les deux.
@@ -173,7 +174,7 @@ Tous les capteurs `device_class: battery`, triés du plus faible au plus chargé
 - les **batteries de traction** des véhicules sont exclues ;
 - les entités sans niveau lisible (`unavailable`, `unknown`) sont ignorées ;
 - noms nettoyés des suffixes « Batterie / Battery level » ;
-- seuil d'alerte réglable (20 % par défaut) dans Réglages → Cartes.
+- seuil d'alerte réglable (20 % par défaut) dans Réglages → Cartes → ✎ Piles.
 
 ### Citation du jour
 Aucune exigence : 111 citations françaises sont embarquées dans le panneau, choisies par
@@ -201,8 +202,9 @@ repose sur des domaines standard de Home Assistant.
 
 ## 5. Vérifier ce qui est détecté
 
-1. **Réglages → Cartes → Cartes disponibles** : chaque carte détectée apparaît avec son
-   statut (`ok`, `partiel`, `non`) et la raison (« 19 capteur(s) de puissance, … »).
+1. **Réglages → Cartes → Choisir des cartes** liste les cartes possibles. Pour le statut
+   détaillé de chaque carte (`ok`, `partiel`, `non`) et la raison (« 19 capteur(s) de
+   puissance, … »), lancer `decouvrir.py`.
 2. `decouverte.json` est un **export statique** de la sonde `decouvrir.py` : le serveur
    ne le met pas à jour. Pour un diagnostic frais, relancer `decouvrir.py --out decouverte.json`.
 3. Le panneau relit Home Assistant au démarrage puis toutes les 60 s : après un ajout

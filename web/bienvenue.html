@@ -28,6 +28,9 @@
   button{width:100%;margin-top:20px;font:inherit;font-weight:600;font-size:15px;color:var(--sur-accent);
     background:var(--accent);border:none;border-radius:8px;min-height:44px;padding:0 12px;cursor:pointer;touch-action:manipulation}
   button:disabled{opacity:.6;cursor:progress}
+  /* bouton secondaire (Annuler) : même gabarit, sans le fond accent */
+  button.secondaire{margin-top:10px;color:var(--texte);background:var(--carte2);border:1px solid var(--bord-champ)}
+  button.secondaire:hover, button.secondaire:focus-visible{border-color:var(--texte)}
   .msg{margin-top:14px;font-size:13.5px;min-height:20px}
   .msg.err{color:var(--rouge)}
   .msg.ok{color:var(--vert)}
@@ -59,6 +62,7 @@
   </div>
 
   <button id="go">Tester et démarrer</button>
+  <button id="annuler" class="secondaire" hidden>Annuler</button>
   <div class="msg" id="msg"></div>
 
   <div class="aide">
@@ -83,6 +87,13 @@ if (reconfig){
   $('#alerte').textContent = "Laisse le jeton vide seulement si l'adresse ne change pas. Pour un autre Home Assistant, saisis son jeton.";
   $('#code-box').hidden = true;
   $('#note-token').textContent = 'Laisse vide pour garder le jeton actuel (même adresse).';
+  // « Annuler » : quitte l'écran sans rien enregistrer (retour au panneau)
+  $('#annuler').hidden = false;
+  $('#annuler').onclick = () => {
+    if (history.length > 1 && document.referrer && document.referrer.startsWith(location.origin)) history.back();
+    else location.href = '/';
+  };
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') $('#annuler').click(); });
 }
 fetch('/api/config', {cache: 'no-store'})
   .then(r => r.json())

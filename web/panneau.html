@@ -77,7 +77,7 @@
     src:url('/fonts/share-tech-mono-400.woff2') format('woff2');
     unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
   @font-face{font-family:'Matrix Kana'; font-style:normal; font-weight:400; font-display:block;
-    src:url(fonts/matrix-kana.woff2?v=1.0.5-beta) format('woff2');}
+    src:url(fonts/matrix-kana.woff2?v=1.0.6-beta) format('woff2');}
   *{box-sizing:border-box}
   [hidden]{display:none !important}
   html,body{margin:0;height:100%}
@@ -304,6 +304,8 @@
   .maj-item .sha{color:var(--doux); font-size:11.5px; flex:none}
   .maj-item .quand{color:var(--doux); font-size:11.5px; margin-left:auto; flex:none}
   .maj-item .sujet{min-width:0}
+  .maj-entree{display:flex; flex-direction:column; gap:2px}
+  .maj-corps{font-size:12.5px; line-height:1.45; padding-left:2px; overflow-wrap:anywhere}
   .maj-plus{display:none}
   .maj-plus.on{display:flex; gap:14px; align-items:center; justify-content:flex-start}
   .maj-plus.on span{margin-right:2px}
@@ -978,13 +980,62 @@
     right:calc(var(--plan-panneau-l) + 24px); z-index:44; padding:0}
   body.edition-plan .carte-g[data-id="plan"] .carte{border-radius:16px; border:1px solid var(--trait);
     background:var(--carte-couleur); padding:14px 18px; overflow:hidden}
-  /* modification d'une carte : la carte est agrandie au centre de la zone de
-     gauche (taille posée par JS, facteur d'échelle dans transform) */
-  body.edition-carte .carte-g.en-edition{position:fixed; top:0; left:0; bottom:64px;
-    right:calc(var(--plan-panneau-l) + 12px); z-index:44; padding:0; margin:0;
-    display:flex; align-items:center; justify-content:center;
-    background:var(--fond-couleur); border-radius:0; box-shadow:none}
-  body.edition-carte .carte-g.en-edition .carte{flex:none; transform-origin:center center}
+  /* modification d'une carte : la page entière reste affichée à gauche pour
+     juger des alignements ; la carte éditée est entourée d'accent, les autres
+     sont atténuées et cliquables (un clic ouvre leurs propres réglages). Un
+     fond opaque plein écran cache le reste du tableau de bord (z 43), la page
+     passe au-dessus (z 44), les barres et le panneau plus haut (46, 48). */
+  /* fond gris uni, opaque, derrière toute la page en modification */
+  body.edition-carte::before{content:''; position:fixed; inset:0; z-index:43;
+    background:var(--fond-couleur)}
+  /* la page garde exactement sa taille et ses proportions réelles (même
+     grille, mêmes hauteurs de cartes qu'en visu : l'en-tête et le bandeau
+     restent dans le flux, cachés derrière le fond) puis elle est réduite
+     d'un bloc (échelle uniforme) pour tenir à gauche du panneau : ce qu'on
+     voit est ce que donnera la page ; les positions restent vraies. */
+  body.edition-carte #pages{z-index:44; transform-origin:top left;
+    transform:scale(var(--ech-edition-carte, 1))}
+  /* pendant la modification, les cartes sont opaques : couleur de carte du
+     thème, sans l'image de fond (le transform de la page la recadrerait sur
+     chaque carte) ; rien de ce qui est derrière ne se voit au travers */
+  body.edition-carte .carte{background-image:none; background-color:var(--carte-couleur)}
+  /* pas d'ombres portées entre les cartes sur le fond gris de la modification */
+  body.edition-carte #ombres-cartes{display:none}
+  body.edition-carte .carte-g.en-edition{outline:2px solid var(--accent); outline-offset:3px;
+    border-radius:var(--rayon); z-index:5;
+    box-shadow:0 0 0 4px color-mix(in srgb, var(--accent) 28%, transparent)}
+  /* les autres cartes ne sont ni transparentes (on voyait le fond et les
+     ombres au travers, ni filtrées (le fond fixe se recadrait et des bouts de
+     cartes voisines débordaient) : elles restent telles quelles et sont
+     simplement cliquables ; la carte éditée se distingue par son liseré accent
+     et par son titre en haut. */
+  body.edition-carte .carte-g:not(.en-edition):not([data-id^="plan"]){cursor:pointer}
+  /* poignées et bouton du plan : taille constante à l'écran malgré l'échelle
+     de la page (on divise par --ech-edition-carte) */
+  body.edition-carte .calque-poignees .poignee-el{
+    width:calc(15px / var(--ech-edition-carte, 1)); height:calc(15px / var(--ech-edition-carte, 1))}
+  /* « Modifier le plan » : sur la carte Plan, visible seulement en modification */
+  #btn-modif-plan{display:none}
+  body.edition-carte #btn-modif-plan{display:block; position:absolute; z-index:8; cursor:pointer;
+    top:calc(8px / var(--ech-edition-carte, 1)); left:calc(8px / var(--ech-edition-carte, 1));
+    font-size:calc(12.5px / var(--ech-edition-carte, 1));
+    padding:calc(6px / var(--ech-edition-carte, 1)) calc(10px / var(--ech-edition-carte, 1));
+    background:rgba(25,28,31,.92); border:1px solid var(--trait);
+    border-radius:calc(10px / var(--ech-edition-carte, 1)); color:var(--texte)}
+  body.edition-carte #btn-modif-plan:hover{border-color:var(--accent); color:var(--accent)}
+  /* titre de la carte en cours de modification, en haut de la zone de gauche */
+  #titre-edition{position:fixed; top:10px; left:12px; right:calc(var(--plan-panneau-l) + 24px);
+    z-index:46; display:flex; justify-content:center; pointer-events:none}
+  #titre-edition[hidden]{display:none}
+  #titre-edition span{display:flex; align-items:center; gap:8px; min-width:0; background:rgba(25,28,31,.92);
+    border:1px solid var(--trait); border-radius:999px; padding:5px 14px; max-width:100%}
+  #titre-edition em{font-style:normal; font-size:10.5px; letter-spacing:.12em; text-transform:uppercase; color:var(--doux); flex:none}
+  #titre-edition b{font-size:14px; font-weight:600; color:var(--texte); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
+  body.edition-plan #titre-edition{display:none}
+  /* en modification de carte la page n'est plus agrandie : les boutons de zoom
+     ne servent qu'au plan */
+  body.edition-carte #barre-plan [data-zoom], body.edition-carte #barre-plan #zoom-val{display:none}
+  body.edition-carte #barre-plan{bottom:14px}
   /* pièces : déplacement à la main, sans cadre pour les textes (la taille vient
      des rôles et du curseur) ; les objets non textuels gardent cadre et poignée */
   body.edition-carte .carte-libre [data-piece],
@@ -1010,6 +1061,10 @@
   body.edition-plan #plan-edition-panneau, body.edition-carte #carte-edition-panneau{display:block}
   #plan-edition-panneau .ligne-editer-plan, #carte-edition-panneau .ligne-editer-accueil, #carte-edition-panneau .ligne-editer-carte{display:none}
   #carte-edition-panneau .typo-carte{padding-top:6px; border-top:1px solid var(--trait)}
+  /* le premier bloc du panneau : pas de trait de séparation en tête, quelle
+     que soit la carte (certaines commencent par le bloc de texte, d'autres
+     par leurs propres réglages) */
+  #carte-edition-panneau .typo-carte:first-child{padding-top:0; border-top:none}
   /* deux colonnes de pièces dans 330 px : on resserre les marges plutôt que la police */
   #plan-edition-panneau .p-ligne{padding:6px; gap:4px}
   #plan-edition-panneau #p-liste{gap:5px}
@@ -1418,6 +1473,11 @@
   .page-ligne, .carte-ligne{min-height:var(--cible)}
   .page-ligne button, .carte-ligne button, .p-ligne button{width:44px; height:44px; font-size:15px; padding:0}
   .carte-titre{width:44px; height:44px; min-height:44px; font-size:14px}
+  /* ligne de carte : sur mobile, le nom du type (déjà dans le champ du titre)
+     ne laisse plus de place à côté des trois boutons T, ✎ et × */
+  @media (max-width:820px){
+    #cartes-liste .carte-type{display:none}
+  }
   .page-grip{width:44px; height:44px; flex:0 0 44px}
   .p-ligne{padding:8px; border-radius:var(--rayon); gap:8px}
   .pile-choix{min-height:var(--cible); padding:8px 10px}
@@ -1547,6 +1607,7 @@
 </div>
 <aside id="plan-edition-panneau" hidden></aside>
 <aside id="carte-edition-panneau" hidden></aside>
+<div id="titre-edition" hidden><span><em>Modification</em><b id="titre-edition-val"></b></span></div>
 <div id="barre-grille">
   <span class="val" id="grille-nom">Modification</span>
   <button id="grille-terminer">Terminer</button>
@@ -1828,11 +1889,12 @@
       <div class="titre-section">Cartes de cette page</div>
       <div id="cartes-liste"></div>
 
+      <!-- Options des cartes : retirées de l'onglet (il est plus léger). Chaque
+           panneau vit caché ici et part dans l'éditeur de la carte
+           (panneauCarteDansEdition) avant de revenir ; le bouton ✎ d'une ligne
+           de carte ouvre cet éditeur. -->
+      <div id="options-cartes-panneaux" hidden>
       <div class="bloc-options" data-pour="energie">
-      <div class="titre-section">Options · Énergie</div>
-      <button class="palette-toggle" id="energie-toggle" aria-expanded="false">
-        <span>Capteurs et tarifs</span><span class="chevron" id="energie-chevron"></span>
-      </button>
       <div class="palette-panneau" id="energie-panneau" hidden>
       <div class="reglage">
         <div class="ligne-reglage"><span>Entité pour la consommation instantanée (W)</span></div>
@@ -1847,19 +1909,17 @@
         <select id="e-prevision"></select>
       </div>
       <div class="reglage">
-        <div class="ligne-reglage"><span>Abonnement du fournisseur (€/jour)</span></div>
+        <div class="ligne-reglage"><span>Abonnement du fournisseur (€/an)</span></div>
         <input type="number" id="en-abonnement" min="0" step="0.01" placeholder="0,00" inputmode="decimal">
-        <div class="sous">Prix mensuel ÷ 30,4.</div>
+        <div class="sous" id="en-abonnement-jour"></div>
       </div>
       <div class="reglage">
         <div class="ligne-reglage"><span>Prix d'injection (€/kWh)</span></div>
         <input type="number" id="en-injection" min="0" step="0.001" placeholder="0,00" inputmode="decimal">
-        <div class="sous">Ce que le fournisseur paie le kWh injecté (facultatif).</div>
       </div>
       <div class="reglage">
         <div class="ligne-reglage"><span>Tarif unique (€/kWh)</span></div>
         <input type="number" id="en-prix-kwh" min="0" step="0.001" placeholder="0,00" inputmode="decimal">
-        <div class="sous">Offre à prix fixe : remplit les deux tarifs ci-dessous.</div>
       </div>
       <div class="reglage">
         <div class="ligne-reglage"><span>Heures creuses (€/kWh)</span></div>
@@ -1868,7 +1928,6 @@
       <div class="reglage">
         <div class="ligne-reglage"><span>Heures pleines (€/kWh)</span></div>
         <input type="number" id="en-prix-hp" min="0" step="0.001" placeholder="0,00" inputmode="decimal">
-        <div class="sous">Laisser vide pour lire les capteurs de tarif de Home Assistant.</div>
       </div>
       <div class="reglage">
         <div class="ligne-reglage"><span>Heures creuses 1, de</span></div>
@@ -1891,10 +1950,6 @@
       </div>
 
       <div class="bloc-options" data-pour="agenda">
-      <div class="titre-section">Options · Agenda</div>
-      <button class="palette-toggle" id="agenda-toggle" aria-expanded="false">
-        <span>Calendriers et horaires d'école</span><span class="chevron" id="agenda-chevron"></span>
-      </button>
       <div class="palette-panneau" id="agenda-panneau" hidden>
       <div class="reglage">
         <div class="ligne-reglage"><span>Pastille du jour</span></div>
@@ -1915,10 +1970,6 @@
       </div>
 
       <div class="bloc-options" data-pour="maison">
-      <div class="titre-section">Options · La maison parle</div>
-      <button class="palette-toggle" id="maison-toggle" aria-expanded="false">
-        <span>Ce que la carte affiche</span><span class="chevron" id="maison-chevron"></span>
-      </button>
       <div class="palette-panneau" id="maison-panneau" hidden>
         <div class="sous">Ce que la carte affiche automatiquement :</div>
         <label class="cal-ligne"><input type="checkbox" id="m-vehicule"> Véhicule</label>
@@ -1941,10 +1992,6 @@
       </div>
 
       <div class="bloc-options" data-pour="reperes">
-      <div class="titre-section">Options · Repères</div>
-      <button class="palette-toggle" id="reperes-toggle" aria-expanded="false">
-        <span>Consommation et lignes</span><span class="chevron" id="reperes-chevron"></span>
-      </button>
       <div class="palette-panneau" id="reperes-panneau" hidden>
       <div class="reglage">
         <label class="ligne-reglage"><span>Consommation en direct</span>
@@ -1958,10 +2005,6 @@
       </div>
 
       <div class="bloc-options" data-pour="piles">
-      <div class="titre-section">Options · Piles</div>
-      <button class="palette-toggle" id="piles-toggle" aria-expanded="false">
-        <span>Capteurs affichés</span><span class="chevron" id="piles-chevron"></span>
-      </button>
       <div class="palette-panneau" id="piles-panneau" hidden>
         <div class="sous">Décoche les capteurs à masquer. Tout coché = tous.</div>
         <div id="piles-choix" class="piles-choix"></div>
@@ -1970,10 +2013,6 @@
       </div>
 
       <div class="bloc-options" data-pour="vehicule">
-      <div class="titre-section">Options · Véhicule</div>
-      <button class="palette-toggle" id="vehicule-toggle" aria-expanded="false">
-        <span>Capteurs et photo</span><span class="chevron" id="vehicule-chevron"></span>
-      </button>
       <div class="palette-panneau" id="vehicule-panneau" hidden>
         <div class="sous">Si la détection se trompe, impose les capteurs ici. Les mêmes
           servent à la carte et à la ligne « La maison parle ».</div>
@@ -1998,10 +2037,6 @@
       </div>
 
       <div class="bloc-options" data-pour="citation">
-      <div class="titre-section">Options · Citation</div>
-      <button class="palette-toggle" id="citation-toggle" aria-expanded="false">
-        <span>Liste affichée et mes citations</span><span class="chevron" id="citation-chevron"></span>
-      </button>
       <div class="palette-panneau" id="citation-panneau" hidden>
         <button class="palette-toggle" id="cit-listes-toggle" aria-expanded="false">
           <span>Listes utilisées</span><span class="chevron" id="cit-listes-chevron"></span>
@@ -2024,10 +2059,6 @@
       </div>
 
       <div class="bloc-options" data-pour="accueil">
-      <div class="titre-section">Options · Accueil</div>
-      <button class="palette-toggle" id="accueil-toggle" aria-expanded="false">
-        <span>Modifier la carte et ses textes</span><span class="chevron" id="accueil-chevron"></span>
-      </button>
       <div class="palette-panneau" id="accueil-panneau" hidden>
       <div class="reglage sans-separateur">
         <label class="ligne-reglage ligne-grande ligne-editer-accueil"><span>Modifier l'accueil</span>
@@ -2046,10 +2077,6 @@
       </div>
 
       <div class="bloc-options" data-pour="plan">
-      <div class="titre-section">Options · Plan</div>
-      <button class="palette-toggle" id="plan-toggle" aria-expanded="false">
-        <span>Édition et pièces</span><span class="chevron" id="plan-chevron"></span>
-      </button>
       <div class="palette-panneau" id="plan-panneau" hidden>
       <div class="reglage sans-separateur">
         <label class="ligne-reglage ligne-grande ligne-editer-plan"><span>Modifier le plan</span>
@@ -2083,6 +2110,7 @@
       </div>
       </div>
       <div id="typo-panneaux"></div>
+      </div>
     </div>
   </div>
   <footer>
@@ -2756,9 +2784,7 @@ document.addEventListener('click', e => {
 /* ---------------- pages : grilles de cartes 20 × 20 ---------------- */
 let MODE_GRILLE = false;
 let MODE_ELEMENTS = false;   // placement des titres/chiffres à l'intérieur des cartes
-let MODE_CARTE = null;       // type de la carte en cours de modification (plein écran, façon plan)
-let ZOOM_CARTE = 1;          // échelle d'affichage de la carte en modification
-let CARTE_TAILLE = null;     // {l, h} taille réelle de la carte à l'entrée
+let MODE_CARTE = null;       // type de la carte en cours de modification (la page reste affichée)
 let SELECTION_CARTE = null;
 
 /* ---------------- citations ---------------- */
@@ -3724,30 +3750,16 @@ function appliquerPositionsCartes(el){
    réelle (et donc ses proportions), simplement agrandie au centre de la zone
    de gauche. Les positions restent en % de la carte : ce qu'on voit est ce
    qu'affichera le dashboard. */
+/* Mise en scène de la carte en modification : la page reste affichée telle
+   quelle (toutes ses cartes, à leur place) pour juger des alignements ; seule
+   la carte éditée est marquée (.en-edition, encadré accent). Ce qu'on voit est
+   ce qu'affichera le dashboard. */
 function appliquerSceneCarte(el){
-  if (!MODE_CARTE || !CARTE_TAILLE) return;
+  if (!MODE_CARTE) return;
   const gs = [...el.querySelectorAll('.carte-g')];
   const g = gs.find(x => typeDe(x.dataset.id) === MODE_CARTE);
-  const carte = g && g.querySelector('.carte');
-  if (!carte) return;
-  // La carte est encore dans la grille normale : c'est là que sa taille
-  // naturelle se lit. Elle peut grandir après l'entrée (calendrier rempli,
-  // données reçues) : on la relit et on recadre le zoom pour que la carte et
-  // ses poignées restent entières à l'écran.
-  const nat = {l: carte.offsetWidth, h: carte.offsetHeight};
-  if (nat.l > 0 && nat.h > 0
-      && (Math.abs(nat.l - CARTE_TAILLE.l) > 2 || Math.abs(nat.h - CARTE_TAILLE.h) > 2)){
-    CARTE_TAILLE = nat;
-    ZOOM_CARTE = Math.round(zoomCarteAjuste() * 100) / 100;
-    const zv = document.getElementById('zoom-val');
-    if (zv) zv.textContent = Math.round(ZOOM_CARTE * 100) + ' %';
-  }
-  // la mise en scène n'arrive qu'après la mesure
+  if (!g) return;
   gs.forEach(x => x.classList.toggle('en-edition', x === g));
-  g.style.bottom = margeBasEditionCarte() + 'px';
-  carte.style.width = CARTE_TAILLE.l + 'px';
-  carte.style.height = CARTE_TAILLE.h + 'px';
-  carte.style.transform = `scale(${ZOOM_CARTE})`;
 }
 
 /* Tailles de texte d'une carte : les rôles du thème (même échelle pour toutes
@@ -4250,8 +4262,7 @@ window.addEventListener('resize', () => {
   }
   if (MODE_CARTE){
     if (!grandEcran()){ sortirEditionCarte(); return; }
-    ZOOM_CARTE = Math.round(zoomCarteAjuste() * 100) / 100;
-    $('#zoom-val').textContent = Math.round(ZOOM_CARTE * 100) + ' %';
+    majEchelleEditionCarte();
   }
   $$('.page-grille').forEach(el => appliquerPositionsCartes(el));
 });
@@ -4336,6 +4347,7 @@ function rendrePage(page){
   appliquerTitres(el);
   appliquerTypoCartes(el);
   appliquerPositionsCartes(el);
+  if (MODE_CARTE) poserBoutonPlanModif(el);
   if (MODE_CARTE) poserCalquePoignees();
   if ((MODE_ELEMENTS || MODE_CARTE) && page === PAGE_ACTIVE) brancherElements(el);
 
@@ -4502,6 +4514,8 @@ function rendreCartesListe(){
       <button class="carte-titre${optionsEffectives(type).sans_titre ? ' off' : ''}"
               data-sans-titre="${echapper(c.id)}"
               title="${optionsEffectives(type).sans_titre ? 'Titre masqué' : 'Titre affiché'}">T</button>
+      ${carteEditable(type) ? `<button class="page-edit" data-carte-edit="${echapper(c.id)}"
+              title="Modifier la carte" aria-label="Modifier la carte ${echapper(info.nom || type)}">✎</button>` : ''}
       <button data-suppr-carte="${echapper(c.id)}" title="Retirer">×</button>
     </div>`;
   }).join('') || '<div class="sous">Aucune carte sur cette page.</div>';
@@ -4625,6 +4639,20 @@ function ajouterPage(nom){
   $('#retour').textContent = 'dashboard ajouté - Enregistrer pour appliquer';
 }
 
+/* L'abonnement du fournisseur se saisit à l'année ; la ligne sous le champ
+   montre le prix journalier obtenu par conversion (annuel ÷ 365), qui est la
+   valeur rangée dans le profil (abonnement_jour). */
+function majAbonnementJour(){
+  const lab = document.getElementById('en-abonnement-jour');
+  const inp = document.getElementById('en-abonnement');
+  if (!lab || !inp) return;
+  const an = +inp.value;
+  lab.textContent = inp.value !== '' && Number.isFinite(an) && an > 0
+    ? 'soit ' + (Math.round(an / 365 * 100) / 100).toLocaleString('fr-FR',
+        {minimumFractionDigits: 2, maximumFractionDigits: 2}) + ' € par jour'
+    : '';
+}
+
 function rendreCapteurs(){
   const e = ETAT.entites || {};
   const opts = (((BROUILLON || {}).cartes || {}).energie || {}).options || {};
@@ -4642,7 +4670,10 @@ function rendreCapteurs(){
   remplir('e-prevision', e.energies, c.prevision_jour);
   const en = (BROUILLON || {}).energie || {};
   const ab = document.getElementById('en-abonnement');
-  if (ab) ab.value = en.abonnement_jour ? String(en.abonnement_jour) : '';
+  // saisi à l'année ; le profil garde abonnement_jour = annuel / 365
+  if (ab) ab.value = en.abonnement_jour
+    ? String(Math.round(en.abonnement_jour * 365 * 100) / 100) : '';
+  majAbonnementJour();
   const inj = document.getElementById('en-injection');
   if (inj) inj.value = en.prix_injection ? String(en.prix_injection) : '';
   const poserPrix = (id, v) => {
@@ -4981,11 +5012,43 @@ document.addEventListener('focusout', e => {
   }
 });
 
+/* Modification d'une carte : un clic sur une autre carte de la page la
+   sélectionne (le volet de droite passe à ses options). Capturé avant les
+   contrôles des cartes (interrupteurs, pastilles…) pour ne rien déclencher ;
+   la carte en cours garde ses propres contrôles, le bouton du plan a le sien. */
+document.addEventListener('click', e => {
+  if (!MODE_CARTE || !document.body.classList.contains('edition-carte')) return;
+  const g = e.target.closest && e.target.closest('.carte-g');
+  if (!g || g.classList.contains('en-edition')) return;
+  if (e.target.closest('#btn-modif-plan')) return;
+  e.preventDefault(); e.stopPropagation();
+  const type = typeDe(g.dataset.id);
+  if (type === 'plan' || !carteEditable(type)) return;
+  entrerEditionCarte(type);
+}, true);
+
 document.addEventListener('click', e => {
   const plus = e.target.closest('[data-carte-plus]');
   if (plus){
     basculerPalette(true);
     document.getElementById('palette-panneau')?.scrollIntoView({block:'center', behavior:'smooth'});
+    return;
+  }
+  const ed = e.target.closest('[data-carte-edit]');
+  if (ed){
+    if (!grandEcran()){
+      $('#retour').textContent = 'Modification de carte : sur grand écran seulement';
+      setTimeout(() => { $('#retour').textContent = ''; }, 3000);
+      return;
+    }
+    const type = typeDe(ed.dataset.carteEdit);
+    if (type === 'plan'){
+      entrerEdition();
+      const pe = document.getElementById('p-edit');
+      if (pe) pe.checked = true;
+    } else {
+      entrerEditionCarte(type);
+    }
     return;
   }
   const b = e.target.closest('[data-suppr-carte]');
@@ -6385,10 +6448,17 @@ document.addEventListener('input', e => {
     BROUILLON.energie = BROUILLON.energie || {};
     const cle = CHAMPS_ENERGIE[e.target.id];
     const heures = ['hc_debut', 'hc_fin', 'hc2_debut', 'hc2_fin'].includes(cle);
-    BROUILLON.energie[cle] = e.target.value === ''
-      ? (heures ? null : 0)
-      : (heures ? Math.max(0, Math.min(23, Math.round(+e.target.value || 0)))
-                : Math.max(0, +e.target.value || 0));
+    if (cle === 'abonnement_jour'){
+      // saisi à l'année, rangé par jour (arrondi au millionième d'euro)
+      const an = e.target.value === '' ? 0 : Math.max(0, +e.target.value || 0);
+      BROUILLON.energie.abonnement_jour = Math.round(an / 365 * 1e6) / 1e6;
+      majAbonnementJour();
+    } else {
+      BROUILLON.energie[cle] = e.target.value === ''
+        ? (heures ? null : 0)
+        : (heures ? Math.max(0, Math.min(23, Math.round(+e.target.value || 0)))
+                  : Math.max(0, +e.target.value || 0));
+    }
     $('#retour').textContent = 'énergie - Enregistrer pour appliquer';
     return;
   }
@@ -6493,8 +6563,22 @@ function ouvrirReglages(){
   PLAN_ETAGE = BROUILLON.plan.actif;
   rendreReglages();
   $('#tiroir').classList.add('on'); $('#voile').classList.add('on');
-  const onglet = document.querySelector('.onglets button.on');
-  $('#voile').classList.toggle('apercu', !!onglet && onglet.dataset.onglet === 'apparence');
+  // Le volet s'ouvre toujours sur « Mise en page », en haut : sans ça il
+  // restait sur le dernier onglet consulté (Apparence, Cartes…) et à son défilement.
+  activerOnglet('layout');
+}
+
+/* Change d'onglet dans les Réglages : bouton actif, volet correspondant, retour
+   en haut du défilement, voile transparent pour Apparence. */
+function activerOnglet(nom){
+  const cible = document.querySelector(`.onglets button[data-onglet="${nom}"]`);
+  if (!cible) return;
+  document.querySelectorAll('.onglets button').forEach(x => x.classList.toggle('on', x === cible));
+  document.querySelectorAll('.volet').forEach(v => v.classList.toggle('on', v.dataset.volet === nom));
+  const corps = document.querySelector('#tiroir .corps');
+  if (corps) corps.scrollTop = 0;
+  // dans Apparence on veut voir le panneau derrière : voile transparent
+  $('#voile').classList.toggle('apercu', nom === 'apparence');
 }
 
 function maisonOptions(){
@@ -7107,31 +7191,6 @@ function panneauCarteDansEdition(type, actif){
   }
 }
 
-function margeBasEditionCarte(){
-  // ce qui masque le bas de l'écran en édition : la barre − / + / Terminer et
-  // la barre de pages quand elle est en bas ; on garde toujours une marge
-  let h = 56;
-  ['barre-plan', 'bandeau-pages'].forEach(id => {
-    const el = document.getElementById(id);
-    if (!el) return;
-    const cs = getComputedStyle(el);
-    if (cs.display === 'none' || cs.visibility === 'hidden') return;
-    const r = el.getBoundingClientRect();
-    if (r.height > 0 && r.width > 0 && r.top > 0 && r.bottom <= window.innerHeight + 2){
-      h = Math.max(h, window.innerHeight - r.top + 10);
-    }
-  });
-  return Math.min(160, Math.round(h));
-}
-
-function zoomCarteAjuste(){
-  const l = Math.min(400, window.innerWidth * 0.42);
-  const dispoL = window.innerWidth - l - 12 - 24;
-  const dispoH = window.innerHeight - margeBasEditionCarte() - 24;
-  const t = CARTE_TAILLE || {l: 748, h: 227};
-  return Math.max(0.4, Math.min(4, Math.min(dispoL / t.l, dispoH / t.h)));
-}
-
 let OBS_POIGNEES = null;
 /* Poignées des objets : dans un calque au-dessus de la carte, hors du contenu
    des pièces. Un conteneur qui défile (Calendrier, tâches…) rognerait une
@@ -7234,10 +7293,8 @@ function reinitialiserDispositionCarte(type){
 }
 
 function reinitPositionsCarte(type){
-  const zoom = ZOOM_CARTE;
-  ZOOM_CARTE = 1;
   reinitialiserDispositionCarte(type);
-  if (typeDe(type) === 'accueil'){ ZOOM_CARTE = zoom; return; }
+  if (typeDe(type) === 'accueil') return;
   rendrePage(PAGE_ACTIVE);
   // en modification de cette carte, la disposition d'origine est recapturée en
   // cadres : la carte reste manipulable, comme à la première entrée dans
@@ -7251,10 +7308,16 @@ function reinitPositionsCarte(type){
       o.refLargeur = carte.clientWidth; o.refHauteur = carte.clientHeight;
       o.positions = capturerEtGarderEchelles(carte, {});
       o.positionsTexte = true;
-      CARTE_TAILLE = {l: carte.offsetWidth, h: carte.offsetHeight};
     }
   }
-  ZOOM_CARTE = zoom;
+}
+
+/* Une carte se modifie dans l'éditeur plein écran (bouton ✎ de sa ligne) quand
+   elle a un panneau d'options : toutes celles de TYPO_CARTES sauf Caméras
+   (pastilles en lecture seule, pas d'éditeur), plus le Plan qui a le sien. */
+function carteEditable(type){
+  if (type === 'plan') return true;
+  return !!TYPO_CARTES[type] && type !== 'cameras';
 }
 
 function entrerEditionCarte(type){
@@ -7277,7 +7340,6 @@ function entrerEditionCarte(type){
   const carte = g && g.querySelector('.carte');
   const o = assurerCarte(type);
   if (carte && carte.offsetWidth > 0 && carte.offsetHeight > 0){
-    CARTE_TAILLE = {l: carte.offsetWidth, h: carte.offsetHeight};
     if (!o.refLargeur || !o.refHauteur){
       o.refLargeur = carte.clientWidth; o.refHauteur = carte.clientHeight;
     }
@@ -7293,30 +7355,84 @@ function entrerEditionCarte(type){
       o.positions = capturerEtGarderEchelles(carte, o.positions);
       o.positionsTexte = true;
     }
-  } else {
-    CARTE_TAILLE = {l: Number(o.refLargeur) || 748, h: Number(o.refHauteur) || 227};
   }
   document.body.classList.add('edition-carte');
   $('#tiroir').classList.add('escamote');
   panneauCarteDansEdition(type, true);
-  ZOOM_CARTE = Math.round(zoomCarteAjuste() * 100) / 100;
-  $('#zoom-val').textContent = Math.round(ZOOM_CARTE * 100) + ' %';
   syncAimantCases();
+  majEchelleEditionCarte();
   rendrePage(PAGE_ACTIVE);
+  majTitreEdition();
   majCurseurTexteAccueil();
   poserCalquePoignees();
+}
+
+/* Échelle uniforme de la page en modification : elle est rendue à sa taille
+   réelle (mêmes proportions que sur le tableau de bord) puis réduite pour
+   tenir dans la zone laissée libre à gauche du panneau de droite. */
+function majEchelleEditionCarte(){
+  if (!MODE_CARTE) return;
+  const pages = document.getElementById('pages');
+  if (!pages || !pages.offsetWidth) return;
+  const pan = document.getElementById('carte-edition-panneau');
+  const lPanel = (pan && pan.getBoundingClientRect().width)
+    || Math.min(400, window.innerWidth * 0.42);
+  const dispoL = window.innerWidth - lPanel - 36;
+  const dispoH = window.innerHeight - 16;
+  const ech = Math.min(1, dispoL / pages.offsetWidth, dispoH / pages.offsetHeight);
+  document.documentElement.style.setProperty('--ech-edition-carte', String(Math.round(ech * 1000) / 1000));
+}
+
+/* Titre de la carte en cours de modification, affiché en haut de la zone de
+   gauche (son titre personnalisé, sinon le nom de son type). */
+function majTitreEdition(){
+  const box = document.getElementById('titre-edition');
+  const val = document.getElementById('titre-edition-val');
+  if (!box || !val) return;
+  if (!MODE_CARTE){ box.hidden = true; return; }
+  const liste = p => (BROUILLON ? cartesBrouillon(p) : cartesDe(p));
+  const cartes = liste(PAGE_ACTIVE) || [];
+  const c = cartes.find(x => typeDe(x.id) === MODE_CARTE) || {};
+  const info = cartesPossibles(PAGE_ACTIVE).find(x => x.id === MODE_CARTE) || {};
+  val.textContent = (c.titre || '').trim() || info.nom || MODE_CARTE;
+  box.hidden = false;
+}
+
+/* En modification d'une carte, la carte Plan garde son éditeur plein écran :
+   elle porte alors un bouton « Modifier le plan » qui l'ouvre par-dessus la
+   modification en cours ; à la sortie du plan on retrouve la modification de
+   la carte. Le bouton disparaît hors modification (CSS). */
+let RETOUR_EDITION_CARTE = null;
+function poserBoutonPlanModif(el){
+  const g = [...(el || document).querySelectorAll('.carte-g')]
+    .find(x => typeDe(x.dataset.id) === 'plan');
+  if (!g || g.querySelector('[data-modif-plan]')) return;
+  const b = document.createElement('button');
+  b.id = 'btn-modif-plan';
+  b.dataset.modifPlan = '1';
+  b.type = 'button';
+  b.textContent = 'Modifier le plan';
+  b.title = 'Ouvrir la modification du plan';
+  b.onclick = e => {
+    e.preventDefault(); e.stopPropagation();
+    RETOUR_EDITION_CARTE = MODE_CARTE;
+    entrerEdition();
+  };
+  g.appendChild(b);
 }
 
 function sortirEditionCarte(){
   arreterObserverPoignees();
   const type = MODE_CARTE;
   MODE_CARTE = null;
-  ZOOM_CARTE = 1; CARTE_TAILLE = null;
   document.body.classList.remove('edition-carte');
   $('#tiroir').classList.remove('escamote');
   document.querySelectorAll('[data-edit-carte]').forEach(c => { c.checked = false; });
   const a = document.getElementById('a-edit'); if (a) a.checked = false;
   if (type) panneauCarteDansEdition(type, false);
+  const te = document.getElementById('titre-edition');
+  if (te) te.hidden = true;
+  document.documentElement.style.removeProperty('--ech-edition-carte');
   rendrePage(PAGE_ACTIVE);
 }
 
@@ -7368,6 +7484,11 @@ function sortirEdition(){
   panneauPlanDansEdition(false);
   fermerPlanPanneau();
   rendreScene();
+  if (RETOUR_EDITION_CARTE){
+    const type = RETOUR_EDITION_CARTE;
+    RETOUR_EDITION_CARTE = null;
+    entrerEditionCarte(type);
+  }
 }
 
 $('#p-edit').onchange = e => { e.target.checked ? entrerEdition() : sortirEdition(); };
@@ -7463,12 +7584,6 @@ $('#p-aimant').onchange = e => {
 };
 
 document.querySelectorAll('[data-zoom]').forEach(b => b.onclick = () => {
-  if (MODE_CARTE){
-    ZOOM_CARTE = Math.max(0.4, Math.min(6, Math.round((ZOOM_CARTE + 0.2 * +b.dataset.zoom) * 10) / 10));
-    $('#zoom-val').textContent = Math.round(ZOOM_CARTE * 100) + ' %';
-    rendrePage(PAGE_ACTIVE);
-    return;
-  }
   ZOOM = Math.max(0.8, Math.min(2, Math.round((ZOOM + 0.2 * +b.dataset.zoom) * 10) / 10));
   $('#zoom-val').textContent = Math.round(ZOOM * 100) + ' %';
   rendreScene();
@@ -7834,7 +7949,6 @@ function fermerSansDemander(){
   arreterObserverPoignees();
   if (MODE_CARTE) panneauCarteDansEdition(MODE_CARTE, false);
   MODE_CARTE = null;
-  ZOOM_CARTE = 1; CARTE_TAILLE = null;
   document.body.classList.remove('edition-carte');
   document.querySelectorAll('[data-edit-carte]').forEach(c => { c.checked = false; });
   ZOOM = 1; SELECTION = null;
@@ -7904,10 +8018,17 @@ function ouvrirListeMaj(titre, sous, entrees, annonce){
   if (!entrees || !entrees.length){
     liste.innerHTML = '<div class="sous">Rien à afficher.</div>';
   } else {
-    liste.innerHTML = entrees.map(c =>
-      `<div class="maj-item"><span class="sha">${echapper(c.sha || '')}</span>` +
-      `<span class="sujet">${echapper(c.sujet || '')}</span>` +
-      `<span class="quand">${echapper(c.date || '')}</span></div>`).join('');
+    // le corps du message de commit (points d'une version groupée) est montré
+    // sous le sujet : « JWDB 1.0.5-beta » seul ne dit pas ce qui a changé
+    liste.innerHTML = entrees.map(c => {
+      const corps = String(c.corps || '').trim();
+      const details = corps
+        ? '<div class="maj-corps">' + corps.split('\n').map(l => echapper(l)).join('<br>') + '</div>'
+        : '';
+      return `<div class="maj-entree"><div class="maj-item"><span class="sha">${echapper(c.sha || '')}</span>` +
+        `<span class="sujet">${echapper(c.sujet || '')}</span>` +
+        `<span class="quand">${echapper(c.date || '')}</span></div>${details}</div>`;
+    }).join('');
   }
   const ligne = document.getElementById('maj-plus-ligne');
   ligne.classList.toggle('on', !!annonce);
@@ -8156,13 +8277,7 @@ $('#btn-defaut').onclick = async () => {
 };
 
 document.querySelectorAll('.onglets button').forEach(b => b.onclick = () => {
-  document.querySelectorAll('.onglets button').forEach(x => x.classList.toggle('on', x === b));
-  document.querySelectorAll('.volet').forEach(v => v.classList.toggle('on', v.dataset.volet === b.dataset.onglet));
-  // chaque onglet repart du haut : le défilement du précédent ne suit pas
-  const corps = document.querySelector('#tiroir .corps');
-  if (corps) corps.scrollTop = 0;
-  // dans Apparence on veut voir le panneau derrière : voile transparent
-  $('#voile').classList.toggle('apercu', b.dataset.onglet === 'apparence');
+  activerOnglet(b.dataset.onglet);
 });
 
 $('#btn-generer-plan').onclick = async () => {

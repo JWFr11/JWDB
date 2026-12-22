@@ -32,7 +32,7 @@ try:
 except ImportError:  # pragma: no cover
     sys.exit("Le module 'websockets' est requis : pip install websockets")
 
-VERSION = "1.0.5-beta"
+VERSION = "1.0.6-beta"
 
 # --------------------------------------------------------------------------
 # Heuristiques de classement

@@ -268,11 +268,12 @@ Si un message d'erreur apparaît :
 
 - Ouvre `http://192.168.1.50:9142` sur l'écran mural, une tablette ou un
   téléphone, puis ajoute-le aux favoris.
-- La roue en haut à droite ouvre les **Réglages**, en trois onglets :
-  **Mise en page** (pages, cartes, leur place, connexion, mise à jour, code
-  d'accès), **Apparence** (thèmes, fonds d'écran, écran de veille, ambiance,
-  nuit, Noël) et **Cartes** (options de chaque carte : énergie, agenda,
-  horaires d'école, plan…).
+- La roue en haut à droite ouvre les **Réglages**, qui s'ouvrent sur **Mise en
+  page**, en trois onglets : **Mise en page** (pages, cartes, leur place,
+  connexion, mise à jour, code d'accès), **Apparence** (thèmes, fonds d'écran,
+  écran de veille, ambiance, nuit, Noël) et **Cartes** (la liste des cartes de la
+  page ; le crayon ✎ ouvre l'éditeur d'une carte : énergie, agenda, horaires
+  d'école, plan…).
 - **Enregistrer** garde tout dans `data/profil.json`, sur le conteneur.
 
 ---

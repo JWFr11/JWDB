@@ -47,10 +47,16 @@ réellement possibles, et se règle à la souris. Un seul fichier de profil déc
 - **Cartes** : Accueil, La maison parle, Plan de la maison, Énergie · aujourd'hui, Courbe 24 h,
   Journée, Repères, Agenda, Calendrier, École - horaires, Caméras,
   Véhicule (charge, batterie, autonomie), Lampes (pastilles cliquables), Prises pilotables,
-  Piles, Citation du jour. Chaque carte se règle (titre masqué, tailles et polices par rôle,
-  « Taille du texte » qui agit sur tous les textes de la carte, placement libre des éléments
-  en glisser-déposer). Les titres de carte restent sur une ligne et la citation est ajustée
-  à son cadre sans jamais déborder.
+  Piles, Citation du jour. Chaque carte se règle dans son éditeur, ouvert par le crayon ✎
+  de sa ligne dans **Réglages → Cartes** : la page reste affichée en entier à gauche (à ses
+  proportions réelles, sur fond gris uni, cartes opaques sans ombres portées), la carte
+  éditée est entourée d'un liseré accent et son titre s'affiche en haut ; un clic sur une
+  autre carte de la page passe le volet de droite à ses réglages. On y règle le titre masqué,
+  les tailles et polices par rôle, la « Taille du texte » qui agit sur tous les textes de la
+  carte, l'aimantation aux bords, « Réinitialiser la disposition » et le placement libre des
+  éléments en glisser-déposer. Le Plan garde son éditeur plein écran, ouvert par le bouton
+  « Modifier le plan » de sa carte pendant la modification. Les titres de carte restent sur
+  une ligne et la citation est ajustée à son cadre sans jamais déborder.
 - **Clavier tactile** : champ texte et pavé numérique décimal (mêmes unités que le champ),
   fermeture d'un simple clic à côté ; les champs chiffres n'ont pas de flèches.
 
@@ -101,7 +107,7 @@ python3 panneau.py --host 0.0.0.0 --port 9142
 `noms_pages`, `ordre_pages`, `plan` (étages et pièces sur un canevas 1600 × 900 ; `pieces`
 reste le RDC des profils existants ; `etages` peut venir des étages HA), `cartes` (options des
 cartes), `agenda.masquer`, `enfants` (prénom → calendrier d'école), `energie` (tarifs, heures
-creuses), `ecran`.
+creuses, `abonnement_jour` = abonnement annuel ÷ 365), `ecran`.
 
 Le thème contient `accent`, `fond`, `fond_couleur`, `fond_alpha`, `carte_couleur`, `image`
 (version de `fond.jpg`), `fond_theme` (fond d'écran du thème, `false` = fond uni), `police`,
@@ -168,8 +174,11 @@ calendrier. Les tâches terminées sont barrées et retirées de « La maison pa
 
 Énergie : le prix ne vient jamais d'un capteur « tarif actuel » (celui de l'intégration
 Tarif EDF retarde d'un jour) ; il est calculé depuis la couleur Tempo et les plages heures
-creuses (deux plages possibles), ou lu sur les capteurs HC/HP du fournisseur. Sans capteur de
-puissance totale, la page le dit au lieu d'afficher un montant faux.
+creuses (deux plages possibles), ou lu sur les capteurs HC/HP du fournisseur. L'abonnement du
+fournisseur se saisit à l'année dans l'éditeur de la carte Énergie ; le prix journalier
+(annuel ÷ 365) est affiché sous le champ et seul ce prix journalier est enregistré
+(`energie.abonnement_jour`), pour le calcul du coût. Sans capteur de puissance totale, la
+page le dit au lieu d'afficher un montant faux.
 
 Citation : la taille du texte de la carte agit sur la citation comme sur l'auteur ; le cadre
 du texte s'agrandit jusqu'à la pièce du dessous (auteur, bouton « Autre ») et le cadre de
@@ -201,8 +210,10 @@ l'auteur s'élargit si le nom ne tient pas. Une phrase trop longue est réduite 
 ## Mise à jour
 
 Depuis le panneau : **Réglages → Mise en page → Mise à jour** → « Vérifier les mises à jour »
-puis « Mettre à jour ». La section indique la version installée ; « Dernières modifications »
-liste les commits publiés depuis, « Revoir l'annonce » réaffiche la note de version. En cas de
+puis « Mettre à jour ». La section indique la version installée (numéro · commit) et, quand
+elle existe, la version en ligne (numéro de la dernière étiquette · commit de `main`) ;
+« Dernières modifications » liste les commits publiés depuis avec le détail de chacun, et
+« Revoir l'annonce » réaffiche la note de version avec le détail des changements. En cas de
 succès, le panneau se recharge de lui-même ; le profil et les photos ne sont pas touchés.
 Sur une installation Docker faite par `install.sh`, le bouton tire le dépôt puis reconstruit
 l'image (service `jwdb-maj.service` de l'hôte) ; sur une installation déjà en place, relancer
