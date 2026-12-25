@@ -31,6 +31,7 @@ import time
 import unicodedata
 import urllib.parse
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date, datetime, timedelta
 from http.cookies import SimpleCookie
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -42,7 +43,7 @@ import acces
 import decouvrir
 import profil as mod_profil
 
-VERSION = "1.0.6-beta"
+VERSION = "1.0.7-beta"
 DEMARRE = time.time()
 
 RACINE = pathlib.Path(__file__).resolve().parent
@@ -653,7 +654,9 @@ def _kwh_par_tranche(pts, debut: datetime, heures: int = 24, largeur: int = 2) -
     return out
 
 
-ENERGIE_CACHE: dict = {"ts": 0.0, "barres": [0.0] * 12}
+ENERGIE_CACHE: dict = {
+    "ts": 0.0, "barres": [0.0] * 24, "auto": [0.0] * 24, "injecte": [0.0] * 24,
+}
 
 
 def jours_agenda(evts: list[dict], n: int = 3, limite: int | None = 3) -> list[dict]:
@@ -915,13 +918,36 @@ def enfants_plages(profil: dict, evts: list[dict]) -> list[dict]:
     ]
 
 
-def rafraichir_energie(url: str, token: str, entite_conso: str) -> None:
+def rafraichir_energie(url: str, token: str, entite_conso: str,
+                       entite_solaire: str = "") -> None:
+    """Barres horaires de la carte Énergie : réseau, autoconsommé, injecté.
+
+    Même répartition que la carte « Courbe 24 h » (repartir_energie) pour que
+    les couleurs des deux graphiques parlent de la même chose. Sans capteur
+    solaire, autoconsommé et injecté restent à zéro.
+    """
     debut = datetime.now(FUSEAU).replace(hour=0, minute=0, second=0, microsecond=0)
     try:
-        barres = _kwh_par_tranche(_serie_puissance(url, token, entite_conso, debut), debut)
+        conso_h = _kwh_par_tranche(
+            _serie_puissance(url, token, entite_conso, debut), debut, largeur=1
+        )
     except Exception:
-        barres = [0.0] * 12
-    ENERGIE_CACHE.update(ts=time.time(), barres=[round(x, 2) for x in barres])
+        conso_h = [0.0] * 24
+    sol_h = [0.0] * 24
+    if entite_solaire:
+        try:
+            sol_h = _kwh_par_tranche(
+                _serie_puissance(url, token, entite_solaire, debut), debut, largeur=1
+            )
+        except Exception:
+            sol_h = [0.0] * 24
+    rep = repartir_energie(conso_h, sol_h)
+    ENERGIE_CACHE.update(
+        ts=time.time(),
+        barres=[round(x, 2) for x in rep["importe"]],
+        auto=[round(x, 2) for x in rep["auto"]],
+        injecte=[round(x, 2) for x in rep["injecte"]],
+    )
 
 
 # ---- page Énergie : bilan complet d'une journée -----------------------------
@@ -1306,7 +1332,12 @@ def energie_jour(url: str, token: str, dec: dict, profil: dict, jour: str | None
         except (TypeError, ValueError):
             return None
 
-    opts_rep = (((profil or {}).get("cartes") or {}).get("reperes") or {}).get("options") or {}
+    # options de la carte « bilan » (ex-Repères) : consommation en direct,
+    # lignes personnalisées ; repli sur « reperes » pour un profil non migré
+    cartes_opt = ((profil or {}).get("cartes") or {})
+    opts_rep = ((cartes_opt.get("bilan") or {}).get("options") or {})
+    if not opts_rep:
+        opts_rep = ((cartes_opt.get("reperes") or {}).get("options") or {})
     if not isinstance(opts_rep, dict):
         opts_rep = {}
 
@@ -1360,6 +1391,250 @@ def energie_jour(url: str, token: str, dec: dict, profil: dict, jour: str | None
         for vieux in sorted(ENERGIE_PAGES)[:-8]:
             ENERGIE_PAGES.pop(vieux, None)
     return data
+
+
+# ---- page Bourse : cours d'indices (source Yahoo Finance) -------------------
+
+# Catalogue proposé dans les réglages de la carte ; l'utilisateur peut aussi
+# chercher n'importe quel indice, ETF, devise ou crypto.
+BOURSE_CATALOGUE = [
+    {"symbole": "^FCHI", "nom": "CAC 40"},
+    {"symbole": "^GSPC", "nom": "S&P 500"},
+    {"symbole": "^IXIC", "nom": "Nasdaq Composite"},
+    {"symbole": "^DJI", "nom": "Dow Jones"},
+    {"symbole": "^GDAXI", "nom": "DAX"},
+    {"symbole": "^STOXX50E", "nom": "Euro Stoxx 50"},
+    {"symbole": "^FTSE", "nom": "FTSE 100"},
+    {"symbole": "^AEX", "nom": "AEX"},
+    {"symbole": "^IBEX", "nom": "IBEX 35"},
+    {"symbole": "^N225", "nom": "Nikkei 225"},
+    {"symbole": "^HSI", "nom": "Hang Seng"},
+    {"symbole": "^KS11", "nom": "KOSPI"},
+    {"symbole": "^RUT", "nom": "Russell 2000"},
+    {"symbole": "^VIX", "nom": "VIX"},
+    {"symbole": "BTC-USD", "nom": "Bitcoin"},
+]
+BOURSE_NOMS = {c["symbole"]: c["nom"] for c in BOURSE_CATALOGUE}
+BOURSE_FAVORIS_DEFAUT = [
+    "^FCHI", "^GSPC", "^IXIC", "^DJI", "^GDAXI", "^STOXX50E", "^N225", "BTC-USD",
+]
+# période affichée : (plage Yahoo, pas, durée du cache en secondes)
+BOURSE_PERIODES = {
+    "1D": ("1d", "5m", 60),
+    "5D": ("5d", "30m", 120),
+    "1M": ("1mo", "1d", 300),
+    "3M": ("3mo", "1d", 300),
+    "1A": ("1y", "1d", 600),
+    "YTD": ("ytd", "1d", 600),
+    "ALL": ("max", "1mo", 3600),
+}
+BOURSE_RE_SYMBOLE = re.compile(r"^[A-Za-z0-9.^=_-]{1,16}$")
+BOURSE_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64)"   # Yahoo refuse l'agent de Python
+BOURSE_CACHE: dict = {}          # (genre, symbole, période) -> {"ts", "data"}
+BOURSE_VERROU = threading.Lock()
+BOURSE_FAVORIS_MAX = 24
+
+
+def _bourse_json(chemin: str, timeout: float = 10) -> dict:
+    req = urllib.request.Request(
+        "https://query1.finance.yahoo.com" + chemin,
+        headers={"User-Agent": BOURSE_AGENT, "Accept": "application/json"},
+    )
+    with _ouvrir(req, timeout=timeout) as r:
+        return json.loads(r.read().decode("utf-8", "replace"))
+
+
+def _bourse_lire(rep: dict, symbole: str) -> dict:
+    """Série exploitable d'une réponse `chart` : cours, référence, horodatages."""
+    resultats = (rep.get("chart") or {}).get("result") or []
+    if not resultats:
+        raise ValueError("aucune donnée")
+    res = resultats[0]
+    meta = res.get("meta") or {}
+    horodatages = res.get("timestamp") or []
+    bougie = ((res.get("indicators") or {}).get("quote") or [{}])[0]
+    cloture = bougie.get("close") or []
+    ouvertures = bougie.get("open") or []
+    hauts = bougie.get("high") or []
+    bas = bougie.get("low") or []
+
+    def _nombre(liste, rang, repli):
+        try:
+            v = liste[rang]
+        except IndexError:
+            return repli
+        if v is None:
+            return repli
+        try:
+            return round(float(v), 4)
+        except (TypeError, ValueError):
+            return repli
+
+    # chaque point = [horodatage, ouverture, plus haut, plus bas, clôture]
+    # (ouverture, haut et bas retombent sur la clôture si la source les omet)
+    points: list[list] = []
+    for rang, t in enumerate(horodatages):
+        c = _nombre(cloture, rang, None)
+        if c is None:
+            continue
+        try:
+            points.append([
+                int(t),
+                _nombre(ouvertures, rang, c),
+                _nombre(hauts, rang, c),
+                _nombre(bas, rang, c),
+                c,
+            ])
+        except (TypeError, ValueError):
+            continue
+    # séance du jour pas encore cotée : le dernier cours connu est dans meta
+    if not points:
+        dernier = meta.get("regularMarketPrice")
+        try:
+            prix = round(float(dernier), 4)
+            points = [[int(meta.get("regularMarketTime") or time.time()), prix, prix, prix, prix]]
+        except (TypeError, ValueError):
+            raise ValueError("aucun cours") from None
+    # Yahoo prolonge la séance intrajournalière avec des cours identiques après la
+    # clôture (jour férié ou séance écourtée) : on s'arrête au dernier cours qui a
+    # vraiment bougé, pour que la courbe ne continue pas à plat jusqu'à 17 h 30.
+    granularite = str(meta.get("dataGranularity") or "")
+    if granularite.endswith(("m", "h")) and len(points) > 3:
+        debut_queue = len(points) - 1
+        while debut_queue > 0 and points[debut_queue - 1][4] == points[-1][4]:
+            debut_queue -= 1
+        if 0 < debut_queue < len(points) - 2:
+            points = points[: debut_queue + 1]
+    valeur = points[-1][4]
+    reference = meta.get("chartPreviousClose")
+    if reference is None:
+        reference = meta.get("previousClose")
+    try:
+        reference = float(reference)
+    except (TypeError, ValueError):
+        reference = points[0][4]
+    if reference <= 0:
+        reference = points[0][4]
+    nom = BOURSE_NOMS.get(symbole) or meta.get("longName") or meta.get("shortName") or symbole
+    nom = " ".join(str(nom).split())
+    return {
+        "symbole": symbole,
+        "nom": nom,
+        "devise": meta.get("currency") or "",
+        "valeur": valeur,
+        "reference": round(reference, 4),
+        "variation": round((valeur - reference) / reference * 100, 2),
+        "variation_abs": round(valeur - reference, 4),
+        "decalage": int(meta.get("gmtoffset") or 0),
+        "points": points,
+    }
+
+
+def _bourse_cache(cle: tuple, ttl: float, calcul) -> dict:
+    """Cache simple par (genre, symbole, période) ; une panne passagère rend l'ancien point."""
+    maintenant = time.time()
+    with BOURSE_VERROU:
+        entree = BOURSE_CACHE.get(cle)
+        if entree and maintenant - entree["ts"] < ttl:
+            return entree["data"]
+    try:
+        data = calcul()
+    except Exception as err:  # noqa: BLE001 - réseau, réponse inattendue
+        print(f"[jwdb] bourse {'/'.join(cle)} indisponible ({err})", flush=True)
+        with BOURSE_VERROU:
+            entree = BOURSE_CACHE.get(cle)
+        return entree["data"] if entree else {"symbole": cle[1], "indisponible": True}
+    with BOURSE_VERROU:
+        BOURSE_CACHE[cle] = {"ts": maintenant, "data": data}
+        if len(BOURSE_CACHE) > 96:
+            for vieux in sorted(BOURSE_CACHE, key=lambda k: BOURSE_CACHE[k]["ts"])[:-96]:
+                BOURSE_CACHE.pop(vieux, None)
+    return data
+
+
+def bourse_serie(symbole: str, periode: str) -> dict:
+    """Cours d'un indice sur la période demandée (points [horodatage, cours])."""
+    plage, pas, ttl = BOURSE_PERIODES[periode]
+
+    def calcul():
+        q = urllib.parse.urlencode({"range": plage, "interval": pas})
+        rep = _bourse_json(
+            "/v8/finance/chart/" + urllib.parse.quote(symbole, safe="") + "?" + q
+        )
+        return _bourse_lire(rep, symbole)
+
+    return _bourse_cache(("S", symbole, periode), ttl, calcul)
+
+
+def bourse_cotation(symbole: str) -> dict:
+    """Dernier cours et variation du jour, sans la série (liste des favoris)."""
+    def calcul():
+        rep = _bourse_json(
+            "/v8/finance/chart/" + urllib.parse.quote(symbole, safe="")
+            + "?range=1d&interval=1d"
+        )
+        lu = _bourse_lire(rep, symbole)
+        return {k: v for k, v in lu.items() if k != "points"}
+
+    return _bourse_cache(("C", symbole), 60, calcul)
+
+
+def bourse_page(indice: str, periode: str, favoris: list[str]) -> dict:
+    """Tout ce qu'affiche la carte : série de l'indice choisi et cours des favoris."""
+    periode = periode.upper() if isinstance(periode, str) else "1D"
+    if periode not in BOURSE_PERIODES:
+        periode = "1D"
+    propre = lambda s: isinstance(s, str) and BOURSE_RE_SYMBOLE.match(s.strip()) is not None
+    liste = [s.strip() for s in favoris if propre(s)]
+    liste = list(dict.fromkeys(liste))[:BOURSE_FAVORIS_MAX] or list(BOURSE_FAVORIS_DEFAUT)
+    if not propre(indice):
+        indice = liste[0]
+    indice = indice.strip()
+    if indice not in liste:
+        liste = [indice] + liste[: BOURSE_FAVORIS_MAX - 1]
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        cotations = list(pool.map(bourse_cotation, liste))
+    return {
+        "indice": indice,
+        "periode": periode,
+        "periodes": list(BOURSE_PERIODES),
+        "favoris": liste,
+        "noms": {c.get("symbole"): c.get("nom") for c in cotations if c.get("nom")},
+        "catalogue": BOURSE_CATALOGUE,
+        "serie": bourse_serie(indice, periode),
+        "cotations": cotations,
+        "maj": int(time.time()),
+    }
+
+
+def bourse_recherche(terme: str) -> list[dict]:
+    """Recherche d'un indice, d'une action, d'une devise ou d'une crypto (Yahoo)."""
+    terme = " ".join(str(terme or "").split())[:48]
+    if not terme:
+        return []
+    q = urllib.parse.urlencode({"q": terme, "quotesCount": 10, "newsCount": 0})
+    rep = _bourse_json("/v1/finance/search?" + q)
+    utiles = ("INDEX", "ETF", "CRYPTOCURRENCY", "CURRENCY", "EQUITY", "FUTURE")
+    out: list[dict] = []
+    vus: set = set()
+    for q_ in rep.get("quotes") or []:
+        symbole = str(q_.get("symbol") or "").strip()
+        if not symbole or symbole in vus or not BOURSE_RE_SYMBOLE.match(symbole):
+            continue
+        if str(q_.get("quoteType") or "") not in utiles:
+            continue
+        vus.add(symbole)
+        out.append(
+            {
+                "symbole": symbole,
+                "nom": (" ".join(str(q_.get("shortname") or q_.get("longname") or symbole).split())),
+                "type": q_.get("typeDisp") or q_.get("quoteType") or "",
+                "place": q_.get("exchDisp") or "",
+            }
+        )
+        if len(out) >= 8:
+            break
+    return out
 
 
 # ---- page Agenda : semaine, devoirs, horaires d'école -----------------------
@@ -2126,6 +2401,8 @@ def construire_donnees(
             "solaire_w": _val(etats, e["solaire"]) if e["solaire"] else None,
             "prevision": _val(etats, prev_eid) if prev_eid else None,
             "barres": ENERGIE_CACHE["barres"],
+            "barres_auto": ENERGIE_CACHE["auto"],
+            "barres_injecte": ENERGIE_CACHE["injecte"],
         }
 
     # lampes
@@ -2290,7 +2567,7 @@ def construire_donnees(
 TYPES_CONNUS = (
     "accueil", "maison", "energie", "agenda", "ecole",
     "piles", "lampes", "prises", "cameras", "vehicule", "plan", "citation",
-    "courbe", "journee", "reperes", "semaine", "devoirs_page", "vide",
+    "courbe", "bilan", "semaine", "devoirs_page", "bourse", "vide",
 )
 
 
@@ -2339,6 +2616,8 @@ def rendre_cartes(donnees: dict, dec: dict, actives: list[str]) -> list[dict]:
                     "solaire": e.get("solaire_w"),
                     "prevision": e.get("prevision"),
                     "barres": e.get("barres") or [],
+                    "barres_auto": e.get("barres_auto") or [],
+                    "barres_injecte": e.get("barres_injecte") or [],
                 },
             )
         elif cid == "lampes" and d.get("lampes"):
@@ -2740,9 +3019,9 @@ def _recalculer(brut: dict, url: str, token: str, avec_agenda: bool = False) -> 
     else:
         ecole = ECOLE_CACHE["evenements"]
     if avec_agenda and time.time() - ENERGIE_CACHE["ts"] > 60:
-        entite = _entite_conso(dec, profil)
-        if entite:
-            rafraichir_energie(url, token, entite)
+        cellules = _entites_energie(dec, profil)
+        if cellules["conso"]:
+            rafraichir_energie(url, token, cellules["conso"], cellules["solaire"])
     donnees = construire_donnees(brut, dec, url, token, agenda=agenda, profil=profil, ecole=ecole)
     with VERROU:
         ETAT.update(brut=brut, decouverte=dec, donnees=donnees, maj=time.time(), erreur=None)
@@ -3443,7 +3722,7 @@ def etat_maj(frais: bool = False) -> dict:
         # besoin d'un service côté hôte pour que le bouton fonctionne
         "automatique": True if docker else (BASE_DIR / ".git").exists(),
         "commande": ("bash /opt/jwdb/install.sh" if docker
-                     else "git pull && systemctl --user restart jwdb-panneau (dans le dossier du dépôt)"),
+                     else "git pull && sudo systemctl restart panneau (dans le dossier du dépôt)"),
     }
 
 
@@ -4688,6 +4967,31 @@ class Handler(BaseHTTPRequestHandler):
                 }})
                 return
             self._json(200, {"ok": True, "energie": donnees})
+            return
+        if chemin == "/api/bourse":
+            qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)
+            terme = (qs.get("recherche") or [""])[0].strip()
+            if terme:
+                try:
+                    self._json(200, {"ok": True, "resultats": bourse_recherche(terme)})
+                except Exception as err:  # noqa: BLE001 - réseau
+                    print(f"[jwdb] recherche bourse indisponible ({err})", flush=True)
+                    self._json(200, {"ok": False, "resultats": [],
+                                     "raison": "Recherche momentanément indisponible."})
+                return
+            indice = (qs.get("indice") or [""])[0]
+            periode = (qs.get("periode") or ["1D"])[0]
+            favoris = [s for s in (qs.get("favoris") or [""])[0].split(",") if s.strip()]
+            try:
+                donnees = bourse_page(indice, periode, favoris)
+            except Exception as err:  # noqa: BLE001 - réseau
+                print(f"[jwdb] bourse indisponible ({err})", flush=True)
+                self._json(200, {"ok": False, "bourse": {
+                    "indisponible": True,
+                    "raison": "Les cours sont momentanément indisponibles.",
+                }})
+                return
+            self._json(200, {"ok": True, "bourse": donnees})
             return
         if chemin == "/api/agenda":
             qs = urllib.parse.parse_qs(urllib.parse.urlparse(self.path).query)

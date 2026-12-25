@@ -3,16 +3,14 @@
 Pour chaque carte du panneau : les entités et intégrations nécessaires côté Home
 Assistant, et ce qui disparaît quand elles manquent.
 
-Dernière mise à jour : 2026-12-15.
-
 ---
 
 ## 1. Ce que JWDB demande à Home Assistant, en général
 
 | Élément | Obligatoire | Remarque |
 |---|---|---|
-| URL de Home Assistant | oui | `--url` ou `HA_URL` |
-| Jeton d'accès longue durée | oui | `~/ha.token`, fichier 600 |
+| URL de Home Assistant | oui | saisie dans l'assistant de démarrage (ou `HA_URL` en préconfiguration) |
+| Jeton d'accès longue durée | oui | créé dans Home Assistant, saisi dans l'assistant ; conservé dans `data/config.json` (droits 600) |
 | Droit de **lecture** sur les états | oui | suffit pour afficher toutes les cartes |
 | Droit d'**appeler des services** | non | nécessaire pour allumer/éteindre une lampe (`/api/lampe`) et pour interroger la prévision Solcast (`solcast_solar.query_forecast_data`) ; un jeton « lecture seule » désactive ces fonctions |
 | Zones (pièces) déclarées | recommandé | sans zones : pas de plan, pas de pièce affichée sur les cartes |
@@ -33,7 +31,7 @@ nettement · **Option** = enrichit si présent.
 |---|---|---|---|
 | **Accueil** | 1 `weather.*` ; `light.*` ; entités Tempo | Météo-France, Hue/Zigbee, RTE Tempo | Confort (météo ou Tempo suffit) |
 | **Plan de la maison** | zones + `light.*` (et `switch.*`) par pièce + `sensor` température/humidité par pièce | Zigbee (ZHA/Z2M), Hue, capteurs Matter | Confort (partiel sans zones) |
-| **Énergie / Courbe / Journée / Repères** | 1 `sensor` de **puissance** (W) ; solaire (W) et prévisions en option ; tarifs en option | Linky/Enedis, Shelly, Tuya, prises Zigbee, Solcast | **Obligatoire** (puissance) |
+| **Énergie / Courbe / Bilan** | 1 `sensor` de **puissance** (W) ; solaire (W) et prévisions en option ; tarifs en option | Linky/Enedis, Shelly, Tuya, prises Zigbee, Solcast | **Obligatoire** (puissance) |
 | **Agenda / Calendrier** | ≥ 1 `calendar.*` | Google Agenda, CalDAV, calendrier local | **Obligatoire** |
 | **École** | calendriers dont le nom contient `ecole`, `école`, `emploi`, `school` ou `pronote` | Google Agenda partagé, Pronote | Option |
 | **Devoirs** | capteurs dont l'`entity_id` contient `pronote` | Pronote (HACS) | Option |
@@ -76,7 +74,7 @@ Statut « ok » dès qu'une météo **ou** Tempo est détecté.
 - Cliquer une pastille appelle `light.turn_on` / `light.turn_off` (ou `switch.*` pour une
   prise) : nécessite un jeton autorisé aux services.
 
-### Énergie, Courbe, Journée, Repères
+### Énergie, Courbe, Bilan
 Une seule famille est indispensable : un **capteur de puissance en watts**.
 
 | Rôle | Entité attendue | Exemple |
@@ -177,7 +175,7 @@ Tous les capteurs `device_class: battery`, triés du plus faible au plus chargé
 - seuil d'alerte réglable (20 % par défaut) dans Réglages → Cartes → ✎ Piles.
 
 ### Citation du jour
-Aucune exigence : 111 citations françaises sont embarquées dans le panneau, choisies par
+Aucune exigence : 110 citations françaises sont embarquées dans le panneau, choisies par
 la date. Fonctionne sans réseau et sans Home Assistant.
 
 ---

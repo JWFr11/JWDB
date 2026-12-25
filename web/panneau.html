@@ -77,7 +77,7 @@
     src:url('/fonts/share-tech-mono-400.woff2') format('woff2');
     unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
   @font-face{font-family:'Matrix Kana'; font-style:normal; font-weight:400; font-display:block;
-    src:url(fonts/matrix-kana.woff2?v=1.0.6-beta) format('woff2');}
+    src:url(fonts/matrix-kana.woff2?v=1.0.7-beta) format('woff2');}
   *{box-sizing:border-box}
   [hidden]{display:none !important}
   html,body{margin:0;height:100%}
@@ -578,6 +578,108 @@
   .puce.auto{background:#3fa97a}
   .puce.inj{background:#9ff0cd}
   .puce.prev{width:12px; height:2px; border-radius:2px; background:#8ba0b6}
+
+  /* ---- carte Bourse & Co : un terminal de marché sobre, même socle que la courbe 24 h --- */
+  /* mêmes couleurs que le graphe énergie : le vert du solaire (#3fa97a) pour la hausse,
+     le rouge alerte du panneau (#F08C80, et non --alerte qui suit le thème : Sakura le
+     met en ambre) pour la baisse */
+  .carte.bourse{--b-hausse:#3fa97a; --b-baisse:#F08C80; gap:10px; min-height:0}
+  .carte.bourse .b-entete{display:flex; align-items:center; justify-content:space-between; gap:8px 14px; flex-wrap:wrap}
+  .carte.bourse .b-entete h2{margin:0}
+  .carte.bourse .b-outils{display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:flex-end}
+  .b-modes,.b-periodes{display:inline-flex; gap:2px; padding:3px; border-radius:999px; border:1px solid var(--trait);
+    background:rgba(var(--carte-rgb, 25,28,31), .55)}
+  .b-modes button,.b-periodes button{min-width:48px; height:44px; padding:0 11px; border:0; border-radius:999px; background:transparent;
+    color:var(--doux); font-family:var(--f-t7); font-size:var(--t7); font-weight:600; letter-spacing:.02em;
+    cursor:pointer; font-variant-numeric:tabular-nums; touch-action:manipulation}
+  .b-modes button:hover,.b-periodes button:hover{color:var(--texte)}
+  .b-modes button.on,.b-periodes button.on{background:var(--accent); color:var(--sur-accent)}
+  .b-resume{display:flex; align-items:flex-end; justify-content:space-between; gap:6px 18px; flex-wrap:wrap}
+  .b-nom{display:flex; align-items:baseline; gap:10px; min-width:0}
+  .b-nom b{font-size:var(--t4); font-family:var(--f-t4); font-weight:600; letter-spacing:.01em; line-height:1.1}
+  .b-nom em{font-style:normal; font-size:var(--t7); font-family:var(--f-t7); color:var(--doux); letter-spacing:.04em}
+  .b-cours{display:flex; align-items:baseline; gap:10px; font-variant-numeric:tabular-nums; min-width:0}
+  .b-cours b{font-size:var(--t3); font-family:var(--f-t3); font-weight:300; line-height:1}
+  .b-cours .b-devise{font-size:var(--t7); font-family:var(--f-t7); color:var(--doux); letter-spacing:.05em}
+  .b-cours em{font-style:normal; font-size:var(--t6); font-family:var(--f-t6); font-weight:600}
+  .b-cours em.b-abs{font-weight:400; color:var(--doux); font-size:var(--t7); font-family:var(--f-t7)}
+  .b-cours em.pos{color:var(--b-hausse)}
+  .b-cours em.neg{color:var(--b-baisse)}
+  .b-cours em.b-abs.pos{color:var(--b-hausse)}
+  .b-cours em.b-abs.neg{color:var(--b-baisse)}
+  .b-corps{flex:1; min-height:0; display:flex; gap:14px}
+  .b-liste{flex:0 0 clamp(230px, 26%, 330px); min-width:0; display:flex; flex-direction:column; gap:2px; overflow-y:auto;
+    padding-right:2px; scrollbar-width:thin; scrollbar-color:#3A4047 transparent}
+  .b-item{display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-areas:"nom val" "nom var";
+    column-gap:10px; align-items:center; width:100%; min-height:46px; padding:5px 10px 5px 12px; border:0;
+    border-radius:10px; background:transparent; color:inherit; text-align:left; cursor:pointer; flex:none}
+  .b-item:hover{background:rgba(255,255,255,.05)}
+  .b-item.on{background:rgba(255,255,255,.06); box-shadow:inset 0 0 0 1px var(--accent)}
+  .b-item.on .b-inom{color:var(--accent)}
+  .b-inom{grid-area:nom; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    font-size:var(--t6); font-family:var(--f-t6); font-weight:600}
+  .b-ival{grid-area:val; text-align:right; white-space:nowrap; font-size:var(--t7); font-family:var(--f-t7);
+    font-variant-numeric:tabular-nums}
+  .b-ivar{grid-area:var; text-align:right; white-space:nowrap; font-size:var(--t8); font-family:var(--f-t8);
+    font-variant-numeric:tabular-nums; color:var(--doux)}
+  .b-ivar.pos{color:var(--b-hausse)}
+  .b-ivar.neg{color:var(--b-baisse)}
+  .b-graphique{position:relative; flex:1; min-width:0; min-height:160px}
+  .b-chart{position:absolute; inset:0}
+  .b-chart svg{display:block; width:100%; height:100%; overflow:visible}
+  .b-chart .b-grille{stroke:rgba(255,255,255,.075); stroke-width:1}
+  .b-chart .b-ref{stroke:var(--doux); stroke-width:1; stroke-dasharray:4 5; opacity:.55}
+  .b-chart .b-trace{fill:none; stroke-width:2.2; stroke-linejoin:round; stroke-linecap:round}
+  .b-chart .b-meche{stroke-width:1}
+  .b-chart .b-corps-b{stroke:none}
+  .b-chart .b-aire{stroke:none}
+  .b-chart .b-axe{fill:var(--doux); font-size:var(--t8); font-family:var(--police), "Segoe UI", "Liberation Sans", Verdana, sans-serif;
+    font-variant-numeric:tabular-nums}
+  .b-chart .b-dernier{stroke:var(--carte-couleur, #191C1F); stroke-width:2.5}
+  .b-croix{position:absolute; width:1px; background:var(--doux); opacity:.55; pointer-events:none; z-index:2}
+  .b-pointe{position:absolute; width:11px; height:11px; margin:-5.5px 0 0 -5.5px; border-radius:50%;
+    border:2px solid var(--carte-couleur, #191C1F); pointer-events:none; z-index:3}
+  .b-bulle{position:absolute; z-index:5; pointer-events:none; white-space:nowrap; padding:6px 10px;
+    border-radius:10px; border:1px solid var(--trait); background:rgba(16,18,21,.95); color:var(--texte);
+    font-family:var(--f-t7); font-size:var(--t7); line-height:1.35; box-shadow:0 8px 22px rgba(0,0,0,.35)}
+  .b-bulle b{display:block; font-size:var(--t6); font-family:var(--f-t6); font-variant-numeric:tabular-nums}
+  .b-bulle span{display:block; color:var(--doux); font-size:var(--t8); font-family:var(--f-t8)}
+  .b-bulle em{font-style:normal; font-weight:600}
+  .b-bulle .b-ohlc{color:var(--doux); font-size:var(--t8); font-family:var(--f-t8)}
+  .b-etat{position:absolute; inset:0; display:flex; align-items:center; justify-content:center; text-align:center;
+    padding:12px; color:var(--doux); font-size:var(--t7); font-family:var(--f-t7)}
+  .b-etat[hidden]{display:none}
+  .b-pied{flex:none; font-size:var(--t8); font-family:var(--f-t8); color:var(--doux)}
+  /* options de la carte Bourse (dans le tiroir et dans l'éditeur de carte) */
+  .bourse-choix{display:flex; flex-direction:column; gap:2px}
+  .bourse-choix .pile-choix{cursor:pointer; gap:6px}
+  .bourse-choix .pile-choix.suit{cursor:default; padding:4px 6px}
+  .bourse-choix .pile-choix.suit input[type=checkbox]{width:20px; height:20px; margin:0 2px}
+  .bourse-choix input.b-nom-champ{flex:1; min-width:0; min-height:36px; height:36px; padding:0 8px; font-size:13px;
+    background:transparent; border:1px solid transparent; border-radius:8px; color:var(--texte); text-overflow:ellipsis}
+  .bourse-choix input.b-nom-champ[readonly]{cursor:default}
+  .bourse-choix input.b-nom-champ[readonly]:hover{border-color:transparent}
+  .bourse-choix input.b-nom-champ:not([readonly]){background:var(--carte2); border-color:var(--bord-champ);
+    outline:2px solid var(--accent); outline-offset:1px}
+  .bourse-choix .b-sym{flex:none; max-width:72px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;
+    color:var(--doux); font-size:11.5px; font-variant-numeric:tabular-nums}
+  .bourse-choix button[data-bourse-renommer], .bourse-choix button[data-bourse-monter],
+  .bourse-choix button[data-bourse-descendre]{flex:none; width:32px; height:34px;
+    min-height:34px; padding:0; border:0; border-radius:8px; background:transparent; color:var(--doux);
+    font-size:14px; line-height:1; cursor:pointer}
+  .bourse-choix button[data-bourse-renommer]:hover, .bourse-choix button[data-bourse-monter]:hover,
+  .bourse-choix button[data-bourse-descendre]:hover:not(:disabled){background:var(--carte2); color:var(--texte)}
+  .bourse-choix button[data-bourse-monter]:disabled, .bourse-choix button[data-bourse-descendre]:disabled{
+    opacity:.28; cursor:default}
+  .bourse-resultats{display:flex; flex-direction:column; gap:4px; margin-top:6px}
+  .bourse-res{display:flex; align-items:center; gap:8px; width:100%; min-height:40px; padding:6px 10px;
+    border:1px solid var(--trait); border-radius:8px; background:transparent; color:var(--texte);
+    font-size:12.5px; text-align:left; cursor:pointer}
+  .bourse-res:hover{background:var(--carte2); border-color:var(--bord-champ)}
+  .bourse-res b{flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:600}
+  .bourse-res em{font-style:normal; color:var(--doux); font-size:12px; white-space:nowrap}
+  .bourse-res span{color:var(--doux); font-size:12px; white-space:nowrap}
+  .bourse-vide{color:var(--doux); font-size:12.5px; padding:4px 0}
   .e-colonne{display:grid; grid-template-rows:auto 1fr; gap:12px; min-height:0}
   .valeurs{display:flex; flex-direction:column; gap:6px; justify-content:center; flex:1}
   .valeur{display:flex; align-items:baseline; gap:12px}
@@ -610,6 +712,35 @@
   #tempo-reperes{margin-top:0}
   #tempo-reperes .ev span{white-space:normal}
   .rep-plus{flex:none; overflow:visible; padding-right:0}
+  /* carte Bilan (Journée + Repères fusionnées) : le titre à droite sur la ligne
+     de la consommation en direct (remontée à gauche), les quatre valeurs du
+     jour en colonnes, les tuiles coût et demain en deux colonnes, puis Tempo.
+     Espacements resserrés : la carte occupe la moitié haute de la page
+     (h = 10) et tout tient dans le cadre sans réduire aucune taille de texte. */
+  .a-bilan{display:grid; grid-template-columns:auto auto minmax(0,1fr) auto; gap:6px 8px;
+    grid-template-areas:"direct solaire . titre" "valeurs valeurs valeurs valeurs"
+      "kpis kpis kpis kpis" "plus plus plus plus"; align-items:center}
+  .a-bilan > h2{grid-area:titre; text-align:right}
+  .a-bilan > .direct-now{grid-area:direct; min-width:0; margin-top:0; align-self:baseline}
+  .a-bilan > .sol-direct{grid-area:solaire; align-self:baseline}   /* même ligne de base que « W en direct » */
+  .a-bilan .sol-direct{font-style:normal; font-size:var(--t7); font-family:var(--f-t7);
+    color:var(--doux); white-space:nowrap}
+  .a-bilan > .valeurs{grid-area:valeurs}
+  .a-bilan > .kpis{grid-area:kpis}
+  .a-bilan > .rep-bas{grid-area:plus; align-self:stretch}
+  .a-bilan .valeurs.v-cols{flex:none; display:grid; grid-template-columns:repeat(4, minmax(0, 1fr));
+    gap:8px}
+  .a-bilan .v-cols .valeur{flex-direction:column; align-items:flex-start; gap:1px; min-width:0}
+  .a-bilan .v-cols .valeur b{line-height:1}
+  .a-bilan .v-cols .valeur span{line-height:1.2; overflow-wrap:anywhere}
+  .a-bilan .v-cols .valeur .rachat{margin-top:1px; padding:1px 7px; font-size:var(--t8)}
+  .a-bilan .kpis{margin-top:0; gap:8px}
+  .a-bilan .kpi{padding:8px 10px}
+  .a-bilan .kpi span{line-height:1.2}
+  .a-bilan .rep-bas{margin-top:0; gap:4px}
+  .a-bilan #tempo-reperes{gap:4px}
+  .a-bilan #tempo-reperes .ev{align-items:start}
+  .a-bilan #tempo-reperes .ev span, .a-bilan #tempo-reperes .ev time{line-height:1.2}
   .e-vide{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
     text-align:center; color:var(--doux); font-size:var(--t6); padding:0 40px}
 
@@ -789,8 +920,14 @@
   .c-energy .kwh span{font-size:var(--t6); font-family:var(--f-t6); color:var(--doux); margin-left:4px}
   .c-energy .sub{font-size:var(--t7); font-family:var(--f-t7); color:var(--doux); margin-top:3px}
   .c-energy .kwh.negatif b, .c-energy .sub .negatif{color:var(--ok)}
-  .chart{display:flex; align-items:flex-end; gap:4px; flex:1; min-height:26px; margin-top:6px; overflow:hidden}
-  .chart i{flex:1; border-radius:5px 5px 0 0; background:var(--accent)}
+  /* barres horaires empilées : réseau (accent), autoconsommé, injecté, comme Courbe 24 h.
+     Classe .barre (pas .col, qui est la grille de page avec gap:16px). */
+  .chart{display:flex; align-items:stretch; gap:2px; flex:1; min-height:26px; margin-top:6px; overflow:hidden}
+  .chart .barre{flex:1; min-width:0; display:flex; flex-direction:column-reverse; justify-content:flex-start}
+  .chart .barre i{flex:none; width:100%; border-radius:3px 3px 0 0; background:var(--accent)}
+  .chart .barre i:not(:last-child){border-radius:0}
+  .chart .barre i.auto{background:#3fa97a}
+  .chart .barre i.inj{background:#9ff0cd}
 
   /* agenda : jour | titre | horaires */
   .agenda{display:flex; flex-direction:column; gap:8px; margin-top:2px}
@@ -1316,9 +1453,9 @@
       border-radius:16px;
       box-shadow:-8px -10px 30px rgba(0,0,0,.40);
     }
-    /* modification du plan : le clavier reste du côté du plan, le panneau
-       des réglages à droite demeure visible et cliquable */
-    body.edition-plan #clavier-tactile{
+    /* modification du plan ou d'une carte : le clavier reste du côté du plan
+       (à gauche), le panneau des réglages à droite demeure visible et cliquable */
+    body.edition-plan #clavier-tactile, body.edition-carte #clavier-tactile{
       left:12px; right:calc(var(--plan-panneau-l) + 24px); bottom:12px;
       border:1px solid var(--trait);
       border-radius:16px;
@@ -1364,8 +1501,20 @@
     .e-grille{grid-template-columns:1fr; padding:10px 12px 16px}
     .e-colonne{grid-template-rows:none}
     .zone-courbe{position:relative; flex:none; height:250px; min-height:250px}
+    .b-corps{flex-direction:column; gap:10px}
+    .b-liste{flex:none; flex-direction:row; overflow-x:auto; overflow-y:hidden; gap:6px; padding:0 0 4px}
+    .b-item{flex:0 0 auto; width:auto; min-width:152px; padding:6px 12px; gap:1px 0;
+      grid-template-columns:auto; grid-template-areas:"nom" "val" "var"; justify-items:start}
+    .b-inom{white-space:normal}
+    .b-ival, .b-ivar{text-align:left}
+    .b-graphique{flex:none; height:260px; min-height:260px}
+    .b-periodes button{min-width:44px; height:44px; padding:0 10px}
+    .b-pied{white-space:normal}
     .fleche-jour{width:32px; height:32px}
     .valeur b{font-size:var(--t3); font-family:var(--f-t3)}
+    .a-bilan .valeurs.v-cols{grid-template-columns:1fr 1fr}
+    .a-bilan{grid-template-columns:minmax(0,1fr) auto;
+      grid-template-areas:"direct titre" "solaire solaire" "valeurs valeurs" "kpis kpis" "plus plus"}
     .kpis{grid-template-columns:1fr 1fr; gap:8px}
     .kpi{padding:9px 10px}
     .a-grille{grid-template-columns:1fr; padding:10px 12px 16px}
@@ -1725,6 +1874,11 @@
     </div>
     <div class="volet" data-volet="apparence">
       <div class="reglage">
+        <div class="ligne-reglage"><span>Affichage</span></div>
+        <button type="button" id="btn-plein-ecran" aria-pressed="false">Passer en plein écran</button>
+        <div class="sous" id="plein-ecran-note" hidden></div>
+      </div>
+      <div class="reglage">
         <div class="ligne-reglage"><span>Thème enregistré</span></div>
         <select id="r-theme"></select>
         <div class="ligne-theme">
@@ -1991,8 +2145,8 @@
       </div>
       </div>
 
-      <div class="bloc-options" data-pour="reperes">
-      <div class="palette-panneau" id="reperes-panneau" hidden>
+      <div class="bloc-options" data-pour="bilan">
+      <div class="palette-panneau" id="bilan-panneau" hidden>
       <div class="reglage">
         <label class="ligne-reglage"><span>Consommation en direct</span>
           <input type="checkbox" id="r-direct"></label>
@@ -2000,6 +2154,31 @@
       <div class="titre-section">Lignes personnalisées</div>
       <div id="r-lignes"></div>
       <datalist id="r-entites"></datalist>
+
+      </div>
+      </div>
+
+      <div class="bloc-options" data-pour="bourse">
+      <div class="palette-panneau" id="bourse-panneau" hidden>
+      <div class="titre-section">Indices suivis</div>
+      <div class="sous">Les flèches changent l'ordre d'affichage dans la carte.</div>
+      <div id="bourse-choix" class="bourse-choix"></div>
+      <div class="titre-section">Ajouter un indice</div>
+      <div id="bourse-dispo" class="bourse-choix"></div>
+      <div class="reglage">
+        <div class="ligne-reglage"><span>Rechercher une autre valeur</span></div>
+        <input type="text" id="bourse-recherche" placeholder="Nom ou symbole" autocomplete="off"
+               spellcheck="false" inputmode="search" enterkeyhint="search">
+        <div id="bourse-resultats" class="bourse-resultats"></div>
+      </div>
+      <div class="reglage">
+        <div class="ligne-reglage"><span>Indice affiché à l'ouverture</span></div>
+        <select id="bourse-defaut"></select>
+      </div>
+      <div class="reglage">
+        <div class="ligne-reglage"><span>Période à l'ouverture</span></div>
+        <select id="bourse-periode-defaut"></select>
+      </div>
 
       </div>
       </div>
@@ -2520,10 +2699,18 @@ function carteHTML(c, titre){
   if (c.type === 'energie'){
     const e = c.extra || {};
     const barres = e.barres || [];
-    const max = Math.max(...barres, 0.01);
-    const bars = barres.map(v => {
-      const h = v > 0 ? Math.max(6, Math.round(v / max * 100)) : 0;
-      return `<i style="height:${h}%"></i>`;
+    const auto = e.barres_auto || [];
+    const injecte = e.barres_injecte || [];
+    const nb = barres.length || 24;
+    const total = i => (Number(barres[i]) || 0) + (Number(auto[i]) || 0) + (Number(injecte[i]) || 0);
+    const max = Math.max(...Array.from({length: nb}, (_, i) => total(i)), 0.01);
+    const bars = Array.from({length: nb}, (_, i) => {
+      // bas vers le haut : réseau (accent), autoconsommé (vert foncé), injecté (vert clair)
+      const morceaux = [[Number(barres[i]) || 0, ''], [Number(auto[i]) || 0, 'auto'],
+                        [Number(injecte[i]) || 0, 'inj']]
+        .filter(([v]) => v / max >= 0.025)      // en dessous : invisible, pas de trait parasite
+        .map(([v, cls]) => `<i${cls ? ` class="${cls}"` : ''} style="height:${(v / max * 100).toFixed(1)}%"></i>`);
+      return `<div class="barre">${morceaux.join('')}</div>`;
     }).join('');
     const sol = e.solaire !== null && e.solaire !== undefined
       ? `<span class="${Number(String(e.solaire).replace(',', '.')) < 0 ? 'negatif' : ''}">${fr(e.solaire, 0)} W solaire</span>`
@@ -3040,7 +3227,7 @@ function ajusterCitation(carte){
   // même ajustement sert partout ; si la carte grandit avec le texte, rien ne déborde)
   // Cadre posé (mode « placement des éléments ») : on repart de sa hauteur posée, puis
   // on l'agrandit vers le bas jusqu'à la pièce suivante (auteur, bouton « Autre ») ou
-  // le bord de la carte — le texte a ainsi toute la place disponible, sans recouvrir.
+  // le bord de la carte : le texte a ainsi toute la place disponible, sans recouvrir.
   if (p.dataset.hPose !== undefined) p.style.height = p.dataset.hPose;
   if (p.style.height){
     const rp = p.getBoundingClientRect();
@@ -3075,41 +3262,9 @@ function ajusterCitation(carte){
     taille = Math.max(12, taille - 1);   // jamais sous 12 px (plancher de lisibilité)
     p.style.fontSize = taille + 'px';
   }
-  // L'auteur aussi suit le cadre posé : à 200–300 % sa ligne dépasse sa boîte
-  // (17,6 % de la carte) → on réduit juste assez pour qu'il reste lisible en entier.
-  const a = carte.querySelector('.cit-auteur');
-  if (a){
-    a.style.fontSize = '';
-    if (a.dataset.wPose !== undefined) a.style.width = a.dataset.wPose;
-    if (a.style.position === 'absolute'){
-      // cadre posé plus étroit que le nom (« Winsto… ») : on l'élargit vers la droite
-      // jusqu'à la pièce suivante sur la même ligne (bouton « Autre ») ou le bord de la carte
-      if (a.style.width && (a.scrollWidth > a.clientWidth + 1 || a.scrollHeight > a.clientHeight + 1)){
-        const ra = a.getBoundingClientRect(), rc = carte.getBoundingClientRect();
-        if (ra.width > 0 && a.clientWidth > 0 && rc.height > 0){
-          const ech = ra.width / a.clientWidth;
-          let droite = rc.right;
-          carte.querySelectorAll('[data-piece]').forEach(el => {
-            if (el === a) return;
-            const r = el.getBoundingClientRect();
-            if (r.width < 1 || r.height < 1) return;
-            const memeLigne = r.bottom > ra.top + 1 * ech && r.top < ra.bottom - 1 * ech;
-            if (memeLigne && r.left > ra.left + 2 * ech && r.left < droite) droite = r.left;
-          });
-          const libre = Math.floor((droite - ra.left) / ech) - 4;
-          if (libre > a.clientWidth + 1) a.style.width = libre + 'px';
-        }
-      }
-      let fa = parseFloat(getComputedStyle(a).fontSize) || 12;
-      let ga = 0;
-      a.style.fontSize = fa + 'px';
-      while ((a.scrollWidth > a.clientWidth + 1 || a.scrollHeight > a.clientHeight + 1)
-             && fa > 12 && ga++ < 200){
-        fa = Math.max(12, fa - 1);
-        a.style.fontSize = fa + 'px';
-      }
-    }
-  }
+  // L'auteur (.cit-auteur) est une pièce texte posée : son cadre s'élargit vers
+  // l'intérieur et sa police s'ajuste dans ancrerTextesCarte() (ajusterTitresCartes),
+  // comme toutes les pièces texte des cartes.
   // Même à 12 px une très longue phrase ne tient pas dans le cadre : au lieu de la
   // couper net au bord (overflow:hidden), on garde les lignes qui tiennent et on
   // termine par des points de suspension.
@@ -3159,70 +3314,162 @@ function ajusterCitations(racine){
   liste.forEach(ajusterCitation);
 }
 
-/* Titres de carte posés dans un cadre (mode « placement des éléments ») : le cadre
-   enregistré peut être plus étroit que le texte → le titre passait sur deux lignes et
-   recouvrait le contenu. Un titre reste sur une seule ligne : le cadre s'élargit vers
-   la droite jusqu'à la largeur du texte (sans sortir de la carte) ; si le texte dépasse
-   encore la carte, la police est réduite juste assez (plancher 12 px). */
-function ajusterTitreCarte(h, carte){
-  if (h.style.position !== 'absolute' || getComputedStyle(h).display === 'none') return;
-  h.style.whiteSpace = 'nowrap';
-  if (h.scrollWidth <= h.clientWidth + 1) return;
-  const dispo = carte.clientWidth - h.offsetLeft - 4;
-  if (Math.ceil(h.scrollWidth) <= dispo){
-    h.style.width = Math.ceil(h.scrollWidth + 1) + 'px';
-    return;
-  }
-  h.style.width = Math.max(0, Math.floor(dispo)) + 'px';
-  let f = parseFloat(getComputedStyle(h).fontSize) || 12, g = 0;
-  while (h.scrollWidth > h.clientWidth + 1 && f > 12 && g++ < 100){
-    f = Math.max(12, f - 0.5);
-    h.style.fontSize = f + 'px';
-  }
+/* ---- Ancrage des pièces texte posées (toutes les cartes) ------------------
+   Une pièce près du bord gauche s'allonge vers la droite, près du bord droit
+   vers la gauche ; au centre elle reste centrée et s'allonge des deux côtés.
+   Déplacée d'un côté à l'autre, la règle suit sa position. Les limites sont
+   les marges intérieures de la carte (bord + padding) et la pièce voisine sur
+   la même ligne : le texte ne dépasse jamais les bords de la carte. */
+
+const BALISES_TEXTE = new Set(['B', 'STRONG', 'EM', 'I', 'SMALL', 'SPAN', 'BR']);
+const PIECES_NON_TEXTE = 'img, svg, canvas, video, input, button, select, textarea, ' +
+  '.chart, .feed, .taches, .week, .piles, .legend, .cit-texte, .cit-autre, .ag-une-pastille, ' +
+  '.photo, .plan-svg, .cmds, .lignes, .graphique, .bar, .a-ligne, .fleche-jour';
+
+function estPieceTexte(el){
+  if (!el || el.nodeType !== 1) return false;
+  if (el.matches(PIECES_NON_TEXTE)) return false;
+  if (!(el.textContent || '').trim()) return false;
+  return [...el.children].every(c => BALISES_TEXTE.has(c.tagName));
 }
 
-/* Ligne « 0 W solaire · prévision 6,4 kWh » de la carte Énergie : cadre posé plus
-   étroit que le texte (le texte se repliait sur deux lignes alors que la carte avait
-   de la place). Même règle : une seule ligne, cadre élargi vers la droite jusqu'à la
-   pièce suivante sur la même ligne ou la marge de la carte, sinon police réduite. */
-function ajusterSousTitreEnergie(s, carte){
-  if (s.style.position !== 'absolute' || getComputedStyle(s).display === 'none') return;
-  if (s.dataset.wPose !== undefined) s.style.width = s.dataset.wPose;
-  if (!s.style.width) return;
-  s.style.whiteSpace = 'nowrap';
-  if (s.scrollWidth <= s.clientWidth + 1) return;
-  const rc = carte.getBoundingClientRect(), rs = s.getBoundingClientRect();
-  if (rs.width <= 0 || s.clientWidth <= 0) return;
-  const ech = rs.width / s.clientWidth;                 // carte de l'éditeur mise à l'échelle
-  let droite = rc.right - 4 * ech;
-  carte.querySelectorAll('[data-piece]').forEach(el => {
-    if (el === s) return;
-    const r = el.getBoundingClientRect();
-    if (r.width < 1 || r.height < 1) return;
-    const memeLigne = r.bottom > rs.top + 1 * ech && r.top < rs.bottom - 1 * ech;
-    if (memeLigne && r.left > rs.left + 2 * ech && r.left < droite) droite = r.left;
+function ancrerTextesCarte(carte){
+  if (!carte.classList.contains('carte-libre')) return;
+  const rc = carte.getBoundingClientRect();
+  const W = carte.clientWidth, H = carte.clientHeight;
+  if (rc.width < 2 || rc.height < 2 || W < 40 || H < 20) return;
+  const ech = rc.width / (carte.offsetWidth || rc.width);       // carte de l'éditeur mise à l'échelle
+  const csCarte = getComputedStyle(carte);
+  const bL = parseFloat(csCarte.borderLeftWidth) || 0;
+  const bT = parseFloat(csCarte.borderTopWidth) || 0;
+  const innerL = parseFloat(csCarte.paddingLeft) || 0;
+  const innerR = W - (parseFloat(csCarte.paddingRight) || 0);
+  if (innerR - innerL < 40) return;
+  const C = (innerL + innerR) / 2;
+  const tolBord = 0.02 * W, tolCentre = 0.05 * W;                // collé au bord / sur l'axe du centre
+  const boite = el => {
+    const q = el.getBoundingClientRect();
+    const l = (q.left - rc.left) / ech - bL;
+    return {l, r: l + q.width / ech, w: q.width / ech, h: q.height / ech,
+            t: (q.top - rc.top) / ech - bT};
+  };
+  const pieces = piecesDeCarte(carte);
+
+  // Pièces texte posées : on repart toujours de la pose enregistrée (profil).
+  const textes = [];
+  pieces.forEach(({el}) => {
+    if (!el || el.style.position !== 'absolute') return;
+    if (getComputedStyle(el).display === 'none') return;
+    const titre = el.matches('h2, .entete-courbe, .ag-tete');
+    if (!titre && !estPieceTexte(el)) return;
+    if (el.dataset.lPose !== undefined) el.style.left = el.dataset.lPose;
+    if (el.dataset.wPose !== undefined) el.style.width = el.dataset.wPose;
+    el.style.right = '';
+    el.style.transform = '';
+    const b = boite(el);
+    if (b.w < 2 || b.h < 2) return;
+    textes.push({el, titre, b});
   });
-  const libre = Math.floor((droite - rs.left) / ech);
-  if (Math.ceil(s.scrollWidth) <= libre){
-    s.style.width = Math.ceil(s.scrollWidth + 1) + 'px';
-    return;
-  }
-  s.style.width = Math.max(0, libre) + 'px';
-  let f = parseFloat(getComputedStyle(s).fontSize) || 12, g = 0;
-  while (s.scrollWidth > s.clientWidth + 1 && f > 12 && g++ < 100){
-    f = Math.max(12, f - 0.5);
-    s.style.fontSize = f + 'px';
-  }
+  const obstacles = [];
+  pieces.forEach(({el}) => {
+    if (!el || el.style.position !== 'absolute' || getComputedStyle(el).display === 'none') return;
+    const b = boite(el);
+    if (b.w >= 1 && b.h >= 1) obstacles.push({el, b});
+  });
+
+  textes.forEach(({el, titre, b}) => {
+    const cadre = (el.dataset.wPose || '') !== '';
+    if (cadre && (b.r - b.l) >= 0.97 * (innerR - innerL)) return;  // cadre déjà pleine largeur
+    const centre = (b.l + b.r) / 2;
+    let anc, ancre;
+    if (Math.abs(centre - C) <= tolCentre){ anc = 'centre'; ancre = C; }
+    else if (Math.abs(b.r - innerR) <= tolBord){ anc = 'droite'; ancre = innerR; }
+    else if (Math.abs(b.l - innerL) <= tolBord){ anc = 'gauche'; ancre = innerL; }
+    else if (centre < C){ anc = 'gauche'; ancre = b.l; }
+    else { anc = 'droite'; ancre = Math.min(b.r, innerR); }
+
+    const ref = referentielDe(el, carte);
+    const enRef = px => pourcentRef(px / W * 100, carte, ref, 'x');
+    // Une pièce à cadre garde le repli de son texte ; seuls le titre et la pièce
+    // sans cadre (carte Accueil) restent sur une seule ligne.
+    el.style.whiteSpace = (titre || !cadre) ? 'nowrap' : '';
+
+    // 1. Pièce dont le cadre épouse le texte (carte Accueil) : la largeur suit
+    //    le texte, seul l'ancrage est fixé (gauche en %, droite en right, centre
+    //    en translateX) : le texte s'allonge vers l'intérieur sans rien mesurer.
+    if (!cadre){
+      if (anc === 'gauche'){
+        el.style.left = enRef(ancre).toFixed(3) + '%';
+        el.style.right = 'auto';
+      } else if (anc === 'droite'){
+        el.style.left = 'auto';
+        el.style.right = (100 - enRef(ancre)).toFixed(3) + '%';
+      } else {
+        el.style.left = enRef(ancre).toFixed(3) + '%';
+        el.style.right = 'auto';
+        el.style.transform = 'translateX(-50%)';
+      }
+      // garde-fou : un texte plus large que la carte ne sort pas des marges
+      const dd = boite(el);
+      const trop = anc === 'gauche' ? dd.r > innerR + 0.5
+        : anc === 'droite' ? dd.l < innerL - 0.5
+        : (dd.l < innerL - 0.5 || dd.r > innerR + 0.5);
+      if (trop){
+        let f = parseFloat(getComputedStyle(el).fontSize) || 12, g = 0;
+        while (f > 12 && g++ < 120){
+          f = Math.max(12, f - 0.5);
+          el.style.fontSize = f + 'px';
+          const bb = boite(el);
+          if (anc === 'gauche' ? bb.r <= innerR + 0.5
+              : anc === 'droite' ? bb.l >= innerL - 0.5
+              : (bb.l >= innerL - 0.5 && bb.r <= innerR + 0.5)) break;
+        }
+      }
+      return;
+    }
+
+    // 2. Pièce à cadre posé : le cadre ne bouge que si le texte ne tient plus dedans.
+    if (el.scrollWidth <= el.clientWidth + 1) return;
+    let limG = innerL, limD = innerR;
+    obstacles.forEach(({el: autre, b: q}) => {
+      if (autre === el) return;
+      const memeLigne = q.t < b.t + b.h - 1 && q.t + q.h > b.t + 1;
+      if (!memeLigne) return;
+      if (q.l > b.l + 2) limD = Math.min(limD, q.l - 2);
+      if (q.r < b.r - 2) limG = Math.max(limG, q.r + 2);
+    });
+    const extra = el.offsetWidth - el.clientWidth;                // bord + padding (border-box)
+    const besoin = Math.ceil(el.scrollWidth + extra) + 1;
+    let newW, newL;
+    if (anc === 'gauche'){
+      newL = ancre;
+      newW = Math.min(besoin, limD - newL);
+    } else if (anc === 'droite'){
+      newW = Math.min(besoin, ancre - limG);
+      newL = ancre - newW;
+    } else {
+      const cote = Math.min(C - limG, limD - C);
+      newW = Math.min(besoin, 2 * cote);
+      newL = C - newW / 2;
+    }
+    newW = Math.max(8, newW);
+    const gauchePx = parseFloat(getComputedStyle(el).left) || 0;
+    el.style.width = newW.toFixed(1) + 'px';
+    el.style.left = (gauchePx + (newL - b.l)).toFixed(2) + 'px';
+    const cible = titre ? (el.querySelector('h2') || el) : el;
+    let f = parseFloat(getComputedStyle(cible).fontSize) || 12, g = 0;
+    while (el.scrollWidth > el.clientWidth + 1 && f > 12 && g++ < 200){
+      f = Math.max(12, f - 0.5);
+      cible.style.fontSize = f + 'px';
+    }
+  });
 }
 
 function ajusterTitresCartes(racine){
   const r = racine || document;
   const cartes = [...r.querySelectorAll('.carte')];
   if (r.matches && r.matches('.carte')) cartes.unshift(r);   // la racine elle-même est une carte
-  cartes.forEach(carte => {
-    carte.querySelectorAll('h2').forEach(h => ajusterTitreCarte(h, carte));
-    carte.querySelectorAll('.c-energy .sub').forEach(s => ajusterSousTitreEnergie(s, carte));
-  });
+  cartes.forEach(ancrerTextesCarte);
 }
 
 // La carte peut être redimensionnée à la souris sans que son contenu soit
@@ -3261,22 +3508,59 @@ function carteCourbe(titre){
     </div></section>`;
 }
 
-function carteJournee(titre){
-  return `<section class="carte"><h2>${echapper(titre || 'Journée')}</h2>
-    <div class="valeurs">
+/* Carte « Bourse & Co » : la valeur d'un indice sur la période choisie, ses
+   variations et la liste des favoris. Le graphique est dessiné en SVG par
+   dessinerBourse() ; les données viennent de /api/bourse. Les boutons de mode
+   et de période sont dans le gabarit (et non créés après la première réponse) :
+   la carte est mesurée dès son affichage, y compris à l'entrée en modification. */
+function carteBourse(titre){
+  const mode = BOURSE.mode || 'ligne';
+  const periode = BOURSE.periode || '1D';
+  return `<section class="carte bourse">
+    <div class="b-entete" data-piece="entete">
+      <h2>${echapper(titre || 'Bourse & Co')}</h2>
+      <div class="b-outils">
+        <div class="b-modes" role="group" aria-label="Type de graphique">${BOURSE_MODES.map(m =>
+          `<button type="button" data-bmode="${m}" class="${m === mode ? 'on' : ''}" aria-pressed="${m === mode}">${BOURSE_NOMS_MODES[m]}</button>`).join('')}</div>
+        <div class="b-periodes" role="group" aria-label="Période affichée">${BOURSE_VUES.map(p =>
+          `<button type="button" data-bperiode="${p}" class="${p === periode ? 'on' : ''}" aria-pressed="${p === periode}">${BOURSE_NOMS_VUES[p]}</button>`).join('')}</div>
+      </div>
+    </div>
+    <div class="b-resume" data-piece="resume">
+      <div class="b-nom"><b id="b-nom">-</b><em id="b-symbole"></em></div>
+      <div class="b-cours"><b id="b-valeur">-</b><span class="b-devise" id="b-devise"></span>
+        <em id="b-var"></em><em id="b-abs" class="b-abs"></em></div>
+    </div>
+    <div class="b-corps">
+      <div class="b-liste" id="b-liste" data-piece="favoris" role="listbox" aria-label="Indices favoris"></div>
+      <div class="b-graphique" data-piece="graphique">
+        <div class="b-chart" id="b-chart"></div>
+        <div class="b-croix" id="b-croix" hidden></div>
+        <div class="b-pointe" id="b-pointe" hidden></div>
+        <div class="b-bulle" id="b-bulle" hidden></div>
+        <div class="b-etat" id="b-etat">Chargement des cours…</div>
+      </div>
+    </div>
+    <div class="b-pied" data-piece="pied"><span id="b-maj">-</span></div>
+  </section>`;
+}
+
+/* Carte « Bilan » : la fusion des cartes Journée et Repères. Les valeurs de la
+   journée sont en colonnes (un nombre au-dessus de son libellé), puis la
+   consommation en direct, le coût et la prévision de demain en deux colonnes,
+   puis les lignes Tempo et les lignes personnalisées. */
+function carteBilan(titre){
+  return `<section class="carte a-bilan"><h2>${echapper(titre || "Aujourd'hui")}</h2>
+    <div class="direct-now" id="rep-direct" data-piece="direct">
+      <b id="k-direct">-</b><span>W en direct</span>
+    </div>
+    <em class="sol-direct" id="k-direct-solaire" data-piece="solaire" hidden></em>
+    <div class="valeurs v-cols">
       <div class="valeur conso" data-piece="conso"><b id="vj-conso">-</b><span>kWh consommés au réseau</span></div>
       <div class="valeur auto" data-piece="auto"><b id="vj-auto">-</b><span>kWh depuis le solaire</span></div>
       <div class="valeur inj" data-piece="injecte"><b id="vj-injecte">-</b><span id="lib-injecte">kWh injectés au réseau</span>
         <em class="rachat" id="vj-rachat" hidden></em></div>
       <div class="valeur prev" data-piece="prevu"><b id="vj-prev">-</b><span>kWh prévus</span></div>
-    </div></section>`;
-}
-
-function carteReperes(titre){
-  return `<section class="carte"><h2>${echapper(titre || 'Repères')}</h2>
-    <div class="direct-now" id="rep-direct" data-piece="direct">
-      <b id="k-direct">-</b><span>W en direct</span>
-      <em id="k-direct-solaire" hidden></em>
     </div>
     <div class="kpis">
       <div class="kpi" data-piece="cout"><b id="k-cout">-</b><span id="lib-cout">coût estimé de la journée</span></div>
@@ -3411,8 +3695,8 @@ function contenuCarte(page, id){
   const type = typeDe(id);
   const titre = (carteDePage(page, id).titre || '').trim();
   if (type === 'courbe') return carteCourbe(titre);
-  if (type === 'journee') return carteJournee(titre);
-  if (type === 'reperes') return carteReperes(titre);
+  if (type === 'bilan') return carteBilan(titre);
+  if (type === 'bourse') return carteBourse(titre);
   if (type === 'semaine') return carteSemaine(titre);
   if (type === 'devoirs_page') return carteDevoirsPage(titre, id);
   if (type === 'citation') return carteCitation(titre);
@@ -3422,14 +3706,20 @@ function contenuCarte(page, id){
     : '<section class="carte"><div class="vide">Carte indisponible</div></section>';
 }
 
-/* Cartes retirées du produit : un profil ancien peut encore en garder une place. */
-const CARTES_RETIREES = new Set(['presence', 'climat', 'aspirateur', 'medias', 'meteo', 'tempo', 'devoirs', 'ecole_page']);
+/* Cartes retirées du produit : un profil ancien peut encore en garder une place.
+   Journée et Repères sont fusionnées en une seule carte « bilan ». */
+const CARTES_RETIREES = new Set(['presence', 'climat', 'aspirateur', 'medias', 'meteo', 'tempo', 'devoirs',
+  'ecole_page', 'journee', 'reperes']);
+
+function sansRetirees(liste){
+  return (liste || []).filter(p => !CARTES_RETIREES.has(p.id));
+}
 
 function cartesDe(page){
   const tiroirOuvert = document.getElementById('tiroir')?.classList.contains('on');
   const pages = (tiroirOuvert && BROUILLON && BROUILLON.pages)
     || (ETAT.profil || {}).pages || {};
-  return (pages[page] || []).filter(p => !CARTES_RETIREES.has(p.id));
+  return sansRetirees(pages[page]);
 }
 
 function cartesBrouillon(page){
@@ -3462,8 +3752,14 @@ function refCarteDe(id){
   const cartes = sourceCartes();
   const c = cartes[id] || cartes[typeDe(id)] || {};
   const o = c.options || {};
-  return {l: Number(o.refLargeur) || 0, h: Number(o.refHauteur) || 0};
+  const l = Number(o.refLargeur) || 0, h = Number(o.refHauteur) || 0;
+  if (l > 0 && h > 0) return {l, h};
+  // référence par défaut : la taille de la carte dans la grille en 1366 × 768
+  // (carte de 13 × 20 cellules) pour que ses textes suivent la taille de l'écran
+  const defaut = REFS_CARTE_DEFAUT[typeDe(id)];
+  return defaut ? {l: defaut[0], h: defaut[1]} : {l: 0, h: 0};
 }
+const REFS_CARTE_DEFAUT = {bourse: [867, 668]};
 
 /* Pose la référence de taille d'une carte (sa taille à l'écran où elle est
    affichée) sur une disposition qui n'en a pas encore. */
@@ -3560,10 +3856,9 @@ function poserPiece(el, carte, p){
   el.dataset.sc = accueil ? 1 : sc;
   // citation : hauteur posée du cadre du texte (ajusterCitation peut l'agrandir vers le bas)
   if (el.matches('.cit-texte')) el.dataset.hPose = el.style.height || '';
-  // citation : largeur posée du cadre de l'auteur (ajusterCitation peut l'élargir vers la droite)
-  if (el.matches('.cit-auteur')) el.dataset.wPose = el.style.width || '';
-  // Énergie : largeur posée du cadre de la ligne « solaire · prévision »
-  if (el.matches('.c-energy .sub')) el.dataset.wPose = el.style.width || '';
+  // largeur et gauche posées : l'ancrage des textes (ancrerTextesCarte) repart de là
+  el.dataset.wPose = el.style.width || '';
+  el.dataset.lPose = el.style.left || '';
   // la pastille du jour grossit ses polices avec sa boîte (facteur sc)
   if (el.matches('.ag-une-pastille')) el.style.setProperty('--p-sc', String(sc));
   // La taille du texte vient des variables --tN de la carte (rôles du thème ×
@@ -3607,6 +3902,8 @@ function poserStylePiece(el, carte, x, y, w, h){
   el.style.position = 'absolute';
   el.style.gridColumn = 'auto';   // sinon la zone de grille sert de repère
   el.style.gridRow = 'auto';
+  el.style.right = '';            // ancrage (droite / centre) reposé par ancrerTextesCarte
+  el.style.transform = '';
   el.style.left = pourcentRef(x, carte, ref, 'x').toFixed(3) + '%';
   el.style.top = pourcentRef(y, carte, ref, 'y').toFixed(3) + '%';
   if (w !== null) el.style.width = longueurRef(w, carte, ref, 'x').toFixed(3) + '%';
@@ -3616,12 +3913,16 @@ function poserStylePiece(el, carte, x, y, w, h){
 function effacerStylesPiece(el){
   el.style.position = '';
   el.style.left = '';
+  el.style.right = '';
   el.style.top = '';
   el.style.width = '';
   el.style.height = '';
   el.style.fontSize = '';
   el.style.padding = '';
+  el.style.transform = '';
   delete el.dataset.sc;
+  delete el.dataset.wPose;
+  delete el.dataset.lPose;
   // les enfants qui imposent leur taille (chiffre d'un kwh, d'un « N lumières »)
   // avaient reçu une police en px : sans cela elle survivrait au retour au flux
   el.querySelectorAll('b, strong, em, i, small, span').forEach(x => { x.style.fontSize = ''; });
@@ -3795,7 +4096,7 @@ function boitePiece(el){
   if (el.matches('img, svg, canvas, video, input, button, .a-ligne')) return el.getBoundingClientRect();
   // un paragraphe ou une liste se mesure sur son bloc : réduire à la largeur
   // du texte le ferait passer à la ligne
-  if (el.matches('.cit-texte, .feed, .piles, .chart, .zone-courbe, .ecole, .devoirs-liste, .week, .ag-une-pastille, .ag-une-taches, .legend, .cmds, .lignes, .valeurs, .rep-bas, .kpis, .kpi'))
+  if (el.matches('.cit-texte, .feed, .piles, .chart, .zone-courbe, .ecole, .devoirs-liste, .week, .ag-une-pastille, .ag-une-taches, .legend, .cmds, .lignes, .valeurs, .rep-bas, .kpis, .kpi, .valeur, .direct-now, .sol-direct, .b-pied'))
     return el.getBoundingClientRect();
   const blocs = [...el.children].some(c => !['B', 'STRONG', 'EM', 'I', 'SMALL', 'SPAN', 'BR'].includes(c.tagName));
   if (!blocs && (el.textContent || '').trim()){
@@ -3941,18 +4242,21 @@ const SEUIL_ELEMENTS = 6;   // px : écart sous lequel un bord s'aimante à un a
    largeur, 2 % en hauteur, comme la grille du plan ramenée à ce format */
 const GRILLE_ACCUEIL_X = 1;
 const GRILLE_ACCUEIL_Y = 2;
-/* Disposition de référence de la carte accueil, calée sur les tailles
-   harmonisées : grands chiffres et message (t3), textes secondaires (t7).
-   Sert au bouton « Réinitialiser la disposition » et à une carte accueil
-   jamais éditée. Chaque pièce n'a que sa position [x, y] (en % de la carte,
-   coin haut-gauche du texte) : son cadre épouse le texte au rendu. Le filet
-   de séparation (`ligne`) garde en plus sa largeur 100 %. */
+/* Disposition de référence de la carte accueil (relevée le 2026-12-22),
+   calée sur sa taille de référence 459 × 116 : grands chiffres et message (t3),
+   textes secondaires (t7). Sert au bouton « Réinitialiser la disposition » et à
+   une carte accueil jamais éditée. Chaque pièce n'a que sa position [x, y] (en %
+   de la carte, coin haut-gauche du texte) : son cadre épouse le texte au rendu,
+   et ancrerTextesCarte() le fait s'allonger vers l'intérieur (bord gauche vers
+   la droite, bord droit vers la gauche, centre des deux côtés). Le filet de
+   séparation (`ligne`) garde en plus sa largeur 100 %. */
 const ACCUEIL_POSITIONS_DEFAUT = {
-  temp: [2, 0.5], bonjour: [30.6, 0.5], heure: [70.7, 0.5],
-  vent: [2, 43.5], date: [70.8, 43.5], cond: [2, 59],
+  temp: [2.4, 4.3], bonjour: [40.2, 5.1], heure: [81.8, 2.1],
+  vent: [2.5, 36.4], date: [73.4, 34.3], cond: [2.6, 56.9],
   ligne: [0, 74.2, 100],
-  'tempo-jour': [1.5, 80.5], 'tempo-milieu': [34.7, 80.5], 'tempo-demain': [74.6, 80.5],
+  'tempo-jour': [2, 80], 'tempo-milieu': [40.2, 79.4], 'tempo-demain': [79.1, 79.8],
 };
+const ACCUEIL_REF_DEFAUT = {l: 459, h: 116};
 
 function brancherElements(el){
   if (!el || el.dataset.brancheEl) return;
@@ -3987,16 +4291,24 @@ function brancherElements(el){
 
   // Bords de tous les éléments placés et de toutes les cartes de la page : les
   // repères traversent les cartes, un chiffre peut donc se caler sur le chiffre
-  // d'une autre carte (même hauteur, même gauche).
+  // d'une autre carte (même hauteur, même gauche). Les textes à l'intérieur
+  // d'une pièce (b, span, em…) comptent aussi : on aimante leurs bords et leur
+  // milieu, pour aligner par exemple « solaire 0 W » sur le libellé « W en
+  // direct » de la pièce voisine (centre contre centre).
   const cibles = sauf => {
-    const xs = [], ys = [];
+    const xs = [], ys = [], xcs = [], ycs = [];
+    const ajouter = b => {
+      if (!b || b.width < 2 || b.height < 2) return;
+      xs.push(b.left, b.right);
+      ys.push(b.top, b.bottom);
+      xcs.push((b.left + b.right) / 2);
+      ycs.push((b.top + b.bottom) / 2);
+    };
     el.querySelectorAll('.carte-g').forEach(g => {
       if (MODE_CARTE && typeDe(g.dataset.id) !== MODE_CARTE) return;
       const carte = g.querySelector('.carte');
       if (!carte) return;
-      const rc = carte.getBoundingClientRect();
-      xs.push(rc.left, rc.right);
-      ys.push(rc.top, rc.bottom);
+      ajouter(carte.getBoundingClientRect());
       const vus = new Set();
       const candidats = MODE_CARTE
         ? (carte.querySelector('[data-piece]') ? [...carte.querySelectorAll('[data-piece]')] : [...carte.children])
@@ -4004,13 +4316,15 @@ function brancherElements(el){
       candidats.forEach(enfant => {
         if (enfant === sauf || vus.has(enfant)) return;
         vus.add(enfant);
-        const b = enfant.getBoundingClientRect();
-        if (b.width < 2 || b.height < 2) return;
-        xs.push(b.left, b.right);
-        ys.push(b.top, b.bottom);
+        ajouter(enfant.getBoundingClientRect());
+        enfant.querySelectorAll('b, strong, em, i, small, span').forEach(x => {
+          if (x === sauf || vus.has(x)) return;
+          vus.add(x);
+          ajouter(x.getBoundingClientRect());
+        });
       });
     });
-    return {xs, ys};
+    return {xs, ys, xcs, ycs};
   };
 
   const aimant = (bords, cibles) => {
@@ -4020,6 +4334,12 @@ function brancherElements(el){
       if (Math.abs(d) <= SEUIL_ELEMENTS && (!best || Math.abs(d) < Math.abs(best.d))) best = {d, c};
     }
     return best;
+  };
+  // entre l'aimant de bord et celui de centre, le plus proche gagne
+  const plusProche = (a, b) => {
+    if (!a) return b;
+    if (!b) return a;
+    return Math.abs(b.d) < Math.abs(a.d) ? b : a;
   };
 
   const guide = (axe, px) => {
@@ -4052,6 +4372,12 @@ function brancherElements(el){
     const cle = enfant.dataset.piece || String([...carte.children].indexOf(enfant));
     const p = (positionsDe(g.dataset.id) || {})[cle];
     if (!p) return;
+    // L'ancrage a pu décaler la pièce (bord ou centre) et élargir son cadre : le
+    // geste repart de la pose enregistrée, et part de ce qui est affiché.
+    if (enfant.dataset.lPose !== undefined) enfant.style.left = enfant.dataset.lPose;
+    if (enfant.dataset.wPose !== undefined) enfant.style.width = enfant.dataset.wPose;
+    enfant.style.right = '';
+    enfant.style.transform = '';
     const r = carte.getBoundingClientRect();
     const b = enfant.getBoundingClientRect();
     // Seuls les objets non textuels se redimensionnent (poignée ou coin
@@ -4060,10 +4386,16 @@ function brancherElements(el){
       && (!!(e.target.closest && e.target.closest('.poignee-el'))
           || (b.width > 0 && e.clientX > b.right - 18 && e.clientY > b.bottom - 18));
     const autoBox = carte.dataset.harmonise === '1';
+    const echCarte = r.width / (carte.offsetWidth || r.width);
+    const csCarte = getComputedStyle(carte);
+    const cxRendu = (((b.left - r.left) / echCarte) - (parseFloat(csCarte.borderLeftWidth) || 0))
+      / (carte.clientWidth || 1) * 100;
+    const cyRendu = (((b.top - r.top) / echCarte) - (parseFloat(csCarte.borderTopWidth) || 0))
+      / (carte.clientHeight || 1) * 100;
     drag = {
       enfant, g, carte, cle, redimension: !!coin,
       x0: e.clientX, y0: e.clientY, r,
-      cx: p[0], cy: p[1],
+      cx: cxRendu, cy: cyRendu,
       // accueil : le cadre épouse le texte, sa taille réelle est mesurée au DOM
       cw: (autoBox || p[2] === undefined) ? b.width / r.width * 100 : p[2],
       ch: (autoBox || p[3] === undefined) ? b.height / r.height * 100 : p[3],
@@ -4149,18 +4481,16 @@ function brancherElements(el){
     let gx = null, gy = null;
     if (avecAimant){
       const c = cibles(drag.enfant);
-      const ax = aimant([
-        r.left + x / 100 * r.width,
-        r.left + (x + drag.cw) / 100 * r.width,
-      ], c.xs);
+      const ax = plusProche(
+        aimant([r.left + x / 100 * r.width, r.left + (x + drag.cw) / 100 * r.width], c.xs),
+        aimant([r.left + (x + drag.cw / 2) / 100 * r.width], c.xcs));
       if (ax){
         const nx = x + ax.d / r.width * 100;
         if (nx >= -drag.cw + garde){ x = Math.max(0, Math.min(100 - garde, nx)); gx = ax.c; }
       }
-      const ay = aimant([
-        r.top + y / 100 * r.height,
-        r.top + (y + drag.ch) / 100 * r.height,
-      ], c.ys);
+      const ay = plusProche(
+        aimant([r.top + y / 100 * r.height, r.top + (y + drag.ch) / 100 * r.height], c.ys),
+        aimant([r.top + (y + drag.ch / 2) / 100 * r.height], c.ycs));
       if (ay){
         const ny = y + ay.d / r.height * 100;
         if (ny >= -drag.ch + garde){ y = Math.max(0, Math.min(100 - garde, ny)); gy = ay.c; }
@@ -4358,6 +4688,10 @@ function rendrePage(page){
   }
   if (AGENDA_DATA && cartesDe(page).some(c =>
       ['semaine', 'devoirs_page'].includes(typeDe(c.id)))) renderAgendaPage(AGENDA_DATA);
+  if (cartesDe(page).some(c => typeDe(c.id) === 'bourse') && page === PAGE_ACTIVE){
+    if (BOURSE.data) renderBourse();
+    if (!BOURSE.dernier || Date.now() - BOURSE.dernier > 60000) chargerBourse();
+  }
   if (cartesDe(page).some(c => typeDe(c.id).startsWith('cam:'))) renderCameras(DERNIERES_CAMS);
   const svgPlan = document.querySelector('#grille-' + page + ' .plan-svg');
   if (svgPlan){
@@ -4383,16 +4717,18 @@ const CATALOGUE_PAGES = {
   ],
   energie: [
     {id:'courbe', nom:'Courbe 24 h', w:13, h:20},
-    {id:'journee', nom:'Journée', w:7, h:10},
-    {id:'reperes', nom:'Repères', w:7, h:10},
+    {id:'bilan', nom:'Bilan', w:7, h:10},
   ],
   agenda: [
     {id:'semaine', nom:'Calendrier', w:13, h:20},
     {id:'devoirs_page', nom:'Devoirs', w:7, h:10},
   ],
+  bourse: [
+    {id:'bourse', nom:'Bourse & Co', w:13, h:20},
+  ],
 };
 
-const SINGLETONS = new Set(['plan', 'courbe', 'journee', 'reperes', 'citation', 'vehicule']);
+const SINGLETONS = new Set(['plan', 'courbe', 'bilan', 'citation', 'vehicule', 'bourse']);
 
 function cartesPossibles(page){
   const out = [];
@@ -4502,7 +4838,7 @@ function rendreCitationOptions(){
 function rendreCartesListe(){
   const box = document.getElementById('cartes-liste');
   if (!box || !BROUILLON) return;
-  const cartes = cartesBrouillon(PAGE_ACTIVE);
+  const cartes = sansRetirees(cartesBrouillon(PAGE_ACTIVE));
   const catalogue = cartesPossibles(PAGE_ACTIVE);
   box.innerHTML = cartes.map(c => {
     const type = typeDe(c.id);
@@ -4884,7 +5220,7 @@ async function retirerCarte(id){
   rendreCartesListe();
 }
 
-const NOMS_PAGES_DEFAUT = {dashboard:'Dashboard', energie:'Énergie', agenda:'Agenda', cameras:'Caméras'};
+const NOMS_PAGES_DEFAUT = {dashboard:'Dashboard', energie:'Énergie', agenda:'Agenda', cameras:'Caméras', bourse:'Bourse'};
 
 function nomPage(page){
   const tiroirOuvert = document.getElementById('tiroir')?.classList.contains('on');
@@ -5336,7 +5672,7 @@ brancherVolet('maison-toggle', 'maison-panneau', 'maison-chevron');
 brancherVolet('energie-toggle', 'energie-panneau', 'energie-chevron');
 brancherVolet('agenda-toggle', 'agenda-panneau', 'agenda-chevron');
 brancherVolet('citation-toggle', 'citation-panneau', 'citation-chevron');
-brancherVolet('reperes-toggle', 'reperes-panneau', 'reperes-chevron');
+brancherVolet('bilan-toggle', 'bilan-panneau', 'bilan-chevron');
 brancherVolet('plan-toggle', 'plan-panneau', 'plan-chevron');
 brancherVolet('accueil-toggle', 'accueil-panneau', 'accueil-chevron');
 brancherVolet('cit-listes-toggle', 'cit-listes-panneau', 'cit-listes-chevron');
@@ -5369,7 +5705,7 @@ if (mMax) mMax.onchange = () => {
 document.addEventListener('input', e => {
   const row = e.target.closest('[data-r-ligne]');
   if (!row || !BROUILLON) return;
-  const o = reperesOptions();
+  const o = bilanOptions();
   const l = o && o.lignes[+row.dataset.rLigne];
   if (!l) return;
   if (e.target.matches('[data-r-texte]')) l.texte = e.target.value;
@@ -5380,31 +5716,31 @@ document.addEventListener('input', e => {
 document.addEventListener('change', e => {
   const row = e.target.closest('[data-r-ligne]');
   if (!row || !e.target.matches('[data-r-type]') || !BROUILLON) return;
-  const o = reperesOptions();
+  const o = bilanOptions();
   const l = o && o.lignes[+row.dataset.rLigne];
   if (!l) return;
   l.type = e.target.value;
   if (l.type === 'entite' && !l.gabarit) l.gabarit = '{nom} : {valeur} {unite}';
-  rendreReperesOptions();
+  rendreBilanOptions();
 });
 document.addEventListener('click', async e => {
   if (e.target.closest('[data-r-plus]')){
-    const o = reperesOptions();
-    if (o){ o.lignes.push({type: 'texte', texte: '', detail: ''}); rendreReperesOptions(); }
+    const o = bilanOptions();
+    if (o){ o.lignes.push({type: 'texte', texte: '', detail: ''}); rendreBilanOptions(); }
     return;
   }
   const b = e.target.closest('[data-r-suppr]');
   if (!b) return;
-  const o = reperesOptions();
+  const o = bilanOptions();
   if (!o) return;
-  const ok = await demander('Retirer cette ligne des Repères ?');
+  const ok = await demander('Retirer cette ligne du bilan ?');
   if (!ok) return;
   o.lignes.splice(+b.dataset.rSuppr, 1);
-  rendreReperesOptions();
+  rendreBilanOptions();
 });
 const rDirect = document.getElementById('r-direct');
 if (rDirect) rDirect.onchange = () => {
-  const o = reperesOptions();
+  const o = bilanOptions();
   if (o) o.direct = rDirect.checked;
 };
 /* crayon sur une ligne de page : passe sur cette page et entre en modification */
@@ -5916,8 +6252,8 @@ const TYPO_CARTES = {
   accueil:      ['t2', 't3', 't7', 't5'],
   energie:      ['t2', 't3', 't6', 't7'],
   courbe:       ['t2', 't7', 't8'],
-  journee:      ['t2', 't3', 't7'],
-  reperes:      ['t2', 't3', 't4', 't6', 't7'],
+  bilan:        ['t2', 't3', 't4', 't6', 't7'],
+  bourse:       ['t2', 't3', 't4', 't6', 't7', 't8'],
   agenda:       ['t2', 't6', 't7', 't8'],
   semaine:      ['t2', 't6', 't7', 't8'],
   ecole:        ['t2', 't6', 't7', 't8'],
@@ -6288,9 +6624,10 @@ $('#btn-fond-suppr').onclick = retirerImageFond;
    dedans ; les autres ont leur propre section, créée une fois, sous la liste
    des cartes. */
 const PANNEAUX_TYPO = {accueil: 'accueil-panneau', energie: 'energie-panneau', agenda: 'agenda-panneau', maison: 'maison-panneau',
-  reperes: 'reperes-panneau', piles: 'piles-panneau', vehicule: 'vehicule-panneau', citation: 'citation-panneau'};
-const NOM_TYPO = {accueil: 'Accueil', energie: 'Énergie', courbe: 'Courbe 24 h', journee: 'Journée',
-  reperes: 'Repères', semaine: 'Calendrier', agenda: 'Agenda', maison: 'La maison parle',
+  bilan: 'bilan-panneau', piles: 'piles-panneau', vehicule: 'vehicule-panneau', citation: 'citation-panneau',
+  bourse: 'bourse-panneau'};
+const NOM_TYPO = {accueil: 'Accueil', energie: 'Énergie', courbe: 'Courbe 24 h', bilan: 'Bilan', bourse: 'Bourse & Co',
+  semaine: 'Calendrier', agenda: 'Agenda', maison: 'La maison parle',
   piles: 'Piles', citation: 'Citation du jour', vehicule: 'Véhicule',
   ecole: 'École (tableau de bord)', devoirs_page: 'Devoirs (page)',
   lampes: 'Lampes', prises: 'Prises', cameras: 'Caméras'};
@@ -6556,6 +6893,8 @@ function ouvrirReglages(){
     enfants: ETAT.profil.enfants || {},
     ecran: ETAT.profil.ecran || {},
   }));
+  // Cartes retirées du produit : un profil ancien peut encore en garder une place.
+  for (const pg of Object.keys(BROUILLON.pages)) BROUILLON.pages[pg] = sansRetirees(BROUILLON.pages[pg]);
   assurerPlanEtages(BROUILLON.plan);
   if (PLAN_ETAGE && BROUILLON.plan.etages.some(e => e.id === PLAN_ETAGE)){
     BROUILLON.plan.actif = PLAN_ETAGE;
@@ -6820,10 +7159,10 @@ function rendrePilesOptions(){
   }).join('') : '<div class="sous">Aucune pile détectée.</div>';
 }
 
-function reperesOptions(){
+function bilanOptions(){
   if (!BROUILLON) return null;
   BROUILLON.cartes = BROUILLON.cartes || {};
-  const c = BROUILLON.cartes.reperes = BROUILLON.cartes.reperes || {actif: true, options: {}};
+  const c = BROUILLON.cartes.bilan = BROUILLON.cartes.bilan || {actif: true, options: {}};
   c.options = c.options || {};
   const o = c.options;
   if (typeof o.direct !== 'boolean') o.direct = true;
@@ -6831,9 +7170,9 @@ function reperesOptions(){
   return o;
 }
 
-function rendreReperesOptions(){
+function rendreBilanOptions(){
   if (!BROUILLON) return;
-  const o = reperesOptions();
+  const o = bilanOptions();
   const d = document.getElementById('r-direct');
   if (d) d.checked = o.direct !== false;
   const box = document.getElementById('r-lignes');
@@ -6885,8 +7224,64 @@ document.addEventListener('change', e => {
   rendrePage(PAGE_ACTIVE);
 });
 
+/* --- plein écran de la page : bouton dans l'onglet Apparence ---
+   Seul le plein écran demandé par la page (API Fullscreen) se referme depuis un
+   bouton ; un F11 ou un mode kiosque du navigateur reste hors de portée. */
+function pleinEcranDispo(){
+  const el = document.documentElement;
+  return !!(el.requestFullscreen || el.webkitRequestFullscreen);
+}
+function pleinEcranActif(){
+  return !!(document.fullscreenElement || document.webkitFullscreenElement);
+}
+function majBoutonPleinEcran(){
+  const b = document.getElementById('btn-plein-ecran');
+  if (!b) return;
+  const dispo = pleinEcranDispo(), actif = pleinEcranActif();
+  b.textContent = actif ? 'Quitter le plein écran' : 'Passer en plein écran';
+  b.setAttribute('aria-pressed', actif ? 'true' : 'false');
+  b.disabled = !dispo;
+  const note = document.getElementById('plein-ecran-note');
+  if (note){
+    if (!dispo){
+      note.hidden = false;
+      note.textContent = 'Ce navigateur ne propose pas le plein écran sur cet appareil.';
+    } else {
+      note.hidden = true;
+      note.textContent = '';
+    }
+  }
+}
+async function basculerPleinEcran(){
+  const el = document.documentElement;
+  let refus = false;
+  try {
+    if (pleinEcranActif()){
+      if (document.exitFullscreen) await document.exitFullscreen();
+      else if (document.webkitExitFullscreen) document.webkitExitFullscreen();
+    } else if (el.requestFullscreen){
+      await el.requestFullscreen({navigationUI: 'hide'});
+    } else if (el.webkitRequestFullscreen){
+      el.webkitRequestFullscreen();
+    }
+  } catch (_) { refus = true; }
+  majBoutonPleinEcran();
+  const note = document.getElementById('plein-ecran-note');
+  if (note && refus){
+    note.hidden = false;
+    note.textContent = 'Le navigateur a refusé le plein écran.';
+  }
+}
+(function brancherPleinEcran(){
+  const b = document.getElementById('btn-plein-ecran');
+  if (b) b.addEventListener('click', basculerPleinEcran);
+  ['fullscreenchange', 'webkitfullscreenchange'].forEach(ev =>
+    document.addEventListener(ev, majBoutonPleinEcran));
+})();
+
 function rendreReglages(){
   if (!BROUILLON) return;
+  majBoutonPleinEcran();
 
   // 1. la page en cours
   const ee = document.getElementById('e-edit');
@@ -6902,7 +7297,8 @@ function rendreReglages(){
   rendreMaisonOptions();
   rendrePilesOptions();
   rendreVehiculeOptions();
-  rendreReperesOptions();
+  rendreBilanOptions();
+  rendreBourseOptions();
   majCurseurTextePlan();
   majCurseurTexteAccueil();
   majEtatMaj();
@@ -7282,10 +7678,11 @@ function reinitialiserDispositionCarte(type){
     const o = assurerCarte(cle);
     delete o.positions; delete o.positionsTexte;
     if (typeDe(cle) === 'accueil'){
-      // disposition de référence de l'accueil ; sa référence de taille (refLargeur /
-      // refHauteur) reste, elle sert à l'échelle des polices
+      // disposition de référence de l'accueil et sa taille de référence
+      // (refLargeur / refHauteur : l'échelle des polices s'appuie dessus)
       o.positions = JSON.parse(JSON.stringify(ACCUEIL_POSITIONS_DEFAUT));
       o.positionsTexte = true;
+      o.refLargeur = ACCUEIL_REF_DEFAUT.l; o.refHauteur = ACCUEIL_REF_DEFAUT.h;
     } else {
       delete o.refLargeur; delete o.refHauteur;
     }
@@ -7347,6 +7744,9 @@ function entrerEditionCarte(type){
       if (type === 'accueil'){
         o.positions = JSON.parse(JSON.stringify(ACCUEIL_POSITIONS_DEFAUT));
         o.positionsTexte = true;
+        if (!o.refLargeur || !o.refHauteur){
+          o.refLargeur = ACCUEIL_REF_DEFAUT.l; o.refHauteur = ACCUEIL_REF_DEFAUT.h;
+        }
       } else {
         o.positions = capturerEtGarderEchelles(carte, {});
         o.positionsTexte = true;
@@ -8449,13 +8849,14 @@ function afficherPage(nom){
   $$('.page').forEach(p => p.classList.toggle('on', p.id === 'page-' + nom));
   rendrePage(nom);
   const types = cartesDe(nom).map(c => typeDe(c.id));
-  if (types.some(t => ['courbe', 'journee', 'reperes'].includes(t))){
+  if (types.some(t => ['courbe', 'bilan'].includes(t))){
     JOUR_ENERGIE = null;            // revenir sur la page = toujours le jour J
     majEnteteJour();
     requestAnimationFrame(() => { if (ENERGIE_JOUR) dessinerCourbeEnergie(ENERGIE_JOUR); });
     chargerJour();
   }
   if (types.some(t => ['semaine', 'devoirs_page'].includes(t))) chargerAgenda(true);
+  if (types.includes('bourse')) chargerBourse();
   if (types.some(t => t.startsWith('cam:'))) demarrerCameras();
   appliquerNomsPages();
   if (BROUILLON) {
@@ -8657,6 +9058,8 @@ function renderEnergie(en){
   const repDirect = $('#rep-direct');
   if (repDirect) repDirect.style.display = en.direct === false ? 'none' : '';
   poserDirect(en.w, en.solaire_w);
+  const solDirect = document.getElementById('k-direct-solaire');
+  if (solDirect && en.direct === false) solDirect.hidden = true;
   const poser = (id, texte) => {
     const el = document.getElementById(id);
     if (!el) return;
@@ -8728,12 +9131,13 @@ function renderEnergie(en){
       libCout.textContent = 'coût estimé · aucun tarif renseigné' + abo;
     }
   }
-  poser('k-demain', (en.prevision_demain !== null && en.prevision_demain !== undefined) ? fr(en.prevision_demain) : '-');
+  poser('k-demain', (en.prevision_demain !== null && en.prevision_demain !== undefined)
+    ? fr(en.prevision_demain) + ' kWh' : '-');
   const legPrev = document.getElementById('leg-prev');
   if (legPrev) legPrev.style.display = (en.prevision_heures || []).some(v => Number(v) > 0) ? '' : 'none';
   dessinerCourbeEnergie(en);
   const plus = $('#reperes-plus');
-  if (plus) plus.innerHTML = avecCitations(en.lignes, 'reperes', false).map(f =>
+  if (plus) plus.innerHTML = avecCitations(en.lignes, 'bilan', false).map(f =>
     `<div class="msg perso"><b>${echapper(f.texte)}</b>` +
     (f.detail ? `<small>${echapper(f.detail)}</small>` : '') + '</div>').join('');
   if (en.aujourdhui === false){ const rep = $('#tempo-reperes'); if (rep) rep.innerHTML = ''; return; }
@@ -8760,6 +9164,703 @@ window.addEventListener('resize', () => {
   if (PAGE_ACTIVE === 'energie' && ENERGIE_JOUR){
     SIGNATURE_COURBE = '';
     dessinerCourbeEnergie(ENERGIE_JOUR);
+  }
+});
+
+/* ---------------- page Bourse & Co ---------------- */
+const BOURSE_VUES = ['1D', '5D', '1M', '3M', '1A', 'YTD', 'ALL'];
+const BOURSE_NOMS_VUES = {'1D': '1D', '5D': '5D', '1M': '1M', '3M': '3M', '1A': '1A', 'YTD': 'YTD', 'ALL': 'All'};
+const BOURSE_MODES = ['ligne', 'bougies'];
+const BOURSE_NOMS_MODES = {ligne: 'Courbe', bougies: 'Bougies'};
+const BOURSE_CATALOGUE = [
+  ['^FCHI', 'CAC 40'], ['^GSPC', 'S&P 500'], ['^IXIC', 'Nasdaq Composite'], ['^DJI', 'Dow Jones'],
+  ['^GDAXI', 'DAX'], ['^STOXX50E', 'Euro Stoxx 50'], ['^FTSE', 'FTSE 100'], ['^AEX', 'AEX'],
+  ['^IBEX', 'IBEX 35'], ['^N225', 'Nikkei 225'], ['^HSI', 'Hang Seng'], ['^KS11', 'KOSPI'],
+  ['^RUT', 'Russell 2000'], ['^VIX', 'VIX'], ['BTC-USD', 'Bitcoin'],
+];
+const BOURSE_FAVORIS_DEFAUT = ['^FCHI', '^GSPC', '^IXIC', '^DJI', '^GDAXI', '^STOXX50E', '^N225', 'BTC-USD'];
+const BOURSE = {indice: '', periode: '', mode: '', data: null, jeton: 0, dernier: 0, signature: '', chartEl: null,
+                geom: null, zoneObservee: null};
+
+const MOIS_COURTS = ['janv.', 'févr.', 'mars', 'avr.', 'mai', 'juin', 'juil.', 'août', 'sept.', 'oct.', 'nov.', 'déc.'];
+
+function frBourse(v, dec){
+  const n = Number(v);
+  if (!Number.isFinite(n)) return '-';
+  const d = dec === undefined ? 2 : dec;
+  return n.toLocaleString('fr-FR', {minimumFractionDigits: d, maximumFractionDigits: d});
+}
+
+function optionsBourse(){
+  const o = optionsEffectives('bourse') || {};
+  const brut = Array.isArray(o.favoris) ? o.favoris.filter(s => typeof s === 'string' && s.trim()) : [];
+  const favoris = brut.length ? [...new Set(brut)] : BOURSE_FAVORIS_DEFAUT.slice();
+  const periode = String(o.periode || '').toUpperCase();
+  return {
+    favoris,
+    noms: (o.noms && typeof o.noms === 'object') ? o.noms : {},
+    indice: typeof o.indice === 'string' && o.indice ? o.indice : favoris[0],
+    periode: BOURSE_VUES.includes(periode) ? periode : '1D',
+  };
+}
+
+/* Nom par défaut (catalogue ou nom fourni par la source), sans le renommage
+   que l'utilisateur a pu saisir dans les options. */
+function nomParDefautBourse(symbole){
+  const servis = (BOURSE.data && BOURSE.data.noms) || {};
+  const catalogue = (BOURSE_CATALOGUE.find(x => x[0] === symbole) || [])[1];
+  return servis[symbole] || catalogue || symbole;
+}
+
+function nomBourse(symbole, nomServeur){
+  const o = optionsBourse();
+  return o.noms[symbole] || nomServeur || nomParDefautBourse(symbole);
+}
+
+/* L'indice, la période et le type de graphique regardés sont un choix d'écran
+   (localStorage) : le profil garde les favoris et la vue d'ouverture. */
+function vueBourseInitiale(){
+  const o = optionsBourse();
+  let vue = {};
+  try { vue = JSON.parse(localStorage.getItem('jwdb-bourse') || '{}') || {}; } catch (_) {}
+  const indice = o.favoris.includes(vue.indice) ? vue.indice
+    : (o.favoris.includes(o.indice) ? o.indice : o.favoris[0]);
+  const periode = BOURSE_VUES.includes(vue.periode) ? vue.periode : o.periode;
+  const mode = BOURSE_MODES.includes(vue.mode) ? vue.mode : 'ligne';
+  return {indice, periode, mode};
+}
+
+function memoireVueBourse(){
+  try {
+    localStorage.setItem('jwdb-bourse', JSON.stringify(
+      {indice: BOURSE.indice, periode: BOURSE.periode, mode: BOURSE.mode}));
+  } catch (_) {}
+}
+
+function majVueBourse(){
+  const o = optionsBourse();
+  if (!BOURSE.indice || !BOURSE.periode || !BOURSE.mode){
+    const v = vueBourseInitiale();
+    if (!BOURSE.indice) BOURSE.indice = v.indice;
+    if (!BOURSE.periode) BOURSE.periode = v.periode;
+    if (!BOURSE.mode) BOURSE.mode = v.mode;
+  }
+  if (!o.favoris.includes(BOURSE.indice)) BOURSE.indice = o.favoris.includes(o.indice) ? o.indice : o.favoris[0];
+  if (!BOURSE_VUES.includes(BOURSE.periode)) BOURSE.periode = o.periode;
+  if (!BOURSE_MODES.includes(BOURSE.mode)) BOURSE.mode = 'ligne';
+}
+
+function pageABourse(){
+  return cartesDe(PAGE_ACTIVE).some(c => typeDe(c.id) === 'bourse');
+}
+
+async function chargerBourse(){
+  majVueBourse();
+  const o = optionsBourse();
+  const jeton = ++BOURSE.jeton;
+  BOURSE.dernier = Date.now();
+  const q = new URLSearchParams({indice: BOURSE.indice, periode: BOURSE.periode, favoris: o.favoris.join(',')});
+  try {
+    const r = await fetch('/api/bourse?' + q.toString(), {cache: 'no-store'});
+    if (!r.ok) throw new Error('bourse');
+    const j = await r.json();
+    if (jeton !== BOURSE.jeton) return;            // un clic plus récent a pris le relais
+    if (j && j.bourse){
+      BOURSE.data = j.bourse;
+      BOURSE.signature = '';
+      renderBourse();
+    }
+  } catch (_) { /* le flux ou le prochain passage reprendra */
+    const etat = document.querySelector('#grille-' + PAGE_ACTIVE + ' .carte.bourse .b-etat');
+    if (etat){ etat.hidden = false; etat.textContent = 'Cours momentanément indisponibles'; }
+  }
+}
+
+function dateBourse(ts, decalage){
+  // champs UTC = heure de la place de cotation (le décalage vient de la source)
+  return new Date((Number(ts) + Number(decalage || 0)) * 1000);
+}
+
+function dateHeureBourse(ts, decalage, periode){
+  const d = dateBourse(ts, decalage);
+  const jour = `${d.getUTCDate()} ${MOIS_COURTS[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+  if (periode === '1D' || periode === '5D'){
+    return jour + ' ' + String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+  }
+  return jour;
+}
+
+function libelleAxeBourse(ts, periode, decalage){
+  const d = dateBourse(ts, decalage);
+  if (periode === '1D'){
+    return String(d.getUTCHours()).padStart(2, '0') + ':' + String(d.getUTCMinutes()).padStart(2, '0');
+  }
+  if (periode === '5D'){
+    return `${d.getUTCDate()} ${MOIS_COURTS[d.getUTCMonth()]}`;
+  }
+  if (periode === 'ALL') return String(d.getUTCFullYear());
+  if (periode === '1A') return `${MOIS_COURTS[d.getUTCMonth()]} ${String(d.getUTCFullYear()).slice(2)}`;
+  if (periode === 'YTD') return MOIS_COURTS[d.getUTCMonth()];
+  return `${d.getUTCDate()} ${MOIS_COURTS[d.getUTCMonth()]}`;
+}
+
+/* Graduation « ronde » (1, 2 ou 5 × 10^n) pour l'axe des cours. */
+function graduationBourse(amplitude){
+  const a = Math.abs(amplitude) || 1;
+  const base = Math.pow(10, Math.floor(Math.log10(a)));
+  const f = a / base;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * base;
+}
+
+function masquerBulleBourse(){
+  ['b-croix', 'b-pointe', 'b-bulle'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.hidden = true;
+  });
+}
+
+function renderBourse(){
+  if (!pageABourse()) return;
+  const carte = document.querySelector('#grille-' + PAGE_ACTIVE + ' .carte.bourse');
+  if (!carte) return;
+  majVueBourse();
+  const o = optionsBourse();
+  const d = BOURSE.data;
+  const serie = d && !d.indisponible && d.serie && !d.serie.indisponible ? d.serie : null;
+  const cot = {};
+  ((d && d.cotations) || []).forEach(c => { if (c && c.symbole) cot[c.symbole] = c; });
+  if (serie){
+    cot[serie.symbole] = Object.assign({}, cot[serie.symbole] || {},
+      {valeur: serie.valeur, variation: serie.variation, nom: serie.nom, devise: serie.devise});
+  }
+
+  // 1. type de graphique et période
+  const zoneM = carte.querySelector('.b-modes');
+  if (zoneM && zoneM.dataset.mode !== BOURSE.mode){
+    zoneM.dataset.mode = BOURSE.mode;
+    zoneM.innerHTML = BOURSE_MODES.map(m => `<button type="button" data-bmode="${m}"` +
+      ` class="${m === BOURSE.mode ? 'on' : ''}" aria-pressed="${m === BOURSE.mode}">${BOURSE_NOMS_MODES[m]}</button>`).join('');
+  }
+  const zoneP = carte.querySelector('.b-periodes');
+  if (zoneP && zoneP.dataset.vue !== BOURSE.periode){
+    zoneP.dataset.vue = BOURSE.periode;
+    zoneP.innerHTML = BOURSE_VUES.map(p => `<button type="button" data-bperiode="${p}"` +
+      ` class="${p === BOURSE.periode ? 'on' : ''}" aria-pressed="${p === BOURSE.periode}">${BOURSE_NOMS_VUES[p]}</button>`).join('');
+  }
+
+  // 2. le résumé : nom, symbole, cours, variation
+  const actif = cot[BOURSE.indice] || {};
+  const poser = (sel, txt) => { const e = carte.querySelector(sel); if (e) e.textContent = txt; };
+  poser('#b-nom', nomBourse(BOURSE.indice, actif.nom));
+  poser('#b-symbole', BOURSE.indice);
+  const aValeur = Number.isFinite(Number(actif.valeur)) && actif.valeur !== null && actif.valeur !== undefined;
+  poser('#b-valeur', aValeur ? frBourse(actif.valeur) : '-');
+  poser('#b-devise', aValeur ? (actif.devise || '') : '');
+  const v = Number(actif.variation);
+  const va = Number(actif.variation_abs);
+  const aVar = aValeur && Number.isFinite(v);
+  const varEl = carte.querySelector('#b-var');
+  if (varEl){
+    varEl.textContent = aVar ? `${v > 0 ? '+' : ''}${frBourse(v)} %` : '';
+    varEl.className = aVar && v !== 0 ? (v > 0 ? 'pos' : 'neg') : '';
+  }
+  const absEl = carte.querySelector('#b-abs');
+  if (absEl){
+    absEl.textContent = aVar && Number.isFinite(va) ? `${va > 0 ? '+' : ''}${frBourse(va)}` : '';
+    absEl.className = 'b-abs' + (aVar && v !== 0 ? (v > 0 ? ' pos' : ' neg') : '');
+  }
+
+  // 3. la liste des favoris
+  const liste = carte.querySelector('.b-liste');
+  if (liste){
+    const favs = o.favoris;
+    const cle = favs.join(',') + '|' + BOURSE.indice;
+    if (liste.dataset.cle !== cle){
+      liste.dataset.cle = cle;
+      liste.innerHTML = favs.map(s => `<button type="button" class="b-item${s === BOURSE.indice ? ' on' : ''}"` +
+        ` data-bindice="${echapper(s)}" role="option" aria-selected="${s === BOURSE.indice}">` +
+        `<span class="b-inom">${echapper(nomBourse(s, (cot[s] || {}).nom))}</span>` +
+        `<span class="b-ival">-</span><span class="b-ivar">-</span></button>`).join('');
+    }
+    favs.forEach(s => {
+      const b = [...liste.querySelectorAll('.b-item')].find(x => x.dataset.bindice === s);
+      if (!b) return;
+      const c = cot[s] || {};
+      const val = Number.isFinite(Number(c.valeur)) && c.valeur !== null && c.valeur !== undefined;
+      const bv = b.querySelector('.b-ival'), br = b.querySelector('.b-ivar');
+      if (bv) bv.textContent = val ? frBourse(c.valeur) : '-';
+      if (br){
+        const vr = Number(c.variation);
+        br.textContent = val && Number.isFinite(vr) ? `${vr > 0 ? '+' : ''}${frBourse(vr)} %` : '-';
+        br.className = 'b-ivar' + (val && Number.isFinite(vr) && vr !== 0 ? (vr > 0 ? ' pos' : ' neg') : '');
+      }
+    });
+  }
+
+  // 4. le graphique et le pied
+  const zoneG = carte.querySelector('.b-graphique');
+  if (OBS_BOURSE && zoneG && zoneG !== BOURSE.zoneObservee){
+    if (BOURSE.zoneObservee) OBS_BOURSE.unobserve(BOURSE.zoneObservee);
+    BOURSE.zoneObservee = zoneG;
+    OBS_BOURSE.observe(zoneG);
+  }
+  dessinerBourse(carte, d);
+  const maj = carte.querySelector('#b-maj');
+  if (maj){
+    if (serie && serie.points && serie.points.length){
+      const dernier = serie.points[serie.points.length - 1];
+      const ref = Number.isFinite(Number(serie.reference)) ? Number(serie.reference) : null;
+      const quand = dateHeureBourse(dernier[0], serie.decalage, d.periode);
+      maj.textContent = 'Cours ' + quand + (ref ? ' · réf. ' + frBourse(ref) + ' (pointillés)' : '') +
+        ' · source Yahoo Finance';
+      maj.title = 'Dernier cours : ' + quand + ' (heure de la place)' +
+        (ref ? ' · ligne pointillée = référence ' + frBourse(ref) : '') + ' · source Yahoo Finance';
+    } else {
+      maj.textContent = d && d.indisponible ? (d.raison || 'Cours momentanément indisponibles') : '';
+    }
+  }
+}
+
+function dessinerBourse(carte, d){
+  const cible = carte.querySelector('.b-chart');
+  const etat = carte.querySelector('.b-etat');
+  if (!cible) return;
+  const s = d && !d.indisponible && d.serie && !d.serie.indisponible ? d.serie : null;
+  // chaque point = [horodatage, ouverture, plus haut, plus bas, clôture]
+  const pts = s && Array.isArray(s.points)
+    ? s.points.filter(p => Array.isArray(p) && p[4] !== null && Number.isFinite(Number(p[4])))
+    : [];
+  if (!pts.length){
+    if (cible.firstChild){ cible.innerHTML = ''; BOURSE.signature = ''; BOURSE.geom = null; }
+    BOURSE.chartEl = cible;
+    if (etat){
+      etat.hidden = false;
+      etat.textContent = d && d.indisponible ? (d.raison || 'Cours momentanément indisponibles')
+        : (d ? 'Aucune donnée sur cette période' : 'Chargement des cours…');
+    }
+    return;
+  }
+  if (etat) etat.hidden = true;
+  const L = Math.round(cible.clientWidth), H = Math.round(cible.clientHeight);
+  if (L < 60 || H < 60) return;
+  const n = pts.length;
+  const bougies = BOURSE.mode === 'bougies';
+  const ouv = p => Number(p[1]), haut = p => Number(p[2]), basP = p => Number(p[3]), clo = p => Number(p[4]);
+  const sig = [L, H, s.symbole, d.periode, BOURSE.mode, n, pts[0][0], pts[n - 1][0], clo(pts[n - 1]), s.reference].join('|');
+  if (sig === BOURSE.signature && BOURSE.chartEl === cible) return;
+  BOURSE.signature = sig; BOURSE.chartEl = cible;
+
+  const margeG = 4, margeD = 68, margeH = 14, margeB = 28;
+  const uL = Math.max(10, L - margeG - margeD), uH = Math.max(10, H - margeH - margeB);
+  const ref = Number.isFinite(Number(s.reference)) ? Number(s.reference) : clo(pts[0]);
+  let min = Math.min(...pts.map(p => (bougies ? basP(p) : clo(p))), ref);
+  let max = Math.max(...pts.map(p => (bougies ? haut(p) : clo(p))), ref);
+  let amp = max - min;
+  if (!(amp > 0)) amp = Math.max(Math.abs(max) * 0.005, 1e-6);
+  min -= amp * 0.08; max += amp * 0.08; amp = max - min;
+  const t0 = pts[0][0], t1 = pts[n - 1][0];
+  const yDe = v => margeH + (1 - (v - min) / amp) * uH;
+  // abscisses régulièrement espacées : nuits et week-ends ne créent plus de
+  // longues plages vides (ni de trait droit qui les traverse) ; les dates de
+  // l'axe restent celles de chaque point
+  const xs = new Array(n);
+  for (let i = 0; i < n; i++) xs[i] = margeG + (n > 1 ? i / (n - 1) : 0.5) * uL;
+  const couleur = clo(pts[n - 1]) >= ref ? 'var(--b-hausse)' : 'var(--b-baisse)';
+
+  const pas = graduationBourse(amp / 4);
+  const decAxe = pas < 0.1 ? 2 : (pas < 1 ? 1 : 0);
+  const p = [];
+  for (let v = Math.ceil(min / pas) * pas; v <= max + 1e-9; v += pas){
+    const y = yDe(v).toFixed(1);
+    p.push(`<line class="b-grille" x1="${margeG}" x2="${L - margeD}" y1="${y}" y2="${y}"/>`);
+    p.push(`<text class="b-axe" x="${L - margeD + 8}" y="${(+y + 4).toFixed(1)}">${echapper(frBourse(v, decAxe))}</text>`);
+  }
+  const yRef = yDe(ref).toFixed(1);
+  p.push(`<line class="b-ref" x1="${margeG}" x2="${L - margeD}" y1="${yRef}" y2="${yRef}"/>`);
+
+  if (bougies){
+    const ecart = n > 1 ? uL / (n - 1) : uL;
+    const largeur = Math.max(1, Math.min(13, ecart * 0.68));
+    const demi = largeur / 2;
+    for (let i = 0; i < n; i++){
+      const pt = pts[i];
+      const o = ouv(pt), c = clo(pt);
+      const h = Math.max(haut(pt), o, c), b = Math.min(basP(pt), o, c);
+      const x = xs[i];
+      const coul = c >= o ? 'var(--b-hausse)' : 'var(--b-baisse)';
+      p.push(`<line class="b-meche" x1="${x.toFixed(1)}" x2="${x.toFixed(1)}" y1="${yDe(h).toFixed(1)}" y2="${yDe(b).toFixed(1)}" style="stroke:${coul}"/>`);
+      const yh = yDe(Math.max(o, c)), yb = yDe(Math.min(o, c));
+      p.push(`<rect class="b-corps-b" x="${(x - demi).toFixed(1)}" y="${yh.toFixed(1)}" width="${largeur.toFixed(1)}"` +
+        ` height="${Math.max(1, yb - yh).toFixed(1)}" style="fill:${coul}"/>`);
+    }
+  } else {
+    p.push(`<defs><linearGradient id="bourse-degrade" x1="0" y1="0" x2="0" y2="1">` +
+      `<stop offset="0" style="stop-color:${couleur};stop-opacity:.26"/>` +
+      `<stop offset="1" style="stop-color:${couleur};stop-opacity:0"/></linearGradient></defs>`);
+    const trace = pts.map((pt, i) => (i ? 'L' : 'M') + xs[i].toFixed(1) + ' ' + yDe(clo(pt)).toFixed(1)).join(' ');
+    const bas = (margeH + uH).toFixed(1), gauche = xs[0].toFixed(1), droite = xs[n - 1].toFixed(1);
+    p.push(`<path class="b-aire" fill="url(#bourse-degrade)" d="${trace} L ${droite} ${bas} L ${gauche} ${bas} Z"/>`);
+    p.push(`<path class="b-trace" style="stroke:${couleur}" d="${trace}"/>`);
+    p.push(`<circle class="b-dernier" cx="${droite}" cy="${yDe(clo(pts[n - 1])).toFixed(1)}" r="4.5" style="fill:${couleur}"/>`);
+  }
+
+  // repères de l'axe des temps : un libellé par tour régulier de points, avec
+  // 86 px minimum entre deux libellés pour qu'ils ne se touchent jamais
+  const nbX = Math.max(2, Math.min(6, Math.floor(uL / 110)));
+  const places = [];
+  for (let i = 0; i < nbX; i++){
+    const idx = Math.round((i * (n - 1)) / Math.max(1, nbX - 1));
+    const x = Math.max(margeG + 26, Math.min(L - margeD - 26, xs[idx]));
+    if (places.some(v => Math.abs(v - x) < 86)) continue;
+    places.push(x);
+    const txt = libelleAxeBourse(pts[idx][0], d.periode, s.decalage);
+    p.push(`<text class="b-axe" x="${x.toFixed(1)}" y="${H - 8}" text-anchor="middle">${echapper(txt)}</text>`);
+  }
+  cible.innerHTML = `<svg viewBox="0 0 ${L} ${H}" width="${L}" height="${H}" role="img"` +
+    ` aria-label="Cours de ${echapper(s.nom || s.symbole || '')}">${p.join('')}</svg>`;
+  BOURSE.geom = {L, H, margeG, margeD, margeH, margeB, uL, uH, t0, t1, min, amp, n, ref, xs,
+                 decalage: s.decalage || 0, periode: d.periode, bougies, pts};
+  masquerBulleBourse();
+}
+
+/* Survol du graphique : croix, point et bulle indiquant le cours et sa
+   variation par rapport à la référence de la période (veille ou début). */
+function survolerBourse(e){
+  if (MODE_CARTE || MODE_GRILLE || MODE_ELEMENTS || MODE_PLAN){ masquerBulleBourse(); return; }
+  const zone = e.target && e.target.closest ? e.target.closest('.b-graphique') : null;
+  const g = BOURSE.geom;
+  if (!zone || !g || !g.pts || !g.pts.length){ masquerBulleBourse(); return; }
+  const croix = document.getElementById('b-croix'), pointe = document.getElementById('b-pointe'), bulle = document.getElementById('b-bulle');
+  if (!croix || !pointe || !bulle) return;
+  const boite = zone.getBoundingClientRect();
+  const x = Math.max(g.margeG, Math.min(g.margeG + g.uL, e.clientX - boite.left));
+  const xs = g.xs || [];
+  if (!xs.length) return;
+  // point le plus proche en abscisse (les abscisses sont croissantes dans les deux modes)
+  let lo = 0, hi = xs.length - 1;
+  while (hi - lo > 1){
+    const mid = (lo + hi) >> 1;
+    if (xs[mid] <= x) lo = mid; else hi = mid;
+  }
+  const i = Math.abs(xs[lo] - x) <= Math.abs(xs[hi] - x) ? lo : hi;
+  const pt = g.pts[i];
+  const px = xs[i];
+  const v = Number(pt[4]);
+  const py = g.margeH + (1 - (v - g.min) / g.amp) * g.uH;
+  const ecart = g.ref ? (v - g.ref) / g.ref * 100 : 0;
+  const couleur = g.ref && ecart < 0 ? 'var(--b-baisse)' : 'var(--b-hausse)';
+  const couleurVar = !g.ref || ecart === 0 ? 'var(--doux)' : (ecart > 0 ? 'var(--b-hausse)' : 'var(--b-baisse)');
+  croix.hidden = false; pointe.hidden = false; bulle.hidden = false;
+  croix.style.left = px.toFixed(1) + 'px';
+  croix.style.top = g.margeH + 'px';
+  croix.style.height = g.uH + 'px';
+  pointe.style.left = px.toFixed(1) + 'px';
+  pointe.style.top = py.toFixed(1) + 'px';
+  pointe.style.background = couleur;
+  bulle.innerHTML = `<b>${echapper(frBourse(v))}</b>` +
+    `<span>${echapper(dateHeureBourse(pt[0], g.decalage, g.periode))}</span>` +
+    (g.bougies ? `<span class="b-ohlc">Ouv. ${echapper(frBourse(Number(pt[1])))} · Haut ` +
+      `${echapper(frBourse(Number(pt[2])))} · Bas ${echapper(frBourse(Number(pt[3])))}</span>` : '') +
+    `<em style="color:${couleurVar}">${ecart > 0 ? '+' : ''}${echapper(frBourse(ecart))} %</em>`;
+  const bw = bulle.offsetWidth, bh = bulle.offsetHeight;
+  let bx = px + 16;
+  if (bx + bw > g.L - 2) bx = px - bw - 16;
+  const by = Math.max(0, Math.min(g.H - bh, py - bh / 2));
+  bulle.style.left = Math.max(0, bx).toFixed(1) + 'px';
+  bulle.style.top = by.toFixed(1) + 'px';
+}
+
+const OBS_BOURSE = (typeof ResizeObserver !== 'undefined')
+  ? new ResizeObserver(() => {
+      const carte = document.querySelector('#grille-' + PAGE_ACTIVE + ' .carte.bourse');
+      if (carte && BOURSE.data) dessinerBourse(carte, BOURSE.data);
+    })
+  : null;
+
+document.addEventListener('pointermove', survolerBourse);
+document.addEventListener('pointerdown', e => {
+  if (!(e.target && e.target.closest && e.target.closest('.b-graphique'))) masquerBulleBourse();
+});
+
+document.addEventListener('click', e => {
+  const b = e.target.closest && e.target.closest('[data-bperiode], [data-bindice], [data-bmode]');
+  if (!b) return;
+  if (MODE_CARTE || MODE_GRILLE || MODE_ELEMENTS || MODE_PLAN) return;
+  const carte = b.closest('.carte.bourse');
+  if (b.dataset.bmode){
+    if (b.dataset.bmode === BOURSE.mode) return;
+    BOURSE.mode = b.dataset.bmode;
+    if (carte) carte.querySelectorAll('[data-bmode]').forEach(x => {
+      const on = x === b;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    memoireVueBourse();
+    masquerBulleBourse();
+    BOURSE.signature = '';
+    renderBourse();                        // rien à recharger : mêmes points, autre dessin
+    return;
+  }
+  if (b.dataset.bperiode){
+    if (b.dataset.bperiode === BOURSE.periode) return;
+    BOURSE.periode = b.dataset.bperiode;
+    if (carte) carte.querySelectorAll('[data-bperiode]').forEach(x => {
+      const on = x === b;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  } else if (b.dataset.bindice){
+    if (b.dataset.bindice === BOURSE.indice) return;
+    BOURSE.indice = b.dataset.bindice;
+    if (carte) carte.querySelectorAll('[data-bindice]').forEach(x => {
+      const on = x === b;
+      x.classList.toggle('on', on);
+      x.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+  }
+  memoireVueBourse();
+  masquerBulleBourse();
+  chargerBourse();
+});
+
+/* --- options de la carte Bourse (tiroir et éditeur de carte) --- */
+function bourseOptions(){
+  if (!BROUILLON) return null;
+  const c = BROUILLON.cartes.bourse = BROUILLON.cartes.bourse || {actif: true, options: {}};
+  const o = c.options = c.options || {};
+  if (!Array.isArray(o.favoris) || !o.favoris.length) o.favoris = BOURSE_FAVORIS_DEFAUT.slice();
+  if (!o.noms || typeof o.noms !== 'object') o.noms = {};
+  return o;
+}
+
+function majSelectOuvertureBourse(){
+  if (!BROUILLON) return;
+  const o = bourseOptions();
+  const sel = document.getElementById('bourse-defaut');
+  if (!sel || !o) return;
+  sel.innerHTML = o.favoris.map(s =>
+    `<option value="${echapper(s)}"${s === o.indice ? ' selected' : ''}>${echapper(nomBourse(s))}</option>`).join('');
+}
+
+function rendreBourseOptions(){
+  if (!BROUILLON) return;
+  const o = bourseOptions();
+  if (!o) return;
+  // 1. les indices suivis, dans leur ordre d'affichage : le nom est un champ en
+  // lecture seule (un appui ne doit pas ouvrir le clavier), le crayon le rend
+  // modifiable, les flèches montent ou descendent la ligne
+  const box = document.getElementById('bourse-choix');
+  if (box){
+    const ligne = (s, rang) => {
+      const symbole = echapper(s);
+      const premier = rang === 0, dernier = rang === o.favoris.length - 1;
+      return `<div class="pile-choix suit" data-bourse-ligne="${symbole}">` +
+        `<input type="checkbox" data-bourse-choix="${symbole}" checked aria-label="Suivre ${symbole}">` +
+        `<input type="text" class="b-nom-champ" data-bourse-nom-champ="${symbole}" value="${echapper(nomBourse(s))}"` +
+        ` maxlength="24" readonly spellcheck="false" placeholder="Nom affiché"` +
+        ` aria-label="Nom affiché pour ${symbole}" title="Symbole : ${symbole}">` +
+        `<span class="b-sym">${symbole}</span>` +
+        `<button type="button" data-bourse-renommer="${symbole}" title="Renommer" aria-label="Renommer ${symbole}">✎</button>` +
+        `<button type="button" data-bourse-monter="${symbole}" title="Monter dans la liste"` +
+        ` aria-label="Monter ${symbole}"${premier ? ' disabled' : ''}>↑</button>` +
+        `<button type="button" data-bourse-descendre="${symbole}" title="Descendre dans la liste"` +
+        ` aria-label="Descendre ${symbole}"${dernier ? ' disabled' : ''}>↓</button>` +
+        `</div>`;
+    };
+    box.innerHTML = o.favoris.map((s, rang) => ligne(s, rang)).join('');
+  }
+  // 2. le reste du catalogue, à cocher pour l'ajouter à la fin de la liste
+  const dispo = document.getElementById('bourse-dispo');
+  if (dispo){
+    const reste = BOURSE_CATALOGUE.map(x => x[0]).filter(s => !o.favoris.includes(s));
+    dispo.innerHTML = reste.length ? reste.map(s =>
+      `<label class="pile-choix" data-bourse-ligne="${echapper(s)}">` +
+      `<input type="checkbox" data-bourse-choix="${echapper(s)}">` +
+      `<span class="nom">${echapper(nomBourse(s))}</span>` +
+      `<span class="b-sym">${echapper(s)}</span></label>`).join('')
+      : '<div class="bourse-vide">Tous les indices du catalogue sont suivis</div>';
+  }
+  majSelectOuvertureBourse();
+  const selP = document.getElementById('bourse-periode-defaut');
+  if (selP){
+    const vue = BOURSE_VUES.includes(o.periode) ? o.periode : '1D';
+    selP.innerHTML = BOURSE_VUES.map(p =>
+      `<option value="${p}"${p === vue ? ' selected' : ''}>${BOURSE_NOMS_VUES[p]}</option>`).join('');
+  }
+}
+
+/* Déplace un favori d'un rang (pas = -1 monte, +1 descend) ; faux au bord. */
+function deplacerFavoriBourse(symbole, pas){
+  const o = bourseOptions();
+  if (!o) return false;
+  const i = o.favoris.indexOf(symbole), j = i + pas;
+  if (i < 0 || j < 0 || j >= o.favoris.length) return false;
+  [o.favoris[i], o.favoris[j]] = [o.favoris[j], o.favoris[i]];
+  return true;
+}
+
+/* La carte suit un réglage sans recharger les cours : la liste des favoris est
+   reconstruite (ordre ou noms), le reste est déjà à jour. */
+function majListeBourse(){
+  if (!pageABourse() || !BOURSE.data) return;
+  const carte = document.querySelector('#grille-' + PAGE_ACTIVE + ' .carte.bourse');
+  if (!carte) return;
+  const liste = carte.querySelector('.b-liste');
+  if (liste) liste.dataset.cle = '';
+  renderBourse();
+}
+
+/* Un nom vient d'être changé : le menu d'ouverture et la carte suivent tout de
+   suite, sans reconstruire la liste des réglages (le champ garde le focus). */
+function majNomsBourse(){
+  majSelectOuvertureBourse();
+  majListeBourse();
+}
+
+function apercuBourse(){
+  if (!pageABourse() || !BROUILLON) return;
+  majVueBourse();
+  chargerBourse();
+}
+
+document.addEventListener('change', e => {
+  if (!BROUILLON || !e.target || !e.target.dataset) return;
+  if (e.target.dataset.bourseChoix !== undefined){
+    const o = bourseOptions();
+    const s = e.target.dataset.bourseChoix;
+    if (e.target.checked){
+      if (!o.favoris.includes(s)) o.favoris.push(s);
+    } else {
+      if (o.favoris.length <= 1){
+        e.target.checked = true;
+        $('#retour').textContent = 'Garde au moins un indice';
+        return;
+      }
+      o.favoris = o.favoris.filter(x => x !== s);
+      if (!BOURSE_CATALOGUE.some(x => x[0] === s)) delete o.noms[s];   // valeur ajoutée hors catalogue
+      if (o.indice === s) o.indice = o.favoris[0];
+    }
+    if (!o.favoris.includes(o.indice)) o.indice = o.favoris[0];
+    rendreBourseOptions();
+    $('#retour').textContent = 'bourse - Enregistrer pour appliquer';
+    apercuBourse();
+    return;
+  }
+  if (e.target.id === 'bourse-defaut'){
+    const o = bourseOptions();
+    if (o.favoris.includes(e.target.value)){
+      o.indice = e.target.value;
+      $('#retour').textContent = 'bourse - Enregistrer pour appliquer';
+      apercuBourse();
+    }
+    return;
+  }
+  if (e.target.id === 'bourse-periode-defaut'){
+    const o = bourseOptions();
+    o.periode = BOURSE_VUES.includes(e.target.value) ? e.target.value : '1D';
+    $('#retour').textContent = 'bourse - Enregistrer pour appliquer';
+    apercuBourse();
+  }
+});
+
+let BOURSE_RECHERCHE_JETON = 0;
+let BOURSE_RECHERCHE_MINUTEUR = null;
+async function chercherBourse(terme){
+  const box = document.getElementById('bourse-resultats');
+  if (!box) return;
+  terme = String(terme || '').trim();
+  if (terme.length < 2){ box.innerHTML = ''; return; }
+  const jeton = ++BOURSE_RECHERCHE_JETON;
+  box.innerHTML = '<div class="bourse-vide">Recherche…</div>';
+  try {
+    const r = await fetch('/api/bourse?recherche=' + encodeURIComponent(terme), {cache: 'no-store'});
+    const j = await r.json();
+    if (jeton !== BOURSE_RECHERCHE_JETON) return;
+    const res = (j && j.resultats) || [];
+    box.innerHTML = res.length ? res.map(x =>
+      `<button type="button" class="bourse-res" data-bourse-ajout="${echapper(x.symbole)}"` +
+      ` data-bourse-nom="${echapper(x.nom)}"><b>${echapper(x.nom)}</b><span>${echapper(x.symbole)}</span>` +
+      `<em>${echapper([x.type, x.place].filter(Boolean).join(' · '))}</em></button>`).join('')
+      : `<div class="bourse-vide">${echapper((j && j.raison) || 'Aucun résultat')}</div>`;
+  } catch (_) {
+    if (jeton === BOURSE_RECHERCHE_JETON) box.innerHTML = '<div class="bourse-vide">Recherche indisponible</div>';
+  }
+}
+
+document.addEventListener('input', e => {
+  if (!e.target || e.target.id !== 'bourse-recherche') return;
+  clearTimeout(BOURSE_RECHERCHE_MINUTEUR);
+  const v = e.target.value;
+  BOURSE_RECHERCHE_MINUTEUR = setTimeout(() => chercherBourse(v), 350);
+});
+
+/* Renommage d'un indice suivi : le crayon déverrouille le champ, la saisie met à
+   jour le profil en brouillon et la carte, focusout remet en lecture seule. */
+document.addEventListener('input', e => {
+  const inp = e.target && e.target.closest && e.target.closest('[data-bourse-nom-champ]');
+  if (!inp || !BROUILLON) return;
+  const o = bourseOptions();
+  const s = inp.dataset.bourseNomChamp;
+  const v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 24);
+  if (!v || v === nomParDefautBourse(s)) delete o.noms[s];
+  else o.noms[s] = v;
+  $('#retour').textContent = 'bourse - Enregistrer pour appliquer';
+  majNomsBourse();
+});
+
+document.addEventListener('focusout', e => {
+  const inp = e.target && e.target.closest && e.target.closest('[data-bourse-nom-champ]');
+  if (!inp || !BROUILLON) return;
+  inp.readOnly = true;
+  const o = bourseOptions();
+  const s = inp.dataset.bourseNomChamp;
+  if (!inp.value.trim()){
+    delete o.noms[s];
+    inp.value = nomParDefautBourse(s);
+    majNomsBourse();
+  } else {
+    inp.value = nomBourse(s);
+  }
+});
+
+document.addEventListener('click', e => {
+  if (!BROUILLON || !e.target || !e.target.closest) return;
+  const renommer = e.target.closest('[data-bourse-renommer]');
+  if (renommer){
+    const inp = [...document.querySelectorAll('[data-bourse-nom-champ]')]
+      .find(x => x.dataset.bourseNomChamp === renommer.dataset.bourseRenommer);
+    if (!inp) return;
+    inp.readOnly = false;
+    inp.focus();
+    inp.select();
+    return;
+  }
+  // flèches ↑ ↓ : l'ordre de la liste des suivis est celui de la carte
+  const fleche = e.target.closest('[data-bourse-monter], [data-bourse-descendre]');
+  if (fleche){
+    if (fleche.disabled) return;
+    const monte = fleche.dataset.bourseMonter !== undefined;
+    const s = monte ? fleche.dataset.bourseMonter : fleche.dataset.bourseDescendre;
+    if (deplacerFavoriBourse(s, monte ? -1 : 1)){
+      rendreBourseOptions();
+      majListeBourse();
+      $('#retour').textContent = 'bourse - Enregistrer pour appliquer';
+    }
+    return;
+  }
+  const ajout = e.target.closest('[data-bourse-ajout]');
+  if (ajout){
+    const o = bourseOptions();
+    const s = ajout.dataset.bourseAjout;
+    if (!o.favoris.includes(s)) o.favoris.push(s);
+    o.noms[s] = ajout.dataset.bourseNom || s;
+    rendreBourseOptions();
+    const champ = document.getElementById('bourse-recherche');
+    if (champ) champ.value = '';
+    const box = document.getElementById('bourse-resultats');
+    if (box) box.innerHTML = '';
+    $('#retour').textContent = 'bourse - Enregistrer pour appliquer';
+    apercuBourse();
   }
 });
 
@@ -9045,6 +10146,7 @@ function appliquer(j){
   if (PAGE_ACTIVE === 'energie' && JOUR_ENERGIE === null &&
       Date.now() - DERNIER_CHARGEMENT_ENERGIE > 60000) chargerJour();
   if (PAGE_ACTIVE === 'agenda' && Date.now() - DERNIER_CHARGEMENT_AGENDA > 60000) chargerAgenda();
+  if (PAGE_ACTIVE && pageABourse() && Date.now() - BOURSE.dernier > 60000) chargerBourse();
 }
 
 async function charger(leger = false){

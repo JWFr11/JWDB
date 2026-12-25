@@ -44,8 +44,9 @@ réellement possibles, et se règle à la souris. Un seul fichier de profil déc
   par photo, fondu, ordre aléatoire et cadrage : **ajuster** (photo entière), **remplir**
   (recadrée si le même sens, sinon côtés flous) ou **remplir avec flou**. Les fonds des thèmes
   préinstallés sont préchargés dans le dossier géré.
-- **Cartes** : Accueil, La maison parle, Plan de la maison, Énergie · aujourd'hui, Courbe 24 h,
-  Journée, Repères, Agenda, Calendrier, École - horaires, Caméras,
+- **Cartes** : Accueil, La maison parle, Plan de la maison, Énergie, Courbe 24 h,
+  Bilan (les valeurs de la journée et les repères en colonnes), Agenda, Calendrier,
+  École - horaires, Caméras,
   Véhicule (charge, batterie, autonomie), Lampes (pastilles cliquables), Prises pilotables,
   Piles, Citation du jour. Chaque carte se règle dans son éditeur, ouvert par le crayon ✎
   de sa ligne dans **Réglages → Cartes** : la page reste affichée en entier à gauche (à ses

@@ -303,7 +303,7 @@ Installation par le script (le plus courant, dossier `/opt/jwdb`) :
 cd /opt/jwdb && git pull && docker compose up -d --build
 ```
 
-Dépôt téléchargé en ZIP à la main (dossier `/root/JWDB`) :
+Clone fait à la main (dossier `/root/JWDB`) :
 
 ```bash
 cd /root/JWDB && git pull && docker compose up -d --build

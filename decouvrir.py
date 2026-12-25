@@ -32,7 +32,7 @@ try:
 except ImportError:  # pragma: no cover
     sys.exit("Le module 'websockets' est requis : pip install websockets")
 
-VERSION = "1.0.6-beta"
+VERSION = "1.0.7-beta"
 
 # --------------------------------------------------------------------------
 # Heuristiques de classement
@@ -452,7 +452,7 @@ def analyser(
         ),
         carte(
             "energie",
-            "Énergie · aujourd'hui",
+            "Énergie",
             # La courbe horaire s'obtient en intégrant la puissance : un capteur de
             # puissance suffit (c'est ce que fait le panneau). Un capteur d'énergie
             # seul ne donne ni l'instantané ni le profil horaire → partiel.

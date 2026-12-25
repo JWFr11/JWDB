@@ -28,13 +28,14 @@ TAILLE_MAX = 128 * 1024
 # Grille de cartes : 20 × 20 cellules par page. 20 colonnes pour retrouver
 # exactement les 35 % / 25 % de la scène historique.
 GRILLE = 20
-PAGES = ("dashboard", "energie", "agenda", "cameras")
+PAGES = ("dashboard", "energie", "agenda", "bourse", "cameras")
 RE_PAGE = re.compile(r"^[a-z0-9][a-z0-9_-]{0,23}$")
 NOMS_PAGES_DEFAUT = {
     "dashboard": "Dashboard",
     "energie": "Énergie",
     "agenda": "Agenda",
     "cameras": "Caméras",
+    "bourse": "Bourse",
 }
 
 # Disposition par défaut des pages secondaires (le dashboard vient de la scène).
@@ -49,14 +50,16 @@ PAGES_DEFAUT = {
     ],
     "energie": [
         {"id": "courbe", "x": 0, "y": 0, "w": 13, "h": 20},
-        {"id": "journee", "x": 13, "y": 0, "w": 7, "h": 10},
-        {"id": "reperes", "x": 13, "y": 10, "w": 7, "h": 10},
+        {"id": "bilan", "x": 13, "y": 0, "w": 7, "h": 10},
     ],
     "agenda": [
         {"id": "semaine", "x": 0, "y": 0, "w": 13, "h": 20},
         {"id": "devoirs_page", "x": 13, "y": 10, "w": 7, "h": 10},
     ],
     "cameras": [],
+    "bourse": [
+        {"id": "bourse", "x": 0, "y": 0, "w": 13, "h": 20},
+    ],
 }
 
 # La scène du panneau : deux colonnes, quatre cartes à gauche, accueil + plan à droite.
@@ -167,6 +170,7 @@ def profil_vierge(nom: str = "Ma maison", url: str = "") -> dict:
         "enfants": {},
         "energie": deepcopy(ENERGIE_DEFAUT),
         "ecran": deepcopy(ECRAN_DEFAUT),
+        "bourse_page": True,          # la page Bourse est livrée avec le profil neuf
     }
 
 
@@ -666,7 +670,7 @@ def migrer(profil: dict) -> dict:
             if isinstance(options, dict):
                 options.pop("positions", None)
     # Inter n'est plus livrée avec le panneau (police retirée) : tout réglage qui
-    # la demande — thème, thème enregistré, style de rôle, texte d'une carte —
+    # la demande (thème, thème enregistré, style de rôle, texte d'une carte)
     # repasse sur Verdana, la police par défaut.
     def _sans_inter(obj):
         if isinstance(obj, dict):
@@ -679,9 +683,57 @@ def migrer(profil: dict) -> dict:
                 _sans_inter(v)
     _sans_inter(p.get("theme"))
     _sans_inter(p.get("cartes"))
+    # Journée + Repères fusionnées en une seule carte « bilan » : chaque page
+    # qui les portait reçoit une carte bilan à leur place (mêmes bords), avec le
+    # titre de la Journée s'il y en avait un ; les options utiles de Repères
+    # (direct, lignes, texte, typo) passent au bilan. La disposition interne
+    # (positions) est abandonnée : le bilan a sa propre mise en page en colonnes.
+    for page, liste in p["pages"].items():
+        if not isinstance(liste, list):
+            continue
+        trouvees = [c for c in liste if isinstance(c, dict) and c.get("id") in ("journee", "reperes")]
+        if not trouvees:
+            continue
+        autres = [c for c in liste if not any(c is t for t in trouvees)]
+        deja = any(isinstance(c, dict) and c.get("id") == "bilan" for c in autres)
+        if not deja:
+            xs = [int(c.get("x", 0)) for c in trouvees]
+            ys = [int(c.get("y", 0)) for c in trouvees]
+            x2 = max(int(c.get("x", 0)) + int(c.get("w", 1)) for c in trouvees)
+            y2 = max(int(c.get("y", 0)) + int(c.get("h", 1)) for c in trouvees)
+            entree = {"id": "bilan", "x": min(xs), "y": min(ys), "w": x2 - min(xs), "h": y2 - min(ys)}
+            for c in trouvees:
+                if c.get("id") == "journee" and c.get("titre"):
+                    entree["titre"] = c["titre"]
+                    break
+            autres.append(entree)
+        p["pages"][page] = autres
+    cartes_p = p.get("cartes")
+    if isinstance(cartes_p, dict):
+        j = cartes_p.pop("journee", None)
+        r = cartes_p.pop("reperes", None)
+        if (j or r) and "bilan" not in cartes_p:
+            opts = {}
+            if isinstance(r, dict) and isinstance(r.get("options"), dict):
+                for k in ("direct", "lignes", "texte", "typo"):
+                    if k in r["options"]:
+                        opts[k] = deepcopy(r["options"][k])
+            cartes_p["bilan"] = {"actif": True, "options": opts}
+        if isinstance(p.get("ordre"), list):
+            p["ordre"] = [x for x in p["ordre"] if x not in ("journee", "reperes")]
     # toute carte présente dans l'ordre mais absente de cartes devient inactive
     for cid in p["ordre"]:
         p["cartes"].setdefault(cid, {"actif": False, "options": {}})
+    # Page « Bourse » : ajoutée par PAGES_DEFAUT ci-dessus ; on la place une
+    # fois juste après Agenda (le marqueur garde l'ordre choisi ensuite par
+    # l'utilisateur et ne recrée rien s'il supprime la page).
+    if not p.get("bourse_page"):
+        p["bourse_page"] = True
+        ordre_pages = p["ordre_pages"]
+        if "bourse" in ordre_pages:
+            ordre_pages.remove("bourse")
+        pos = ordre_pages.index("agenda") + 1 if "agenda" in ordre_pages else len(ordre_pages)
+        ordre_pages.insert(pos, "bourse")
     p["schema"] = SCHEMA
     return p
 

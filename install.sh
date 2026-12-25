@@ -17,6 +17,10 @@
 #
 #  Le relancer met à jour l'application. Le dossier /opt/jwdb/data (profil,
 #  configuration, jeton, image de fond) n'est jamais effacé.
+#
+#  Le service jwdb-maj (bouton « Mettre à jour » du panneau) n'est posé que
+#  pour une installation avec Git. Sur un dossier sans Git (archive ZIP), le
+#  panneau télécharge lui-même la nouvelle archive dans son volume data/.
 # =============================================================================
 set -euo pipefail
 
@@ -123,7 +127,7 @@ chown 1000:1000 "$DEST/data/commit" 2>/dev/null || true
 # Le bouton « Mettre à jour » des réglages écrit un fichier dans data/ : ce
 # service le surveille et reconstruit l'image. Sans lui, le bouton ne peut rien
 # faire, le conteneur n'ayant pas accès au moteur Docker.
-if command -v systemctl >/dev/null 2>&1; then
+if [ -d "$DEST/.git" ] && command -v systemctl >/dev/null 2>&1; then
   etape "Mise à jour depuis les réglages du panneau"
   cat > /etc/systemd/system/jwdb-maj.service <<UNIT
 [Unit]

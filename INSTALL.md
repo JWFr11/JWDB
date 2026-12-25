@@ -107,10 +107,10 @@ reste lisible par les autres comptes de la machine hôte.
 Bouton **Réglages** (la roue en haut à droite), en trois onglets ; le volet s'ouvre toujours
 sur **Mise en page**, en haut :
 
-- **Mise en page** : les pages (nom, ordre, ajout, suppression — crayon pour modifier),
+- **Mise en page** : les pages (nom, ordre, ajout, suppression ; crayon pour modifier),
   quelles cartes afficher, où, et leur taille. Glisse pour déplacer, poignée pour
   redimensionner. La palette ajoute une carte ; × la retire. En dessous : la **Connexion**
-  (changer de Home Assistant — bouton « Annuler » pour revenir sans rien changer —,
+  (changer de Home Assistant, avec le bouton « Annuler » pour revenir sans rien changer,
   changer le jeton seul), la **Mise à jour** et le **Code d'accès** (« Se déconnecter » à
   côté de « Retirer le code »).
 - **Apparence** : thème enregistré (préinstallés ou personnels), fond d'écran du thème,
@@ -120,7 +120,7 @@ sur **Mise en page**, en haut :
   tactile, voile et mode nuit automatique (horaires + intensité + couleur), mode Noël
   (flocons), **écran de veille** (Matrix, Matrix accent, horloge + consommation, cadre
   photo). Les « Styles de texte » se déplient dans Apparence.
-- **Cartes** : la liste des cartes de la page — titre, T (masquer le titre), ✎ (modifier la
+- **Cartes** : la liste des cartes de la page : titre, T (masquer le titre), ✎ (modifier la
   carte), × (retirer), « ＋ Ajouter une carte ». ✎ ouvre l'éditeur de la carte : la page
   reste affichée en entier à gauche, à ses proportions réelles (fond gris uni, cartes
   opaques, sans ombres portées), la carte éditée est entourée d'un liseré et son titre
