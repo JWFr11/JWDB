@@ -77,7 +77,7 @@
     src:url('/fonts/share-tech-mono-400.woff2') format('woff2');
     unicode-range:U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD}
   @font-face{font-family:'Matrix Kana'; font-style:normal; font-weight:400; font-display:block;
-    src:url(fonts/matrix-kana.woff2?v=1.0.7-beta) format('woff2');}
+    src:url(fonts/matrix-kana.woff2?v=1.0.8-beta) format('woff2');}
   *{box-sizing:border-box}
   [hidden]{display:none !important}
   html,body{margin:0;height:100%}
@@ -671,6 +671,18 @@
   .bourse-choix button[data-bourse-descendre]:hover:not(:disabled){background:var(--carte2); color:var(--texte)}
   .bourse-choix button[data-bourse-monter]:disabled, .bourse-choix button[data-bourse-descendre]:disabled{
     opacity:.28; cursor:default}
+  .cal-choix input[type=color]{flex:none; width:30px; height:30px; padding:0; border:0; border-radius:6px;
+    background:transparent; cursor:pointer}
+  .cal-choix .b-couleur-vide, .cal-choix .b-renommer-vide{flex:none; width:30px; height:30px}
+  .cal-choix .b-renommer-vide{width:32px}
+  .cal-choix button[data-cal-renommer], .cal-choix button[data-cal-monter],
+  .cal-choix button[data-cal-descendre]{flex:none; width:32px; height:34px;
+    min-height:34px; padding:0; border:0; border-radius:8px; background:transparent; color:var(--doux);
+    font-size:14px; line-height:1; cursor:pointer}
+  .cal-choix button[data-cal-renommer]:hover, .cal-choix button[data-cal-monter]:hover,
+  .cal-choix button[data-cal-descendre]:hover:not(:disabled){background:var(--carte2); color:var(--texte)}
+  .cal-choix button[data-cal-monter]:disabled, .cal-choix button[data-cal-descendre]:disabled{
+    opacity:.28; cursor:default}
   .bourse-resultats{display:flex; flex-direction:column; gap:4px; margin-top:6px}
   .bourse-res{display:flex; align-items:center; gap:8px; width:100%; min-height:40px; padding:6px 10px;
     border:1px solid var(--trait); border-radius:8px; background:transparent; color:var(--texte);
@@ -725,6 +737,8 @@
   .a-bilan > .sol-direct{grid-area:solaire; align-self:baseline}   /* même ligne de base que « W en direct » */
   .a-bilan .sol-direct{font-style:normal; font-size:var(--t7); font-family:var(--f-t7);
     color:var(--doux); white-space:nowrap}
+  .a-bilan .sol-direct .sol-lib{color:var(--accent)}
+  .a-bilan .sol-direct b{color:#3fa97a; font-weight:600}
   .a-bilan > .valeurs{grid-area:valeurs}
   .a-bilan > .kpis{grid-area:kpis}
   .a-bilan > .rep-bas{grid-area:plus; align-self:stretch}
@@ -741,6 +755,11 @@
   .a-bilan #tempo-reperes{gap:4px}
   .a-bilan #tempo-reperes .ev{align-items:start}
   .a-bilan #tempo-reperes .ev span, .a-bilan #tempo-reperes .ev time{line-height:1.2}
+  /* jours et prix en bas à gauche : couleur du jour Tempo, blanc s'il n'y a pas de Tempo */
+  #tempo-reperes .ev time{color:#f4f7fb}
+  #tempo-reperes.t-rouge .ev time{color:var(--tempo-rouge)}
+  #tempo-reperes.t-bleu .ev time{color:var(--tempo-bleu)}
+  #tempo-reperes.t-blanc .ev time{color:#f4f7fb}
   .e-vide{position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
     text-align:center; color:var(--doux); font-size:var(--t6); padding:0 40px}
 
@@ -811,8 +830,9 @@
      l'éditeur pour pouvoir régler sa place */
   .agj-date.ag-une-pastille.masquee{display:none}
   body.edition-carte .agj-date.ag-une-pastille.masquee{display:flex; opacity:.45}
-  .carte.a-semaine.t-rouge::before{background:var(--tempo-rouge); animation:pouls 2.4s cubic-bezier(.4,0,.6,1) infinite;
-    animation-delay:var(--pouls-delai, 0s); will-change:opacity, transform}
+  .carte.a-semaine.t-rouge::before{background:var(--tempo-rouge);
+    animation:poulsTempo 2.4s cubic-bezier(.4,0,.6,1) infinite, poulsBarre 2.4s cubic-bezier(.4,0,.6,1) infinite;
+    animation-delay:var(--pouls-delai, 0s), var(--pouls-delai, 0s); will-change:opacity, transform}
   .carte.a-semaine.t-blanc::before{background:#f4f7fb}
   .carte.a-semaine.t-bleu::before{background:var(--tempo-bleu)}
   .ag-une-taches{display:flex; flex-direction:column; gap:6px; min-width:0; min-height:0;
@@ -919,6 +939,8 @@
   .c-energy .kwh b{font-weight:inherit}   /* le <b> du chiffre héritait du gras 700 : même finesse que .a-temp / .gros */
   .c-energy .kwh span{font-size:var(--t6); font-family:var(--f-t6); color:var(--doux); margin-left:4px}
   .c-energy .sub{font-size:var(--t7); font-family:var(--f-t7); color:var(--doux); margin-top:3px}
+  .c-energy .sub .sol-val{color:#3fa97a; font-weight:600}
+  .c-energy .sub .sol-lib{color:var(--accent)}
   .c-energy .kwh.negatif b, .c-energy .sub .negatif{color:var(--ok)}
   /* barres horaires empilées : réseau (accent), autoconsommé, injecté, comme Courbe 24 h.
      Classe .barre (pas .col, qui est la grille de page avec gap:16px). */
@@ -985,9 +1007,10 @@
   .mico.veh-branche{color:#6cb6ff}
   .mico.veh-blanc{color:#fff}
   @keyframes pouls{0%,100%{opacity:.45; transform:scale(.94)}50%{opacity:1; transform:scale(1.06)}}
-  /* texte qui pulse : l'opacité seule (pas de scale) est confiée au compositeur,
-     le texte reste net et n'est pas ré-rasterisé à chaque image */
-  @keyframes poulsTexte{0%,100%{opacity:.5}50%{opacity:1}}
+  /* pulsation Tempo unique et synchronisée sur l'horloge commune (delaiPouls) :
+     même courbe, même période, même opacité pour tous les éléments Tempo */
+  @keyframes poulsTempo{0%,100%{opacity:.45}50%{opacity:1}}
+  @keyframes poulsBarre{0%,100%{transform:scale(.94)}50%{transform:scale(1.06)}}
   @media (prefers-reduced-motion: reduce){.mico.pulse,.a-t-gauche .tempo-rouge,.v-tempo.t-rouge b,.carte.a-semaine.t-rouge::before{animation:none; opacity:1; will-change:auto}}
   .msg b{display:block; font-weight:500}
   .msg small{display:block; color:var(--doux); font-size:var(--t8); font-family:var(--f-t8)}
@@ -1025,7 +1048,7 @@
   .a-t-gauche b, .a-t-demain b{font-weight:700}
   .tempo-rouge{color:var(--tempo-rouge)}
   /* seule la couleur du jour pulse ; celle de demain reste fixe */
-  .a-t-gauche .tempo-rouge{animation:poulsTexte 2.4s ease-in-out infinite;
+  .a-t-gauche .tempo-rouge{animation:poulsTempo 2.4s cubic-bezier(.4,0,.6,1) infinite;
     animation-delay:var(--pouls-delai, 0s); will-change:opacity}
   .tempo-blanc{color:#f4f7fb}
   .tempo-bleu{color:var(--tempo-bleu)}
@@ -1082,6 +1105,16 @@
   .plan-svg.edition .piece{stroke-dasharray:6 4}
   .plan-svg .piece-g.sel .piece{stroke:var(--accent); stroke-width:3; stroke-dasharray:none}
   .plan-svg .poignee{fill:var(--accent); cursor:nwse-resize}
+  .plan-svg polygon.piece{stroke-linejoin:round}
+  .plan-svg .poignee-coin{fill:var(--accent); stroke:var(--carte2); stroke-width:2; cursor:grab; touch-action:none}
+  .plan-svg .poignee-coupe{fill:var(--carte2); stroke:var(--accent); stroke-width:3; cursor:ew-resize;
+    touch-action:none; pointer-events:all}
+  .plan-svg .poignee-coupe.axe-dy{cursor:ns-resize}
+  .plan-svg .poignee-bord{fill:var(--accent); opacity:.9; stroke:var(--accent); stroke-width:0;
+    cursor:ew-resize; touch-action:none; pointer-events:all}
+  .plan-svg .poignee-bord.bord-v{cursor:ns-resize}
+  .plan-svg .poignee-coin:hover, .plan-svg .poignee-coupe:hover, .plan-svg .poignee-bord:hover{
+    filter:drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 65%, transparent))}
   .plan-svg.edition circle[data-entite]:not(.lamp-hit){cursor:grab; stroke:transparent; stroke-width:16px}
   .plan-svg.edition text[data-texte]{cursor:move; stroke:transparent; stroke-width:6px}
   .plan-svg .guide{stroke:var(--accent); stroke-width:2; stroke-dasharray:6 5; opacity:.85; pointer-events:none}
@@ -1112,7 +1145,7 @@
   /* la poignée disparaît quand le volet est ouvert */
   body:has(#tiroir.on:not(.escamote)) #bande-droite{display:none}
   /* modification d'une carte : la carte reste à gauche, ses réglages passent dans un panneau à droite */
-  body.edition-plan, body.edition-carte{--plan-panneau-l:min(400px, 42vw)}
+  body.edition-plan, body.edition-carte{--plan-panneau-l:min(500px, 48vw)}
   body.edition-plan .carte-g[data-id="plan"]{position:fixed; top:12px; left:12px; bottom:12px;
     right:calc(var(--plan-panneau-l) + 24px); z-index:44; padding:0}
   body.edition-plan .carte-g[data-id="plan"] .carte{border-radius:16px; border:1px solid var(--trait);
@@ -1161,7 +1194,7 @@
     border-radius:calc(10px / var(--ech-edition-carte, 1)); color:var(--texte)}
   body.edition-carte #btn-modif-plan:hover{border-color:var(--accent); color:var(--accent)}
   /* titre de la carte en cours de modification, en haut de la zone de gauche */
-  #titre-edition{position:fixed; top:10px; left:12px; right:calc(var(--plan-panneau-l) + 24px);
+  #titre-edition{position:fixed; top:10px; left:12px; right:calc(var(--plan-panneau-l) + 24px + 112px);
     z-index:46; display:flex; justify-content:center; pointer-events:none}
   #titre-edition[hidden]{display:none}
   #titre-edition span{display:flex; align-items:center; gap:8px; min-width:0; background:rgba(25,28,31,.92);
@@ -1172,7 +1205,7 @@
   /* en modification de carte la page n'est plus agrandie : les boutons de zoom
      ne servent qu'au plan */
   body.edition-carte #barre-plan [data-zoom], body.edition-carte #barre-plan #zoom-val{display:none}
-  body.edition-carte #barre-plan{bottom:14px}
+  body.edition-carte #barre-plan{bottom:auto}
   /* pièces : déplacement à la main, sans cadre pour les textes (la taille vient
      des rôles et du curseur) ; les objets non textuels gardent cadre et poignée */
   body.edition-carte .carte-libre [data-piece],
@@ -1209,14 +1242,16 @@
   #tiroir .edition-seul{display:none}
   /* options ou édition du plan : carte opaque pour lire les pièces sans l'image de fond */
   body:has(#tiroir.on):has(#plan-panneau:not([hidden])) .carte-g[data-id="plan"] .carte{background:var(--carte-couleur)}
-  #barre-plan{position:fixed; left:18px; bottom:18px; z-index:46; display:none; gap:8px; align-items:center;
+  /* Terminer en haut, juste à gauche du volet de modification (carte ou plan) */
+  #barre-plan{position:fixed; right:calc(var(--plan-panneau-l) + 24px); top:12px; z-index:46; display:none; gap:8px; align-items:center;
     background:rgba(25,28,31,.92); border:1px solid var(--trait); border-radius:12px; padding:8px 10px}
   body.edition-plan #barre-plan, body.edition-carte #barre-plan{display:flex}
   #barre-plan button{min-width:34px}
   #barre-plan .val{color:var(--doux); font-size:12.5px; min-width:52px; text-align:center}
   /* pendant la modification, le voile ne doit pas intercepter les clics sur les cartes */
   body.edition-grille .voile, body.edition-plan .voile, body.edition-carte .voile{display:none}
-  #barre-grille{position:fixed; left:18px; bottom:18px; z-index:46; display:none; gap:10px; align-items:center;
+  /* Fin de la modification d'une page : en haut à droite, à côté de la roue crantée */
+  #barre-grille{position:fixed; top:12px; right:70px; z-index:46; display:none; gap:10px; align-items:center;
     background:rgba(25,28,31,.92); border:1px solid var(--trait); border-radius:12px; padding:8px 10px}
   body.edition-grille #barre-grille{display:flex}
   /* placement des éléments : tiroir escamoté, le panneau reste entier */
@@ -1401,7 +1436,7 @@
   .v-tempo{margin-top:1.2vh; font-size:max(13px, min(2.4vw, 2.8vh)); letter-spacing:.14em; text-transform:uppercase; color:#8d97a1}
   .v-tempo b{font-weight:600; letter-spacing:.06em; color:#f4f7fb}
   .v-tempo.t-bleu b{color:var(--tempo-bleu)}
-  .v-tempo.t-rouge b{color:var(--tempo-rouge); animation:poulsTexte 2.4s ease-in-out infinite;
+  .v-tempo.t-rouge b{color:var(--tempo-rouge); animation:poulsTempo 2.4s cubic-bezier(.4,0,.6,1) infinite;
     animation-delay:var(--pouls-delai, 0s); will-change:opacity}
   .v-tempo.t-blanc b{color:#f4f7fb}
   .v-conso{margin-top:3.4vh; font-size:min(5vw, 5.6vh); font-weight:600; font-variant-numeric:tabular-nums}
@@ -1542,7 +1577,9 @@
     body.edition-plan #plan-edition-panneau, body.edition-carte #carte-edition-panneau{
       top:auto; left:10px; right:10px; bottom:10px; width:auto; height:44vh}
     body.edition-plan .carte-g[data-id="plan"]{left:10px; right:10px; top:10px; bottom:calc(44vh + 22px)}
-    body.edition-plan #barre-plan{bottom:calc(44vh + 30px)}
+    body.edition-plan #barre-plan{top:auto; bottom:calc(44vh + 30px); left:18px; right:auto}
+    body.edition-carte #barre-plan{top:10px; right:10px; left:auto; bottom:auto}
+    body.edition-grille #barre-grille{top:auto; bottom:18px; left:18px; right:auto}
   }
 
   @media (max-width:420px){
@@ -1672,6 +1709,53 @@
     .msg, .msg b, .msg small, .cit-auteur, .sub, .kwh span, .agj-date b, .agj-date i{font-size:max(12px, var(--t7)) !important}
   }
   .plan-svg .piece-g:has(.piece.lit) text{fill:var(--texte)}
+  /* ---- standard unique des lignes de choix (listes de réglages : cartes, pages,
+     agendas, enfants, bourse, piles, caméras) : même boîte bordée, même hauteur,
+     mêmes champs et mêmes boutons carrés que la liste des cartes ---- */
+  .page-ligne:not(.ajout), .pile-choix, .p-ligne:not(.ajout), .m-ligne{
+    border:1px solid var(--trait); border-radius:var(--rayon); background:var(--carte2);
+    padding:4px 6px; gap:6px; min-height:calc(var(--cible) + 10px)}
+  .pile-choix:hover{border-color:var(--doux); background:var(--carte2)}
+  .page-ligne.on{border-color:var(--accent)}
+  .pile-choix, .pile-choix .nom, .bourse-choix .pile-choix.suit, .carte-type{font-size:13px}
+  .pile-choix.suit input[type=checkbox]{width:22px; height:22px; margin:0 1px}
+  .page-ligne input[type=text], .page-ligne select, .pile-choix input[type=text],
+  .p-ligne input[type=text], .m-ligne input[type=text], .m-ligne select{
+    flex:1 1 auto; min-width:0; height:var(--cible); min-height:var(--cible); font-size:13px;
+    border-radius:10px; border:1px solid var(--bord-champ); background:var(--carte2); color:var(--texte)}
+  .pile-choix input.b-nom-champ{height:var(--cible); min-height:var(--cible); font-size:13px;
+    border:1px solid var(--bord-champ); background:var(--carte2); border-radius:10px; color:var(--texte)}
+  .pile-choix input.b-nom-champ[readonly]:hover{border-color:var(--bord-champ)}
+  .pile-choix input.b-nom-champ:not([readonly]){border-color:var(--accent); outline:2px solid var(--accent);
+    outline-offset:1px; background:var(--carte2)}
+  .pile-choix input[type=color], .page-ligne input[type=color]{
+    flex:none; width:var(--cible); height:var(--cible); border-radius:10px}
+  .pile-choix .b-couleur-vide, .pile-choix .b-renommer-vide{flex:none; width:var(--cible); height:var(--cible)}
+  .page-ligne button, .carte-ligne button, .pile-choix button,
+  .pile-choix button[data-cal-renommer], .pile-choix button[data-cal-monter],
+  .pile-choix button[data-cal-descendre], .pile-choix button[data-bourse-renommer],
+  .pile-choix button[data-bourse-monter], .pile-choix button[data-bourse-descendre],
+  .p-ligne button, .m-ligne button{
+    flex:none; width:var(--cible); height:var(--cible); min-height:var(--cible); padding:0;
+    display:inline-flex; align-items:center; justify-content:center; line-height:1; font-size:15px;
+    border:1px solid var(--trait); border-radius:10px; background:transparent; color:var(--doux); cursor:pointer}
+  .page-ligne button:hover, .carte-ligne button:hover, .pile-choix button:hover,
+  .pile-choix button[data-cal-renommer]:hover, .pile-choix button[data-cal-monter]:hover,
+  .pile-choix button[data-cal-descendre]:hover, .pile-choix button[data-bourse-renommer]:hover,
+  .pile-choix button[data-bourse-monter]:hover, .pile-choix button[data-bourse-descendre]:hover,
+  .p-ligne button:hover, .m-ligne button:hover{
+    border-color:var(--accent); color:var(--accent); background:transparent}
+  .page-ligne button:disabled, .carte-ligne button:disabled, .pile-choix button:disabled{
+    opacity:.28; cursor:default}
+  .pile-choix button.bascule{font-size:13px; font-weight:700}
+  .pile-choix button.bascule.off{color:var(--tempo-rouge); border-color:var(--tempo-rouge);
+    text-decoration:line-through}
+  .page-ligne.ajout, .p-ligne.ajout{background:transparent; border:1px dashed var(--trait);
+    border-radius:var(--rayon); color:var(--accent); min-height:var(--cible); padding:6px; font-size:13px}
+  .page-ligne.ajout:hover, .p-ligne.ajout:hover{border-color:var(--accent)}
+  #cartes-liste, #pages-liste, #bourse-choix, #bourse-dispo, #cal-agenda-choix, #cal-agenda-dispo,
+  #cal-page-choix, #cal-page-dispo, #cameras-liste, #piles-choix, #enfants, #enfants-page{
+    display:flex; flex-direction:column; gap:4px}
   @media (prefers-reduced-motion: reduce){
     *, *::before, *::after{animation:none !important; transition:none !important}
   }
@@ -2042,6 +2126,10 @@
       </div>
       <div class="titre-section">Cartes de cette page</div>
       <div id="cartes-liste"></div>
+      <div id="cameras-reglages" hidden>
+        <div class="titre-section">Caméras</div>
+        <div id="cameras-liste" class="bourse-choix"></div>
+      </div>
 
       <!-- Options des cartes : retirées de l'onglet (il est plus léger). Chaque
            panneau vit caché ici et part dans l'éditeur de la carte
@@ -2114,11 +2202,26 @@
           <option value="aucune">Masquer la pastille</option>
         </select>
       </div>
-      <div class="sous">À afficher dans :</div>
-      <div id="calendriers" class="calendriers"></div>
+      <div class="titre-section">Agendas affichés</div>
+      <div id="cal-agenda-choix" class="bourse-choix cal-choix"></div>
+      <div class="titre-section">Ajouter un agenda</div>
+      <div id="cal-agenda-dispo" class="bourse-choix cal-choix"></div>
       <div class="sous" id="calendriers-vide" style="display:none">Aucun calendrier détecté dans Home Assistant.</div>
       <div class="titre-section option-ecole">Option - école</div>
       <div id="enfants"></div>
+
+      </div>
+      </div>
+
+      <div class="bloc-options" data-pour="semaine">
+      <div class="palette-panneau" id="semaine-panneau" hidden>
+      <div class="titre-section">Agendas affichés</div>
+      <div id="cal-page-choix" class="bourse-choix cal-choix"></div>
+      <div class="titre-section">Ajouter un agenda</div>
+      <div id="cal-page-dispo" class="bourse-choix cal-choix"></div>
+      <div class="sous" id="calendriers-page-vide" style="display:none">Aucun calendrier détecté dans Home Assistant.</div>
+      <div class="titre-section option-ecole">Option - école</div>
+      <div id="enfants-page"></div>
 
       </div>
       </div>
@@ -2277,6 +2380,7 @@
         <div class="ligne-reglage"><span>Entités de la pièce :</span>
           <select id="p-sel-piece" style="max-width:190px"></select></div>
         <b id="p-sel-nom" hidden></b>
+        <button type="button" id="p-angles-droits" style="display:none;margin:4px 0 6px">Remettre les angles droits</button>
         <label class="etiq" for="p-sel-temp">Température</label>
         <select id="p-sel-temp"></select>
         <label class="etiq" for="p-sel-hum">Humidité</label>
@@ -2511,7 +2615,10 @@ let ORIGINAL = null;   // copie {pages, theme, plan} à l'ouverture du tiroir (A
 
 function viewBoxPlan(){
   const w = 1600 / ZOOM, h = 900 / ZOOM;
-  return `${(1600 - w) / 2} ${(900 - h) / 2} ${w} ${h}`;
+  // petite marge autour du plan : les liserés (stroke) et les poignées des pièces
+  // qui touchent le bord ne sont plus coupés par le cadre du SVG
+  const marge = MODE_PLAN ? 14 : 8;
+  return `${(1600 - w) / 2 - marge} ${(900 - h) / 2 - marge} ${w + 2 * marge} ${h + 2 * marge}`;
 }
 
 function slug(t){
@@ -2644,7 +2751,7 @@ function planCourant(){
 /* phase de la pulsation Tempo (2,4 s) : un rendu complet (poussée SSE toutes
    les 2 s) recrée les nœuds ; ce délai négatif replace l'animation au même
    point du cycle au lieu de la faire repartir de zéro (saut visible) */
-function delaiPouls(){ return (Date.now() / 1000 % 2.4).toFixed(2); }
+function delaiPouls(){ return (Date.now() / 1000 % 2.4).toFixed(3); }
 function echapper(t){
   return String(t ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 }
@@ -2713,7 +2820,8 @@ function carteHTML(c, titre){
       return `<div class="barre">${morceaux.join('')}</div>`;
     }).join('');
     const sol = e.solaire !== null && e.solaire !== undefined
-      ? `<span class="${Number(String(e.solaire).replace(',', '.')) < 0 ? 'negatif' : ''}">${fr(e.solaire, 0)} W solaire</span>`
+      ? `<span class="${Number(String(e.solaire).replace(',', '.')) < 0 ? 'negatif' : ''}">` +
+        `<span class="sol-lib">Solaire</span> <b class="sol-val">${fr(e.solaire, 0)} W</b></span>`
       : '';
     const prev = e.prevision !== null && e.prevision !== undefined ? `prévision ${fr(e.prevision, 1)} kWh` : '';
     const wNeg = Number(String(e.w ?? '').replace(',', '.')) < 0;
@@ -2880,20 +2988,136 @@ function carteHTML(c, titre){
   return `<section class="carte">${t}<div class="vide">${echapper(c.sous || 'indisponible')}</div></section>`;
 }
 
-function planHTML(){
-  const p = planCourant();
-  const ep = p.texte || 1;
-  const etages = p.etages || [];
-  const selecteur = etages.length > 1
-    ? `<div class="plan-etages">${etages.map(e =>
-        `<button type="button" class="pastille-etage${e.id === p.actif ? ' on' : ''}"
-                 data-plan-etage="${echapper(e.id)}" title="${echapper(e.nom)}"
-                 aria-label="${echapper(e.nom)}">${iconeEtage(e.nom)}</button>`).join('')}</div>`
-    : '';
-  if (!p.pieces.length){
-    return `<div class="plan-wrap">${selecteur}<div class="vide">Aucune pièce sur cet étage. Ouvre Réglages → Cartes → Options · Plan.</div></div>`;
+/* ---- forme des pièces : rectangle + angles coupés (chanfreins) ----
+   angles = {tl:[dx,dy], tr:[dx,dy], br:[dx,dy], bl:[dx,dy]} : distances
+   ajoutées depuis chaque coin le long des deux côtés adjacents (0 = coin droit).
+   Un coin coupé à 45° a dx = dy ; les deux points de coupe restent déplaçables. */
+const MIN_BORD_PIECE = 40;
+
+function anglesPiece(x){
+  const src = (x && typeof x.angles === 'object' && x.angles) || {};
+  const out = {};
+  ['tl', 'tr', 'br', 'bl'].forEach(k => {
+    const v = src[k];
+    out[k] = Array.isArray(v)
+      ? [Math.max(0, Number(v[0]) || 0), Math.max(0, Number(v[1]) || 0)]
+      : [0, 0];
+  });
+  return out;
+}
+
+function setAnglesPiece(x, a){
+  const out = {};
+  ['tl', 'tr', 'br', 'bl'].forEach(k => {
+    const v = (a && a[k]) || [0, 0];
+    const dx = Math.round(Math.max(0, Number(v[0]) || 0));
+    const dy = Math.round(Math.max(0, Number(v[1]) || 0));
+    if (dx > 0 || dy > 0) out[k] = [dx, dy];
+  });
+  if (Object.keys(out).length) x.angles = out;
+  else delete x.angles;
+}
+
+function pieceALesAngles(x){
+  const a = anglesPiece(x);
+  return ['tl', 'tr', 'br', 'bl'].some(k => a[k][0] > 0 || a[k][1] > 0);
+}
+
+/* Distance maximale d'une coupe (un seul des deux offsets) pour laisser
+   MIN_BORD_PIECE entre les deux points de coupe du même côté. */
+function anglesMaxPiece(x, coin, axe){
+  const a = anglesPiece(x);
+  if (axe === 'dx'){
+    const autre = {tl: 'tr', tr: 'tl', br: 'bl', bl: 'br'}[coin];
+    return Math.max(0, x.w - a[autre][0] - MIN_BORD_PIECE);
   }
-  const pieces = p.pieces.map(x => {
+  const autre = {tl: 'bl', bl: 'tl', tr: 'br', br: 'tr'}[coin];
+  return Math.max(0, x.h - a[autre][1] - MIN_BORD_PIECE);
+}
+
+function angleCoinMaxPiece(x, coin){
+  return Math.min(anglesMaxPiece(x, coin, 'dx'), anglesMaxPiece(x, coin, 'dy'));
+}
+
+function largeurMinPiece(x){
+  const a = anglesPiece(x);
+  return Math.max(120, a.tl[0] + a.tr[0] + MIN_BORD_PIECE,
+                       a.bl[0] + a.br[0] + MIN_BORD_PIECE);
+}
+
+function hauteurMinPiece(x){
+  const a = anglesPiece(x);
+  return Math.max(100, a.tl[1] + a.bl[1] + MIN_BORD_PIECE,
+                       a.tr[1] + a.br[1] + MIN_BORD_PIECE);
+}
+
+/* Contour polygonal de la pièce (sens horaire), déduit du rectangle et des coins coupés. */
+function polygonePiece(x){
+  const a = anglesPiece(x);
+  const x0 = x.x, y0 = x.y, w = x.w, h = x.h;
+  const pts = [[x0 + a.tl[0], y0], [x0 + w - a.tr[0], y0]];
+  if (a.tr[0] > 0 || a.tr[1] > 0) pts.push([x0 + w, y0 + a.tr[1]]);
+  pts.push([x0 + w, y0 + h - a.br[1]]);
+  if (a.br[0] > 0 || a.br[1] > 0) pts.push([x0 + w - a.br[0], y0 + h]);
+  pts.push([x0 + a.bl[0], y0 + h]);
+  if (a.bl[0] > 0 || a.bl[1] > 0) pts.push([x0, y0 + h - a.bl[1]]);
+  if (a.tl[0] > 0 || a.tl[1] > 0) pts.push([x0, y0 + a.tl[1]]);
+  const out = [];
+  pts.forEach(p => {
+    const last = out[out.length - 1];
+    if (!last || Math.abs(last[0] - p[0]) > 0.01 || Math.abs(last[1] - p[1]) > 0.01) out.push(p);
+  });
+  if (out.length > 1){
+    const p0 = out[0], z = out[out.length - 1];
+    if (Math.abs(p0[0] - z[0]) < 0.01 && Math.abs(p0[1] - z[1]) < 0.01) out.pop();
+  }
+  return out;
+}
+
+function pointsPiece(x){
+  return polygonePiece(x)
+    .map(p => `${Math.round(p[0] * 100) / 100},${Math.round(p[1] * 100) / 100}`).join(' ');
+}
+
+/* Poignées de la pièce sélectionnée en modification : coins (créer un angle en
+   tirant vers l'intérieur), points de coupe (ajuster chaque côté de l'angle) et
+   poignées de bord (agrandir/rétrécir la pièce en tirant le côté). */
+function poigneesPlanHTML(x){
+  if (!MODE_PLAN || SELECTION !== x.cle) return '';
+  const a = anglesPiece(x);
+  let h = '';
+  const coins = {tl: [x.x, x.y], tr: [x.x + x.w, x.y],
+                 br: [x.x + x.w, x.y + x.h], bl: [x.x, x.y + x.h]};
+  ['tl', 'tr', 'br', 'bl'].forEach(k => {
+    if (a[k][0] > 0 || a[k][1] > 0) return;
+    const [cx, cy] = coins[k];
+    h += `<rect class="poignee-coin" data-coin="${k}" x="${cx - 9}" y="${cy - 9}" width="18" height="18" rx="4"><title>Glisser vers l'intérieur pour couper l'angle</title></rect>`;
+  });
+  ['tl', 'tr', 'br', 'bl'].forEach(k => {
+    const [dx, dy] = a[k];
+    if (!(dx > 0 || dy > 0)) return;
+    const px = (k === 'tl' || k === 'bl') ? x.x + dx : x.x + x.w - dx;
+    const pyh = (k === 'tl' || k === 'tr') ? x.y : x.y + x.h;
+    const py = (k === 'tl' || k === 'tr') ? x.y + dy : x.y + x.h - dy;
+    const pxv = (k === 'tl' || k === 'bl') ? x.x : x.x + x.w;
+    h += `<circle class="poignee-coupe axe-dx" data-coupe="${k}:dx" cx="${px}" cy="${pyh}" r="11"><title>Glisser pour ajuster la coupe</title></circle>`;
+    h += `<circle class="poignee-coupe axe-dy" data-coupe="${k}:dy" cx="${pxv}" cy="${py}" r="11"><title>Glisser pour ajuster la coupe</title></circle>`;
+  });
+  const bords = [
+    ['top', (2 * x.x + a.tl[0] + x.w - a.tr[0]) / 2, x.y, 'h', x.w - a.tl[0] - a.tr[0]],
+    ['right', x.x + x.w, (2 * x.y + a.tr[1] + x.h - a.br[1]) / 2, 'v', x.h - a.tr[1] - a.br[1]],
+    ['bottom', (2 * x.x + a.bl[0] + x.w - a.br[0]) / 2, x.y + x.h, 'h', x.w - a.bl[0] - a.br[0]],
+    ['left', x.x, (2 * x.y + a.tl[1] + x.h - a.bl[1]) / 2, 'v', x.h - a.tl[1] - a.bl[1]],
+  ];
+  bords.forEach(([cote, cx, cy, axe, long]) => {
+    if (!(long >= MIN_BORD_PIECE)) return;
+    const w = axe === 'h' ? 34 : 12, hh = axe === 'h' ? 12 : 34;
+    h += `<rect class="poignee-bord bord-${axe}" data-bord="${cote}" x="${(cx - w / 2).toFixed(1)}" y="${(cy - hh / 2).toFixed(1)}" width="${w}" height="${hh}" rx="6"><title>Glisser pour agrandir ou rétrécir la pièce</title></rect>`;
+  });
+  return h ? `<g class="poignees-piece">${h}</g>` : '';
+}
+
+function piecePlanHTML(x){
     const temp = (x.temp === null || x.temp === undefined || x.temp === '') ? '' : fr(x.temp, 1) + '°';
     const hum = (x.hum === null || x.hum === undefined || x.hum === '') ? '' : fr(x.hum, 0) + ' % humidité';
     const tp = x.textes_pos || {};
@@ -2925,19 +3149,35 @@ function planHTML(){
       : (allumees
           ? `${allumees} lumière${allumees > 1 ? 's' : ''} allumée${allumees > 1 ? 's' : ''}`
           : 'éteinte');
-    const poignee = MODE_PLAN
-      ? `<rect class="poignee" x="${x.x + x.w - 20}" y="${x.y + x.h - 20}" width="18" height="18" rx="4" data-poignee="1"></rect>`
-      : '';
+    const aUneForme = pieceALesAngles(x);
+    const forme = aUneForme
+      ? `<polygon class="piece${allumees ? ' lit' : ''}" points="${pointsPiece(x)}"></polygon>`
+      : `<rect class="piece${allumees ? ' lit' : ''}" x="${x.x}" y="${x.y}" width="${x.w}" height="${x.h}" rx="12"></rect>`;
     return `<g class="piece-g ${SELECTION === x.cle ? 'sel' : ''}" data-cle="${echapper(x.cle)}">
-      <rect class="piece${allumees ? ' lit' : ''}" x="${x.x}" y="${x.y}" width="${x.w}" height="${x.h}" rx="12"></rect>
+      ${forme}
       <text class="nom" data-texte="nom" x="${x.x + nomX}" y="${x.y + nomY}">${echapper(x.nom)}</text>
       ${temp ? `<text class="temp" data-texte="temp" x="${x.x + tempX}" y="${x.y + tempY}">${echapper(temp)}</text>` : ''}
       ${hum ? `<text class="hum" data-texte="hum" x="${x.x + humX}" y="${x.y + humY}">${echapper(hum)}</text>` : ''}
       ${note ? `<text class="note-lampes ${allumees ? 'on' : ''}" data-texte="note" x="${x.x + noteX}" y="${x.y + noteY}"
             text-anchor="middle">${echapper(note)}</text>` : ''}
-      ${lampes}${poignee}
+      ${lampes}${poigneesPlanHTML(x)}
     </g>`;
-  }).join('');
+}
+
+function planHTML(){
+  const p = planCourant();
+  const ep = p.texte || 1;
+  const etages = p.etages || [];
+  const selecteur = etages.length > 1
+    ? `<div class="plan-etages">${etages.map(e =>
+        `<button type="button" class="pastille-etage${e.id === p.actif ? ' on' : ''}"
+                 data-plan-etage="${echapper(e.id)}" title="${echapper(e.nom)}"
+                 aria-label="${echapper(e.nom)}">${iconeEtage(e.nom)}</button>`).join('')}</div>`
+    : '';
+  if (!p.pieces.length){
+    return `<div class="plan-wrap">${selecteur}<div class="vide">Aucune pièce sur cet étage. Ouvre Réglages → Cartes → Options · Plan.</div></div>`;
+  }
+  const pieces = p.pieces.map(x => piecePlanHTML(x)).join('');
   return `<div class="plan-wrap">${selecteur}<svg class="plan-svg ${MODE_PLAN ? 'edition' : ''}" viewBox="${viewBoxPlan()}"
             preserveAspectRatio="xMidYMid meet" style="--ep:${ep}">
     <defs>
@@ -3560,7 +3800,7 @@ function carteBilan(titre){
       <div class="valeur auto" data-piece="auto"><b id="vj-auto">-</b><span>kWh depuis le solaire</span></div>
       <div class="valeur inj" data-piece="injecte"><b id="vj-injecte">-</b><span id="lib-injecte">kWh injectés au réseau</span>
         <em class="rachat" id="vj-rachat" hidden></em></div>
-      <div class="valeur prev" data-piece="prevu"><b id="vj-prev">-</b><span>kWh prévus</span></div>
+      <div class="valeur prev" data-piece="prevu"><b id="vj-prev">-</b><span>kWh prévus aujourd'hui</span></div>
     </div>
     <div class="kpis">
       <div class="kpi" data-piece="cout"><b id="k-cout">-</b><span id="lib-cout">coût estimé de la journée</span></div>
@@ -4657,6 +4897,11 @@ function rendrePage(page){
   const el = document.getElementById('grille-' + page);
   if (!el || GESTE) return;
   const cartes = cartesDe(page);
+  const msgVide = page === 'cameras'
+    ? ((ETAT.cameras || []).length
+       ? 'Aucune caméra affichée : ajoute-les dans Réglages → Cartes → Ajouter une carte.'
+       : 'Aucune caméra détectée dans Home Assistant. Ajoute-la dans Home Assistant, Paramètres → Appareils et services → Ajouter une intégration : elle apparaîtra ici toute seule.')
+    : 'Page vide : ajoute des cartes dans Réglages.';
   el.innerHTML = cartes.map(c => {
     const contenu = contenuCarte(page, c.id);
     if (!contenu) return '';
@@ -4666,7 +4911,7 @@ function rendrePage(page){
               <div class="poignee-g" data-poignee-g="1"></div>
               <button class="suppr-g" data-suppr-g="1" title="Retirer">×</button>
             </div>`;
-  }).join('') || '<div class="vide-page">Page vide : ajoute des cartes dans Réglages.</div>';
+  }).join('') || `<div class="vide-page">${echapper(msgVide)}</div>`;
 
   el.classList.toggle('edition', MODE_GRILLE && page === PAGE_ACTIVE);
   if (MODE_GRILLE && page === PAGE_ACTIVE && SELECTION_CARTE){
@@ -4740,14 +4985,14 @@ function cartesPossibles(page){
   };
   const TAILLES = {vehicule: [9, 6], piles: [7, 10]};
   (ETAT.disponibles || [])
-    .filter(c => c.statut !== 'non')
+    .filter(c => c.statut !== 'non' && c.id !== 'cameras')
     .forEach(c => {
       const t = TAILLES[c.id] || [7, 5];
       ajouter(c.id, c.titre || c.id, t[0], t[1]);
     });
   Object.values(CATALOGUE_PAGES).flat()
     .forEach(c => ajouter(c.id, c.nom, c.w, c.h));
-  (ETAT.cameras || []).forEach(c => ajouter('cam:' + c.id, c.nom, 6, 7));
+  (ETAT.cameras || []).forEach(c => ajouter('cam:' + c.id, c.nom, 4, 5));
   return out;
 }
 
@@ -4857,7 +5102,64 @@ function rendreCartesListe(){
   }).join('') || '<div class="sous">Aucune carte sur cette page.</div>';
   box.innerHTML += '<button class="page-ligne ajout" data-carte-plus title="Ajouter une carte">＋ Ajouter une carte</button>';
   filtrerOptionsCartes();
+  rendreCamerasReglages();
 }
+
+/* Liste des caméras de Home Assistant sur la page Caméras : une case par caméra,
+   cochée quand sa carte est sur la page. Elle ajoute ou retire la carte et tient
+   à jour cameras_ignorees (une caméra décochée n'est plus rajoutée d'office). */
+function pageCamerasActive(){
+  if (!PAGE_ACTIVE) return false;
+  return PAGE_ACTIVE === 'cameras' || /^cam[eé]ras?$/i.test(String(nomPage(PAGE_ACTIVE) || '').trim());
+}
+
+function rendreCamerasReglages(){
+  const box = document.getElementById('cameras-liste');
+  const bloc = document.getElementById('cameras-reglages');
+  if (!box || !bloc || !BROUILLON) return;
+  const actif = pageCamerasActive();
+  bloc.hidden = !actif;
+  if (!actif) return;
+  const cartes = cartesBrouillon(PAGE_ACTIVE) || [];
+  const cams = ETAT.cameras || [];
+  box.innerHTML = cams.length ? cams.map(c => {
+    const coche = cartes.some(x => typeDe(x.id) === 'cam:' + c.id);
+    return `<label class="pile-choix">
+      <input type="checkbox" data-cam-carte="${echapper(c.id)}"${coche ? ' checked' : ''}>
+      <span class="nom">${echapper(c.nom || c.id)}</span>
+    </label>`;
+  }).join('') : '<div class="sous">Aucune caméra détectée dans Home Assistant. Ajoute-la dans Home Assistant, Paramètres → Appareils et services → Ajouter une intégration.</div>';
+}
+
+document.addEventListener('change', e => {
+  const cb = e.target.closest('[data-cam-carte]');
+  if (!cb || !BROUILLON) return;
+  const eid = cb.dataset.camCarte;
+  const id = 'cam:' + eid;
+  let cartes = cartesBrouillon(PAGE_ACTIVE) || [];
+  if (cb.checked){
+    if (!cartes.some(x => typeDe(x.id) === id)){
+      const spot = premierLibre(cartes, 4, 5);
+      if (!spot){
+        cb.checked = false;
+        $('#retour').textContent = 'Plus de place - réduis ou retire une carte';
+        return;
+      }
+      cartes = cartes.concat([{id, x: spot.x, y: spot.y, w: 4, h: 5}]);
+      BROUILLON.pages[PAGE_ACTIVE] = cartes;
+    }
+    BROUILLON.cameras_ignorees = (BROUILLON.cameras_ignorees || []).filter(x => x !== eid);
+  } else {
+    BROUILLON.pages[PAGE_ACTIVE] = cartes.filter(x => typeDe(x.id) !== id);
+    BROUILLON.cameras_ignorees = BROUILLON.cameras_ignorees || [];
+    if (!BROUILLON.cameras_ignorees.includes(eid)) BROUILLON.cameras_ignorees.push(eid);
+  }
+  appliquerBrouillon();
+  rendrePage(PAGE_ACTIVE);
+  rendrePalette();
+  rendreCartesListe();
+  $('#retour').textContent = 'caméras modifiées - Enregistrer pour appliquer';
+});
 
 function rendrePagesListe(){
   const box = document.getElementById('pages-liste');
@@ -4953,7 +5255,7 @@ function ajouterPage(nom){
   if (!BROUILLON) return;
   nom = (nom || '').trim();
   if (!nom){
-    $('#retour').textContent = 'Donne un nom au dashboard';
+    $('#retour').textContent = 'Donne un nom à la page';
     return;
   }
   BROUILLON.pages = BROUILLON.pages || {};
@@ -4972,7 +5274,7 @@ function ajouterPage(nom){
   rendreReglages();
   const inp = document.querySelector(`[data-page-nom="${CSS.escape(id)}"]`);
   if (inp){ inp.focus(); inp.select(); }
-  $('#retour').textContent = 'dashboard ajouté - Enregistrer pour appliquer';
+  $('#retour').textContent = 'page ajoutée - Enregistrer pour appliquer';
 }
 
 /* L'abonnement du fournisseur se saisit à l'année ; la ligne sous le champ
@@ -5041,76 +5343,197 @@ function ordreCalendrier(opts, cleOrdre, cals, ecole, tempo){
   return [...new Set(ordre)].filter(x => permis.has(x));
 }
 
-function rendreCalendriers(){
-  const box = document.getElementById('calendriers');
-  if (!box) return;
-  const dispo = ETAT.calendriers || [];
-  const opts = (((BROUILLON || {}).cartes || {}).agenda || {}).options || {};
-  const calsPage = Array.isArray(opts.calendriers_calendrier)
-    ? opts.calendriers_calendrier : (opts.calendriers || []);
-  const ordreProg = ordreCalendrier(opts, 'ordre_programme', opts.calendriers || [],
-    !!opts.ecole_programme, !!opts.tempo_programme);
-  const ordrePage = ordreCalendrier(opts, 'ordre_calendrier', calsPage,
-    !!opts.ecole_calendrier, !!opts.tempo_calendrier);
-  const choisisProg = new Set(opts.calendriers || []);
-  const choisisPage = new Set(calsPage);
-  const entete = dispo.length
-    ? '<div class="cal-entete"><span></span><span>Calendrier</span><span>Agenda</span></div>'
-    : '';
-  box.innerHTML = entete + dispo.map(c => {
-    const id = echapper(c.id), nom = echapper(c.nom);
-    const nPage = ordrePage.indexOf(c.id) + 1;
-    const nProg = ordreProg.indexOf(c.id) + 1;
-    return `<div class="cal-deux">
-      <span class="cal-nom" title="${nom}">${nom}</span>
-      <label title="Afficher dans le calendrier"><input type="checkbox" data-cal-page="${id}"
-        aria-label="Calendrier : ${nom}"${choisisPage.has(c.id) ? ' checked' : ''}>${nPage ? `<span class="cal-ordre">${nPage}</span>` : ''}</label>
-      <label title="Afficher dans Agenda"><input type="checkbox" data-cal="${id}"
-        aria-label="Agenda : ${nom}"${choisisProg.has(c.id) ? ' checked' : ''}>${nProg ? `<span class="cal-ordre">${nProg}</span>` : ''}</label>
-    </div>`;
-  }).join('');
-  // deux éléments d'affichage en plus des calendriers : les horaires d'école et
-  // l'indicateur de couleur Tempo, chacun pour « Calendrier » et « Agenda »
-  if (dispo.length){
-    const nEcolePage = ordrePage.indexOf('ecole') + 1;
-    const nEcoleProg = ordreProg.indexOf('ecole') + 1;
-    const nTempoPage = ordrePage.indexOf('tempo') + 1;
-    const nTempoProg = ordreProg.indexOf('tempo') + 1;
-    box.innerHTML += `<div class="cal-deux cal-extra">
-        <span class="cal-nom">Horaires écoles</span>
-        <label title="Afficher dans le calendrier"><input type="checkbox" data-extra="ecole_calendrier">${nEcolePage ? `<span class="cal-ordre">${nEcolePage}</span>` : ''}</label>
-        <label title="Afficher dans Agenda"><input type="checkbox" data-extra="ecole_programme">${nEcoleProg ? `<span class="cal-ordre">${nEcoleProg}</span>` : ''}</label>
-      </div>
-      <div class="cal-deux cal-extra">
-        <span class="cal-nom">Indicateur couleur tempo</span>
-        <label title="Afficher dans le calendrier"><input type="checkbox" data-extra="tempo_calendrier">${nTempoPage ? `<span class="cal-ordre">${nTempoPage}</span>` : ''}</label>
-        <label title="Afficher dans Agenda"><input type="checkbox" data-extra="tempo_programme">${nTempoProg ? `<span class="cal-ordre">${nTempoProg}</span>` : ''}</label>
-      </div>`;
-    box.querySelectorAll('[data-extra]').forEach(x => { x.checked = !!opts[x.dataset.extra]; });
-  }
-  const vide = document.getElementById('calendriers-vide');
-  if (vide) vide.style.display = dispo.length ? 'none' : '';
+/* Deux listes séparées : la carte Agenda (programme) et la carte Calendrier
+   (semaine) choisissent chacune leurs agendas, dans leur propre panneau. */
+const CAL_COL = {
+  programme: {cals: 'calendriers', ordre: 'ordre_programme', ecole: 'ecole_programme',
+    tempo: 'tempo_programme', choix: 'cal-agenda-choix', dispo: 'cal-agenda-dispo',
+    vide: 'calendriers-vide'},
+  calendrier: {cals: 'calendriers_calendrier', ordre: 'ordre_calendrier',
+    ecole: 'ecole_calendrier', tempo: 'tempo_calendrier', choix: 'cal-page-choix',
+    dispo: 'cal-page-dispo', vide: 'calendriers-page-vide'},
+};
+
+function optionsAgendaBrouillon(){
+  if (!BROUILLON) return {};
+  BROUILLON.cartes = BROUILLON.cartes || {};
+  const c = BROUILLON.cartes.agenda = BROUILLON.cartes.agenda || {actif: true, options: {}};
+  c.options = (c.options && typeof c.options === 'object') ? c.options : {};
+  return c.options;
 }
 
+function baseCalsAgenda(opts, ctx){
+  if (ctx === 'calendrier' && !Array.isArray(opts.calendriers_calendrier)){
+    return Array.isArray(opts.calendriers) ? opts.calendriers.filter(x => typeof x === 'string') : [];
+  }
+  const l = opts[CAL_COL[ctx].cals];
+  return Array.isArray(l) ? l.filter(x => typeof x === 'string') : [];
+}
+
+/* Couleurs par défaut : accent du thème, texte pour le calendrier principal
+   (les horaires de travail). Renvoie de l'hexadécimal pour input[type=color]. */
+function hexCss(nom, defaut){
+  try {
+    const v = getComputedStyle(document.documentElement).getPropertyValue(nom).trim();
+    if (/^#[0-9a-f]{6}$/i.test(v)) return v;
+    if (/^#[0-9a-f]{3}$/i.test(v)) return '#' + v.slice(1).split('').map(c => c + c).join('');
+    const m = v.match(/rgba?\(\s*(\d+)[,\s]+(\d+)[,\s]+(\d+)/i);
+    if (m) return '#' + [1, 2, 3].map(i => Number(m[i]).toString(16).padStart(2, '0')).join('');
+  } catch (_) {}
+  return defaut;
+}
+
+function calendrierPrincipal(){
+  return String((((ETAT.profil || {}).agenda) || {}).calendrier_principal || '');
+}
+
+function nomAgendaPerso(id){
+  const n = ((optionsEffectives('agenda') || {}).calendriers_noms || {})[id];
+  return (typeof n === 'string' && n.trim()) ? n.trim() : '';
+}
+
+function nomAgendaMasque(id){
+  const l = ((optionsEffectives('agenda') || {}).calendriers_noms_caches || []);
+  return Array.isArray(l) && l.includes(id);
+}
+
+function nomAgenda(id, defaut){
+  return nomAgendaPerso(id) || defaut || id;
+}
+
+function couleurAgenda(id){
+  const c = ((optionsEffectives('agenda') || {}).calendriers_couleurs || {})[id];
+  return (typeof c === 'string' && /^#[0-9a-f]{6}$/i.test(c)) ? c : '';
+}
+
+function couleurAgendaDefaut(id){
+  return id === calendrierPrincipal() ? hexCss('--texte', '#ECEDEE') : hexCss('--accent', '#5FD6C1');
+}
+
+function rendreCalendriers(){
+  if (!BROUILLON) return;
+  const opts = optionsAgendaBrouillon();
+  const dispo = ETAT.calendriers || [];
+  const parId = new Map(dispo.map(c => [c.id, c]));
+  ['programme', 'calendrier'].forEach(ctx => {
+    const C = CAL_COL[ctx];
+    const box = document.getElementById(C.choix);
+    const boxDispo = document.getElementById(C.dispo);
+    if (!box || !boxDispo) return;
+    const cals = baseCalsAgenda(opts, ctx);
+    const brut = ordreCalendrier(opts, C.ordre, cals, !!opts[C.ecole], !!opts[C.tempo]);
+    const ordre = brut.filter(id => id === 'ecole' || id === 'tempo' || parId.has(id));
+    const total = ordre.length;
+    box.innerHTML = ordre.length ? ordre.map((id, rang) => {
+      const premier = rang === 0, dernier = rang === total - 1;
+      if (id === 'ecole' || id === 'tempo'){
+        const nom = id === 'ecole' ? 'Horaires écoles' : 'Indicateur couleur tempo';
+        return `<div class="pile-choix suit cal-extra" data-cal-ligne="${ctx}:${id}">
+          <input type="checkbox" data-cal-choix="${ctx}:${id}" checked aria-label="${nom}">
+          <span class="b-couleur-vide"></span>
+          <span class="nom">${nom}</span>
+          <span class="b-renommer-vide"></span>
+          <span class="b-renommer-vide"></span>
+          <button type="button" data-cal-monter="${ctx}:${id}" title="Monter dans la liste" aria-label="Monter ${nom}"${premier ? ' disabled' : ''}>↑</button>
+          <button type="button" data-cal-descendre="${ctx}:${id}" title="Descendre dans la liste" aria-label="Descendre ${nom}"${dernier ? ' disabled' : ''}>↓</button>
+        </div>`;
+      }
+      const cal = parId.get(id);
+      if (!cal) return '';
+      const nom = echapper(nomAgenda(id, cal.nom));
+      const couleur = echapper(couleurAgenda(id) || couleurAgendaDefaut(id));
+      const masque = nomAgendaMasque(id);
+      return `<div class="pile-choix suit" data-cal-ligne="${ctx}:${echapper(id)}">
+        <input type="checkbox" data-cal-choix="${ctx}:${echapper(id)}" checked aria-label="Afficher ${nom}">
+        <input type="color" data-cal-couleur="${echapper(id)}" value="${couleur}" title="Couleur de l'agenda" aria-label="Couleur de ${nom}">
+        <input type="text" class="b-nom-champ" data-cal-nom-champ="${echapper(id)}" value="${nom}" maxlength="24" readonly spellcheck="false" placeholder="Nom affiché" aria-label="Nom affiché pour ${nom}">
+        <button type="button" class="bascule${masque ? ' off' : ''}" data-cal-nom-affiche="${echapper(id)}" title="${masque ? 'Nom masqué' : 'Nom affiché'}" aria-label="${masque ? 'Afficher' : 'Masquer'} le nom de l'agenda ${nom}" aria-pressed="${masque ? 'false' : 'true'}">N</button>
+        <button type="button" data-cal-renommer="${echapper(id)}" title="Renommer" aria-label="Renommer ${nom}">✎</button>
+        <button type="button" data-cal-monter="${ctx}:${echapper(id)}" title="Monter dans la liste" aria-label="Monter ${nom}"${premier ? ' disabled' : ''}>↑</button>
+        <button type="button" data-cal-descendre="${ctx}:${echapper(id)}" title="Descendre dans la liste" aria-label="Descendre ${nom}"${dernier ? ' disabled' : ''}>↓</button>
+      </div>`;
+    }).join('') : '<div class="sous">Aucun agenda affiché.</div>';
+
+    let restants = dispo.filter(c => !ordre.includes(c.id))
+      .map(c => ({id: c.id, nom: nomAgenda(c.id, c.nom)}));
+    if (dispo.length){
+      if (!opts[C.ecole]) restants.push({id: 'ecole', nom: 'Horaires écoles'});
+      if (!opts[C.tempo]) restants.push({id: 'tempo', nom: 'Indicateur couleur tempo'});
+    }
+    boxDispo.innerHTML = restants.length ? restants.map(r =>
+      `<label class="pile-choix" data-cal-ligne="${ctx}:${echapper(r.id)}">
+        <input type="checkbox" data-cal-choix="${ctx}:${echapper(r.id)}">
+        <span class="nom">${echapper(r.nom)}</span>
+      </label>`).join('') : '<div class="sous">Tout est affiché.</div>';
+
+    const vide = document.getElementById(C.vide);
+    if (vide) vide.style.display = dispo.length ? 'none' : '';
+  });
+}
+
+/* Coche ou décoche un agenda (ou l'extra école/tempo) dans le panneau du contexte. */
+function choisirCalendrier(ctx, id, coche){
+  const C = CAL_COL[ctx];
+  if (!C) return;
+  const o = optionsAgendaBrouillon();
+  if (id === 'ecole' || id === 'tempo'){
+    o[C[id]] = !!coche;
+  } else {
+    const l = baseCalsAgenda(o, ctx);
+    if (coche){ if (!l.includes(id)) l.push(id); }
+    else { const k = l.indexOf(id); if (k >= 0) l.splice(k, 1); }
+    o[C.cals] = l;
+  }
+  o[C.ordre] = ordreCalendrier(o, C.ordre, baseCalsAgenda(o, ctx),
+    !!o[C.ecole], !!o[C.tempo]);
+}
+
+function deplacerCalendrier(ctx, id, pas){
+  const C = CAL_COL[ctx];
+  if (!C) return false;
+  const o = optionsAgendaBrouillon();
+  const ordre = ordreCalendrier(o, C.ordre, baseCalsAgenda(o, ctx), !!o[C.ecole], !!o[C.tempo]);
+  const i = ordre.indexOf(id), j = i + pas;
+  if (i < 0 || j < 0 || j >= ordre.length) return false;
+  [ordre[i], ordre[j]] = [ordre[j], ordre[i]];
+  o[C.ordre] = ordre;
+  return true;
+}
+
+function cleCal(x){
+  const i = String(x || '').indexOf(':');
+  return i < 0 ? ['', ''] : [x.slice(0, i), x.slice(i + 1)];
+}
+
+const BOX_ENFANTS = ['enfants', 'enfants-page'];
+
 function rendreEnfants(){
-  const box = document.getElementById('enfants');
-  if (!box || !BROUILLON) return;
+  if (!BROUILLON) return;
   const cals = ETAT.calendriers || [];
   const entrees = Object.entries(BROUILLON.enfants || {});
-  box.innerHTML = entrees.map(([nom, eid], i) => `
+  const couleurs = optionsEffectives('agenda').enfants_couleurs || {};
+  const html = entrees.map(([nom, eid], i) => `
     <div class="page-ligne" data-enfant="${i}">
       <input type="text" data-enfant-nom value="${echapper(nom)}" maxlength="24" placeholder="Prénom">
       <input type="color" data-enfant-couleur title="Couleur du prénom"
-             value="${echapper((optionsEffectives('agenda').enfants_couleurs || {})[nom] || '#5FD6C1')}">
+             value="${echapper(couleurs[nom] || '#5FD6C1')}">
       <select data-enfant-cal>
         <option value="">- calendrier -</option>
         ${cals.map(c => `<option value="${echapper(c.id)}"${c.id === eid ? ' selected' : ''}>${echapper(c.nom)}</option>`).join('')}
       </select>
       <button data-enfant-suppr title="Retirer">×</button>
     </div>`).join('') + '<button class="page-ligne ajout" data-enfant-plus title="Ajouter un enfant">＋ Ajouter un enfant</button>';
+  BOX_ENFANTS.forEach(id => {
+    const box = document.getElementById(id);
+    if (box) box.innerHTML = html;
+  });
 }
 
-function ajouterEnfant(){
+function boxEnfantsDe(el){
+  return (el && el.closest && el.closest('#enfants, #enfants-page')) || document.getElementById('enfants');
+}
+
+function ajouterEnfant(box){
   if (!BROUILLON) return;
   BROUILLON.enfants = BROUILLON.enfants || {};
   let n = 1;
@@ -5120,24 +5543,24 @@ function ajouterEnfant(){
   BROUILLON.enfants[`Enfant ${n}`] = premier ? premier.id : '';
   rendreEnfants();
   $('#retour').textContent = 'école - Enregistrer pour appliquer';
-  const lignes = document.querySelectorAll('#enfants [data-enfant]');
+  const lignes = (box || document.getElementById('enfants') || document).querySelectorAll('[data-enfant]');
   lignes[lignes.length - 1]?.querySelector('[data-enfant-nom]')?.focus();
 }
 
-document.getElementById('enfants').addEventListener('change', e => {
-  if (!BROUILLON) return;
+document.addEventListener('change', e => {
+  if (!BROUILLON || !e.target || !e.target.closest) return;
   const ligne = e.target.closest('[data-enfant]');
   if (!ligne) return;
   const i = Number(ligne.dataset.enfant);
   const entrees = Object.entries(BROUILLON.enfants || {});
   if (!entrees[i]) return;
   const ancienNom = entrees[i][0];
-  const carte = BROUILLON.cartes.agenda = BROUILLON.cartes.agenda || {actif: true, options: {}};
-  const opts = carte.options = carte.options || {};
+  const opts = optionsAgendaBrouillon();
   opts.enfants_couleurs = opts.enfants_couleurs || {};
   if (e.target.matches('[data-enfant-couleur]')){
     opts.enfants_couleurs[ancienNom] = e.target.value;
     $('#retour').textContent = 'couleur du prénom - Enregistrer pour appliquer';
+    rendrePage(PAGE_ACTIVE);
     return;
   }
   const nom = (ligne.querySelector('[data-enfant-nom]').value || '').trim() || ancienNom;
@@ -5155,10 +5578,10 @@ document.getElementById('enfants').addEventListener('change', e => {
   $('#retour').textContent = 'école - Enregistrer pour appliquer';
 });
 
-document.getElementById('enfants').addEventListener('click', async e => {
-  const plus = e.target.closest('[data-enfant-plus]');
-  if (plus){ ajouterEnfant(); return; }
-  const b = e.target.closest('[data-enfant-suppr]');
+document.addEventListener('click', async e => {
+  const plus = e.target.closest && e.target.closest('[data-enfant-plus]');
+  if (plus){ ajouterEnfant(boxEnfantsDe(plus)); return; }
+  const b = e.target.closest && e.target.closest('[data-enfant-suppr]');
   if (!b || !BROUILLON) return;
   const i = Number(b.closest('[data-enfant]').dataset.enfant);
   const nom = (Object.entries(BROUILLON.enfants || {})[i] || [])[0] || 'cet enfant';
@@ -5171,6 +5594,105 @@ document.getElementById('enfants').addEventListener('click', async e => {
   BROUILLON.enfants = nouveau;
   rendreEnfants();
   $('#retour').textContent = 'école - Enregistrer pour appliquer';
+});
+
+/* ---- cartes Agenda et Calendrier : cases, noms, couleurs, ordre ---- */
+document.addEventListener('change', e => {
+  if (!BROUILLON || !e.target || !e.target.dataset) return;
+  const cb = e.target.closest('[data-cal-choix]');
+  if (cb){
+    const [ctx, id] = cleCal(cb.dataset.calChoix);
+    choisirCalendrier(ctx, id, cb.checked);
+    rendreCalendriers();
+    $('#retour').textContent = 'agendas - Enregistrer pour appliquer';
+    return;
+  }
+  const col = e.target.closest('[data-cal-couleur]');
+  if (col){
+    const id = col.dataset.calCouleur;
+    const o = optionsAgendaBrouillon();
+    o.calendriers_couleurs = o.calendriers_couleurs || {};
+    if (!col.value || col.value.toLowerCase() === couleurAgendaDefaut(id).toLowerCase()){
+      delete o.calendriers_couleurs[id];
+    } else {
+      o.calendriers_couleurs[id] = col.value;
+    }
+    $('#retour').textContent = 'couleur agenda - Enregistrer pour appliquer';
+    rendrePage(PAGE_ACTIVE);
+  }
+});
+
+document.addEventListener('input', e => {
+  const inp = e.target && e.target.closest && e.target.closest('[data-cal-nom-champ]');
+  if (!inp || !BROUILLON) return;
+  const id = inp.dataset.calNomChamp;
+  const cal = (ETAT.calendriers || []).find(c => c.id === id);
+  const o = optionsAgendaBrouillon();
+  o.calendriers_noms = o.calendriers_noms || {};
+  const v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 24);
+  const defaut = cal ? cal.nom : id;
+  if (!v || v === defaut) delete o.calendriers_noms[id];
+  else o.calendriers_noms[id] = v;
+  document.querySelectorAll('[data-cal-nom-champ]').forEach(x => {
+    if (x !== inp && x.dataset.calNomChamp === id) x.value = inp.value;
+  });
+  $('#retour').textContent = 'nom agenda - Enregistrer pour appliquer';
+  rendrePage(PAGE_ACTIVE);
+});
+
+document.addEventListener('focusout', e => {
+  const inp = e.target && e.target.closest && e.target.closest('[data-cal-nom-champ]');
+  if (!inp || !BROUILLON) return;
+  inp.readOnly = true;
+  const id = inp.dataset.calNomChamp;
+  const cal = (ETAT.calendriers || []).find(c => c.id === id);
+  const o = optionsAgendaBrouillon();
+  const v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 24);
+  const nom = v || (cal ? cal.nom : id);
+  const noms = o.calendriers_noms = o.calendriers_noms || {};
+  if (v && v !== (cal ? cal.nom : id)) noms[id] = v; else delete noms[id];
+  document.querySelectorAll('[data-cal-nom-champ]').forEach(x => {
+    if (x.dataset.calNomChamp === id) x.value = nom;
+  });
+  rendreCalendriers();
+});
+
+document.addEventListener('click', e => {
+  if (!BROUILLON || !e.target || !e.target.closest) return;
+  const basc = e.target.closest('[data-cal-nom-affiche]');
+  if (basc){
+    const id = basc.dataset.calNomAffiche;
+    const o = optionsAgendaBrouillon();
+    const l = Array.isArray(o.calendriers_noms_caches) ? o.calendriers_noms_caches.slice() : [];
+    const i = l.indexOf(id);
+    if (i >= 0) l.splice(i, 1); else l.push(id);
+    o.calendriers_noms_caches = l;
+    rendreCalendriers();
+    rendrePage(PAGE_ACTIVE);
+    $('#retour').textContent = 'nom des agendas - Enregistrer pour appliquer';
+    return;
+  }
+  const ren = e.target.closest('[data-cal-renommer]');
+  if (ren){
+    const champs = [...document.querySelectorAll('[data-cal-nom-champ]')]
+      .filter(x => x.dataset.calNomChamp === ren.dataset.calRenommer);
+    const inp = champs.find(x => x.offsetParent !== null) || champs[0];
+    if (!inp) return;
+    inp.readOnly = false;
+    inp.focus();
+    inp.select();
+    return;
+  }
+  const fleche = e.target.closest('[data-cal-monter], [data-cal-descendre]');
+  if (fleche){
+    if (fleche.disabled) return;
+    const monte = fleche.dataset.calMonter !== undefined;
+    const [ctx, id] = cleCal(monte ? fleche.dataset.calMonter : fleche.dataset.calDescendre);
+    if (deplacerCalendrier(ctx, id, monte ? -1 : 1)){
+      rendreCalendriers();
+      $('#retour').textContent = 'ordre des agendas - Enregistrer pour appliquer';
+    }
+  }
 });
 
 function premierLibre(cartes, w, h){
@@ -5199,6 +5721,10 @@ function ajouterCarte(id){
     return;
   }
   BROUILLON.pages[page] = cartes.concat([{id: uid, x: spot.x, y: spot.y, w: info.w, h: info.h}]);
+  if (typeDe(uid).startsWith('cam:')){
+    const eid = typeDe(uid).slice(4);
+    BROUILLON.cameras_ignorees = (BROUILLON.cameras_ignorees || []).filter(x => x !== eid);
+  }
   appliquerBrouillon();
   rendrePage(PAGE_ACTIVE);
   rendrePalette();
@@ -5214,13 +5740,18 @@ async function retirerCarte(id){
   const ok = await demander(`Retirer la carte « ${nom} » de cette page ?`);
   if (!ok) return;
   BROUILLON.pages[page] = cartesBrouillon(page).filter(c => c.id !== id);
+  if (type.startsWith('cam:')){
+    const eid = type.slice(4);
+    BROUILLON.cameras_ignorees = BROUILLON.cameras_ignorees || [];
+    if (!BROUILLON.cameras_ignorees.includes(eid)) BROUILLON.cameras_ignorees.push(eid);
+  }
   appliquerBrouillon();
   rendrePage(PAGE_ACTIVE);
   rendrePalette();
   rendreCartesListe();
 }
 
-const NOMS_PAGES_DEFAUT = {dashboard:'Dashboard', energie:'Énergie', agenda:'Agenda', cameras:'Caméras', bourse:'Bourse'};
+const NOMS_PAGES_DEFAUT = {dashboard:'Dashboard', energie:'Énergie', agenda:'Agenda', cameras:'Caméras', bourse:'Finance'};
 
 function nomPage(page){
   const tiroirOuvert = document.getElementById('tiroir')?.classList.contains('on');
@@ -5791,6 +6322,21 @@ function meilleurAimant(bords, cibles){
   return best;
 }
 
+function rafraichirPiecePlan(svg, piece){
+  const g = svg.querySelector('.piece-g[data-cle="' + CSS.escape(piece.cle) + '"]');
+  if (!g) return null;
+  try {
+    const NS = 'http://www.w3.org/2000/svg';
+    const doc = new DOMParser().parseFromString(
+      '<svg xmlns="' + NS + '">' + piecePlanHTML(piece) + '</svg>', 'image/svg+xml');
+    const ng = doc.documentElement && doc.documentElement.firstElementChild;
+    if (!ng || doc.querySelector('parsererror')) return g;
+    const copie = document.importNode(ng, true);
+    g.replaceWith(copie);
+    return copie;
+  } catch (_) { return g; }
+}
+
 function brancherEditeur(svg){
   let drag = null;
   // deux lignes d'aide, affichées quand un bord s'aligne sur un autre
@@ -5810,16 +6356,25 @@ function brancherEditeur(svg){
     }
   };
   svg.addEventListener('pointerdown', e => {
-    const g = e.target.closest('[data-cle]');
+    // un appui sur une poignée de la pièce sélectionnée reste sur cette pièce
+    const hote = e.target.closest('[data-coin], [data-coupe], [data-bord]');
+    const g = hote ? hote.closest('[data-cle]') : e.target.closest('[data-cle]');
     if (!g) return;
     guide(gv, 'v', null); guide(gh, 'h', null);
     const piece = piecesBrouillon().find(x => x.cle === g.dataset.cle);
     if (!piece) return;
-    SELECTION = piece.cle;
+    if (SELECTION !== piece.cle){
+      SELECTION = piece.cle;
+      svg.querySelectorAll('.piece-g.sel').forEach(x => x.classList.remove('sel'));
+      g.classList.add('sel');
+    }
     rendrePlanEntites();
     const p = pointSVG(svg, e);
     const cercle = e.target.closest('circle[data-entite]:not(.lamp-hit)');
     const texte = e.target.closest('text[data-texte]');
+    const coinEl = e.target.closest('[data-coin]');
+    const coupeEl = e.target.closest('[data-coupe]');
+    const bordEl = e.target.closest('[data-bord]');
     if (cercle){
       // une pastille de lumière se déplace dans sa pièce
       const cercles = [...g.querySelectorAll('circle[data-entite]:not(.lamp-hit)')];
@@ -5835,11 +6390,17 @@ function brancherEditeur(svg){
         x0: p.x, y0: p.y,
         tx0: +texte.getAttribute('x'), ty0: +texte.getAttribute('y'),
       };
+    } else if (coinEl){
+      drag = {mode: 'coin', coin: coinEl.dataset.coin, piece, g,
+              px: piece.x, py: piece.y, w0: piece.w, h0: piece.h, x0: p.x, y0: p.y};
+    } else if (coupeEl){
+      const [coin, axe] = coupeEl.dataset.coupe.split(':');
+      drag = {mode: 'coupe', coin, axe, piece, g, x0: p.x, y0: p.y};
+    } else if (bordEl){
+      drag = {mode: 'bord', bord: bordEl.dataset.bord, piece, g,
+              px: piece.x, py: piece.y, w0: piece.w, h0: piece.h, x0: p.x, y0: p.y};
     } else {
-      drag = {
-        piece, g, resize: e.target.dataset.poignee === '1',
-        x0: p.x, y0: p.y, px: piece.x, py: piece.y, w0: piece.w, h0: piece.h,
-      };
+      drag = {mode: 'move', piece, g, px: piece.x, py: piece.y, x0: p.x, y0: p.y};
     }
     GESTE = true;
     g.classList.add('sel');
@@ -5850,6 +6411,7 @@ function brancherEditeur(svg){
     if (!drag) return;
     const p = pointSVG(svg, e);
     const grille = BROUILLON.plan.grille || 10;
+    const arrondi = v => Math.round(v / grille) * grille;
     const dx = p.x - drag.x0, dy = p.y - drag.y0;
     if (drag.lampe){
       const marge = 14;
@@ -5876,35 +6438,88 @@ function brancherEditeur(svg){
       drag.nx = nx; drag.ny = ny;
       return;
     }
-    if (drag.resize){
-      let w = Math.max(120, Math.min(1600 - drag.px, Math.round((drag.w0 + dx) / grille) * grille));
-      let h = Math.max(100, Math.min(900 - drag.py, Math.round((drag.h0 + dy) / grille) * grille));
+    if (drag.mode === 'move'){
+      let nx = Math.max(0, Math.min(1600 - drag.piece.w, arrondi(drag.px + dx)));
+      let ny = Math.max(0, Math.min(900 - drag.piece.h, arrondi(drag.py + dy)));
       let gx = null, gy = null;
       if (AIMANT && !e.altKey){
-        const ax = meilleurAimant([drag.px + w], ciblesX(drag.piece.cle));
-        if (ax && drag.px + w + ax.d >= 120){ w += ax.d; gx = ax.c; }
-        const ay = meilleurAimant([drag.py + h], ciblesY(drag.piece.cle));
-        if (ay && drag.py + h + ay.d >= 100){ h += ay.d; gy = ay.c; }
-      }
-      guide(gv, 'v', gx); guide(gh, 'h', gy);
-      drag.g.querySelector('.piece').setAttribute('width', w);
-      drag.g.querySelector('.piece').setAttribute('height', h);
-      const po = drag.g.querySelector('.poignee');
-      if (po){ po.setAttribute('x', drag.px + w - 20); po.setAttribute('y', drag.py + h - 20); }
-    } else {
-      let nx = Math.max(0, Math.min(1600 - drag.piece.w, Math.round((drag.px + dx) / grille) * grille));
-      let ny = Math.max(0, Math.min(900 - drag.piece.h, Math.round((drag.py + dy) / grille) * grille));
-      let gx = null, gy = null;
-      if (AIMANT && !e.altKey){
-        // les bords de la pièce s'aimantent à ceux des autres (Alt pour désactiver)
         const ax = meilleurAimant([nx, nx + drag.piece.w], ciblesX(drag.piece.cle));
         if (ax){ nx = Math.max(0, Math.min(1600 - drag.piece.w, nx + ax.d)); gx = ax.c; }
         const ay = meilleurAimant([ny, ny + drag.piece.h], ciblesY(drag.piece.cle));
         if (ay){ ny = Math.max(0, Math.min(900 - drag.piece.h, ny + ay.d)); gy = ay.c; }
       }
       guide(gv, 'v', gx); guide(gh, 'h', gy);
-      drag.g.setAttribute('transform', `translate(${nx - drag.px}, ${ny - drag.py})`);
-      drag.nx = nx; drag.ny = ny;
+      drag.piece.x = nx; drag.piece.y = ny;
+      drag.g = rafraichirPiecePlan(svg, drag.piece) || drag.g;
+      return;
+    }
+    if (drag.mode === 'bord'){
+      const piece = drag.piece;
+      const minW = largeurMinPiece(piece), minH = hauteurMinPiece(piece);
+      let x = drag.px, y = drag.py, w = drag.w0, h = drag.h0;
+      let gx = null, gy = null;
+      if (drag.bord === 'right'){
+        w = Math.max(minW, Math.min(1600 - x, arrondi(drag.w0 + dx)));
+        if (AIMANT && !e.altKey){
+          const ax = meilleurAimant([x + w], ciblesX(piece.cle));
+          if (ax){ const nw = x + w + ax.d; if (nw >= minW && nw <= 1600 - x){ w = nw; gx = ax.c; } }
+        }
+      } else if (drag.bord === 'left'){
+        const xr = drag.px + drag.w0;
+        let nx = Math.max(0, Math.min(xr - minW, arrondi(drag.px + dx)));
+        if (AIMANT && !e.altKey){
+          const ax = meilleurAimant([nx], ciblesX(piece.cle));
+          if (ax){ const n2 = nx + ax.d; if (n2 >= 0 && xr - n2 >= minW){ nx = n2; gx = ax.c; } }
+        }
+        x = nx; w = xr - nx;
+      } else if (drag.bord === 'bottom'){
+        h = Math.max(minH, Math.min(900 - y, arrondi(drag.h0 + dy)));
+        if (AIMANT && !e.altKey){
+          const ay = meilleurAimant([y + h], ciblesY(piece.cle));
+          if (ay){ const nh = y + h + ay.d; if (nh >= minH && nh <= 900 - y){ h = nh; gy = ay.c; } }
+        }
+      } else if (drag.bord === 'top'){
+        const yb = drag.py + drag.h0;
+        let ny = Math.max(0, Math.min(yb - minH, arrondi(drag.py + dy)));
+        if (AIMANT && !e.altKey){
+          const ay = meilleurAimant([ny], ciblesY(piece.cle));
+          if (ay){ const n2 = ny + ay.d; if (n2 >= 0 && yb - n2 >= minH){ ny = n2; gy = ay.c; } }
+        }
+        y = ny; h = yb - ny;
+      }
+      piece.x = x; piece.y = y; piece.w = w; piece.h = h;
+      guide(gv, 'v', gx); guide(gh, 'h', gy);
+      drag.g = rafraichirPiecePlan(svg, piece) || drag.g;
+      return;
+    }
+    if (drag.mode === 'coin'){
+      const piece = drag.piece, c = drag.coin;
+      let dxIn, dyIn;
+      if (c === 'tl'){ dxIn = p.x - drag.px; dyIn = p.y - drag.py; }
+      else if (c === 'tr'){ dxIn = (drag.px + drag.w0) - p.x; dyIn = p.y - drag.py; }
+      else if (c === 'br'){ dxIn = (drag.px + drag.w0) - p.x; dyIn = (drag.py + drag.h0) - p.y; }
+      else { dxIn = p.x - drag.px; dyIn = (drag.py + drag.h0) - p.y; }
+      let d = arrondi(Math.max(dxIn, dyIn));
+      d = Math.max(0, Math.min(d, angleCoinMaxPiece(piece, c)));
+      const a = anglesPiece(piece);
+      a[c] = d > 0 ? [d, d] : [0, 0];
+      setAnglesPiece(piece, a);
+      drag.g = rafraichirPiecePlan(svg, piece) || drag.g;
+      return;
+    }
+    if (drag.mode === 'coupe'){
+      const piece = drag.piece, c = drag.coin, axe = drag.axe;
+      let v;
+      if (axe === 'dx'){
+        v = (c === 'tl' || c === 'bl') ? p.x - piece.x : piece.x + piece.w - p.x;
+      } else {
+        v = (c === 'tl' || c === 'tr') ? p.y - piece.y : piece.y + piece.h - p.y;
+      }
+      const val = Math.max(0, Math.min(anglesMaxPiece(piece, c, axe), arrondi(v)));
+      const a = anglesPiece(piece);
+      a[c][axe === 'dx' ? 0 : 1] = val;
+      setAnglesPiece(piece, a);
+      drag.g = rafraichirPiecePlan(svg, piece) || drag.g;
     }
   });
   const finir = () => {
@@ -5921,17 +6536,15 @@ function brancherEditeur(svg){
       const tp = Object.assign({}, drag.piece.textes_pos || {});
       tp[drag.cle] = [Math.round(drag.nx - drag.piece.x), Math.round(drag.ny - drag.piece.y)];
       drag.piece.textes_pos = tp;
-    } else if (drag.resize){
-      const r = drag.g.querySelector('.piece');
-      drag.piece.w = +r.getAttribute('width');
-      drag.piece.h = +r.getAttribute('height');
-    } else if (drag.nx !== undefined){
-      drag.piece.x = drag.nx; drag.piece.y = drag.ny;
+    } else if (drag.piece){
+      // la géométrie a été appliquée en direct : on nettoie les angles à zéro
+      setAnglesPiece(drag.piece, anglesPiece(drag.piece));
     }
     drag = null;
     GESTE = false;
     guide(gv, 'v', null); guide(gh, 'h', null);
     rendreScene(); rendrePlanListe();
+    if (MODE_PLAN) rendrePage(PAGE_ACTIVE);
   };
   svg.addEventListener('pointerup', finir);
   svg.addEventListener('pointercancel', finir);
@@ -6623,7 +7236,8 @@ $('#btn-fond-suppr').onclick = retirerImageFond;
    ont déjà un volet d'options (Options · Énergie, etc.) reçoivent le bloc
    dedans ; les autres ont leur propre section, créée une fois, sous la liste
    des cartes. */
-const PANNEAUX_TYPO = {accueil: 'accueil-panneau', energie: 'energie-panneau', agenda: 'agenda-panneau', maison: 'maison-panneau',
+const PANNEAUX_TYPO = {accueil: 'accueil-panneau', energie: 'energie-panneau', agenda: 'agenda-panneau',
+  semaine: 'semaine-panneau', maison: 'maison-panneau',
   bilan: 'bilan-panneau', piles: 'piles-panneau', vehicule: 'vehicule-panneau', citation: 'citation-panneau',
   bourse: 'bourse-panneau'};
 const NOM_TYPO = {accueil: 'Accueil', energie: 'Énergie', courbe: 'Courbe 24 h', bilan: 'Bilan', bourse: 'Bourse & Co',
@@ -6875,7 +7489,8 @@ function ouvrirReglages(){
     pages: JSON.parse(JSON.stringify(ETAT.profil.pages || {})),
     noms_pages: JSON.parse(JSON.stringify(ETAT.profil.noms_pages || NOMS_PAGES_DEFAUT)),
     ordre_pages: pagesListe(),
-    pages_supprimees: [],
+    pages_supprimees: (ETAT.profil.pages_supprimees || []).slice(),
+    cameras_ignorees: (ETAT.profil.cameras_ignorees || []).slice(),
     theme: JSON.parse(JSON.stringify(ETAT.profil.theme || {})),
     plan: JSON.parse(JSON.stringify(ETAT.profil.plan || {grille: 10, texte: 1, pieces: []})),
     energie: JSON.parse(JSON.stringify(ETAT.profil.energie || {})),
@@ -6886,6 +7501,8 @@ function ouvrirReglages(){
     pages: ETAT.profil.pages || {},
     noms_pages: ETAT.profil.noms_pages || NOMS_PAGES_DEFAUT,
     ordre_pages: ETAT.profil.ordre_pages || [],
+    pages_supprimees: ETAT.profil.pages_supprimees || [],
+    cameras_ignorees: ETAT.profil.cameras_ignorees || [],
     theme: ETAT.profil.theme || {},
     plan: ETAT.profil.plan || {},
     cartes: ETAT.profil.cartes || {},
@@ -7379,6 +7996,8 @@ function rendrePlanEntites(){
   if (!piece){ box.style.display = 'none'; return; }
   box.style.display = 'block';
   majNomPiece(piece.cle, piece.nom);
+  const bAngles = document.getElementById('p-angles-droits');
+  if (bAngles) bAngles.style.display = pieceALesAngles(piece) ? '' : 'none';
   const e = ETAT.entites || {};
   const options = (liste, val) => ['<option value="">-</option>']
     .concat((liste || []).map(x =>
@@ -7418,6 +8037,17 @@ function rendrePlanEntites(){
     rendreScene();
   };
 }
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('#p-angles-droits');
+  if (!b || !BROUILLON?.plan) return;
+  const piece = piecesBrouillon().find(x => x.cle === SELECTION);
+  if (!piece) return;
+  delete piece.angles;
+  rendrePlanEntites();
+  if (MODE_PLAN) rendrePage(PAGE_ACTIVE);
+  $('#retour').textContent = 'angles droits - Enregistrer pour appliquer';
+});
 
 function rendrePlanEtages(){
   const box = document.getElementById('p-etages');
@@ -8125,60 +8755,6 @@ document.addEventListener('change', e => {
     if (e.target.value === 'jamais') fermerClavier();
     return;
   }
-  const extra = e.target.closest('[data-extra]');
-  if (extra && BROUILLON){
-    const c = BROUILLON.cartes.agenda = BROUILLON.cartes.agenda || {actif: true, options: {}};
-    c.options = c.options || {};
-    c.options[extra.dataset.extra] = extra.checked;
-    const page = extra.dataset.extra.endsWith('_calendrier');
-    const cleOrdre = page ? 'ordre_calendrier' : 'ordre_programme';
-    const cals = page
-      ? (Array.isArray(c.options.calendriers_calendrier)
-          ? c.options.calendriers_calendrier : (c.options.calendriers || []))
-      : (c.options.calendriers || []);
-    c.options[cleOrdre] = ordreCalendrier(c.options, cleOrdre, cals,
-      page ? !!c.options.ecole_calendrier : !!c.options.ecole_programme,
-      page ? !!c.options.tempo_calendrier : !!c.options.tempo_programme);
-    rendreCalendriers();
-    if (extra.dataset.extra.startsWith('tempo')){
-      // les couleurs Tempo sont déjà dans les données : simple redessin
-      if (PAGE_ACTIVE === 'dashboard') rendre();
-      if (AGENDA_DATA) renderAgendaPage(AGENDA_DATA);
-    }
-    return;
-  }
-  const cbPage = e.target.closest('[data-cal-page]');
-  if (cbPage && BROUILLON){
-    BROUILLON.cartes.agenda = BROUILLON.cartes.agenda || {actif: true, options: {}};
-    BROUILLON.cartes.agenda.options = BROUILLON.cartes.agenda.options || {};
-    const o = BROUILLON.cartes.agenda.options;
-    const base = Array.isArray(o.calendriers_calendrier)
-      ? o.calendriers_calendrier : [...(o.calendriers || [])];
-    const liste = new Set(base);
-    if (cbPage.checked) liste.add(cbPage.dataset.calPage); else liste.delete(cbPage.dataset.calPage);
-    o.calendriers_calendrier = [...liste];
-    o.ordre_calendrier = ordreCalendrier(o, 'ordre_calendrier', o.calendriers_calendrier,
-      !!o.ecole_calendrier, !!o.tempo_calendrier);
-    rendreCalendriers();
-    $('#retour').textContent = 'calendriers - Enregistrer pour appliquer';
-    return;
-  }
-  const cb = e.target.closest('[data-cal]');
-  if (cb && BROUILLON){
-    BROUILLON.cartes.agenda = BROUILLON.cartes.agenda || {actif: true, options: {}};
-    BROUILLON.cartes.agenda.options = BROUILLON.cartes.agenda.options || {};
-    const liste = new Set(BROUILLON.cartes.agenda.options.calendriers || []);
-    if (cb.checked) liste.add(cb.dataset.cal); else liste.delete(cb.dataset.cal);
-    BROUILLON.cartes.agenda.options.calendriers = [...liste];
-    BROUILLON.cartes.agenda.options.ordre_programme = ordreCalendrier(
-      BROUILLON.cartes.agenda.options, 'ordre_programme',
-      BROUILLON.cartes.agenda.options.calendriers,
-      !!BROUILLON.cartes.agenda.options.ecole_programme,
-      !!BROUILLON.cartes.agenda.options.tempo_programme);
-    rendreCalendriers();
-    $('#retour').textContent = 'calendriers - Enregistrer pour appliquer';
-    return;
-  }
   const cap = e.target.closest('#e-conso, #e-solaire, #e-prevision');
   if (cap && BROUILLON){
     BROUILLON.cartes.energie = BROUILLON.cartes.energie || {actif: true, options: {}};
@@ -8319,11 +8895,15 @@ function estModifie(){
   });
   const maintenant = {pages: BROUILLON.pages, noms_pages: BROUILLON.noms_pages,
                       ordre_pages: BROUILLON.ordre_pages,
+                      pages_supprimees: BROUILLON.pages_supprimees || [],
+                      cameras_ignorees: BROUILLON.cameras_ignorees || [],
                       theme: theme(lireTheme()), plan: BROUILLON.plan,
                       cartes: BROUILLON.cartes, energie: BROUILLON.energie,
                       enfants: BROUILLON.enfants, ecran: BROUILLON.ecran || {}};
   const depart = {pages: ORIGINAL.pages, noms_pages: ORIGINAL.noms_pages,
                   ordre_pages: ORIGINAL.ordre_pages,
+                  pages_supprimees: ORIGINAL.pages_supprimees || [],
+                  cameras_ignorees: ORIGINAL.cameras_ignorees || [],
                   theme: theme(ORIGINAL.theme), plan: ORIGINAL.plan,
                   cartes: ORIGINAL.cartes, energie: ORIGINAL.energie,
                   enfants: ORIGINAL.enfants, ecran: ORIGINAL.ecran || {}};
@@ -8350,6 +8930,8 @@ function fermerSansDemander(){
   if (MODE_CARTE) panneauCarteDansEdition(MODE_CARTE, false);
   MODE_CARTE = null;
   document.body.classList.remove('edition-carte');
+  const te = document.getElementById('titre-edition'); if (te) te.hidden = true;
+  document.documentElement.style.removeProperty('--ech-edition-carte');
   document.querySelectorAll('[data-edit-carte]').forEach(c => { c.checked = false; });
   ZOOM = 1; SELECTION = null;
   const pe = document.getElementById('p-edit'); if (pe) pe.checked = false;
@@ -8732,6 +9314,7 @@ async function enregistrerProfil(){
     noms_pages: BROUILLON.noms_pages,
     ordre_pages: BROUILLON.ordre_pages,
     pages_supprimees: BROUILLON.pages_supprimees || [],
+    cameras_ignorees: BROUILLON.cameras_ignorees || [],
     energie: BROUILLON.energie,
     enfants: BROUILLON.enfants,
     ecran: (document.getElementById('e-type') ? lireEcran() : (BROUILLON.ecran || {})),
@@ -8751,6 +9334,8 @@ async function enregistrerProfil(){
       pages: ETAT.profil.pages || {},
       noms_pages: ETAT.profil.noms_pages || NOMS_PAGES_DEFAUT,
       ordre_pages: ETAT.profil.ordre_pages || [],
+      pages_supprimees: ETAT.profil.pages_supprimees || [],
+      cameras_ignorees: ETAT.profil.cameras_ignorees || [],
       theme: ETAT.profil.theme || {},
       plan: ETAT.profil.plan || {},
       cartes: ETAT.profil.cartes || {},
@@ -8772,7 +9357,7 @@ $('#btn-enregistrer').onclick = async () => {
 
 /* ---------------- pages ---------------- */
 let PAGE_ACTIVE = 'dashboard';
-const PAGES_BASE = ['dashboard', 'energie', 'agenda', 'cameras'];
+const PAGES_BASE = ['dashboard'];   // seule page non supprimable (référence)
 
 function pagesListe(){
   const tiroirOuvert = document.getElementById('tiroir')?.classList.contains('on');
@@ -9035,7 +9620,8 @@ function poserDirect(w, solaire){
   if (s){
     const v = Number(String(solaire ?? '').replace(',', '.'));
     if (solaire !== null && solaire !== undefined && solaire !== '' && Number.isFinite(v)){
-      s.hidden = false; s.textContent = 'solaire ' + fr(v, 0) + ' W';
+      s.hidden = false;
+      s.innerHTML = '<span class="sol-lib">solaire</span> <b>' + echapper(fr(v, 0)) + ' W</b>';
     } else {
       s.hidden = true; s.textContent = '';
     }
@@ -9146,6 +9732,8 @@ function renderEnergie(en){
   const nettoie = v => String(v || '').replace(/\s*j$/, '');
   const reperes = $('#tempo-reperes');
   if (reperes){
+    const coul = String(en.tempo_jour || '').toLowerCase();
+    reperes.className = 'agenda' + (['rouge', 'bleu', 'blanc'].includes(coul) ? ' t-' + coul : '');
     const lignes = [];
     if (en.tempo_jour || en.tempo_demain)
       lignes.push(`<div class="ev"><time>${echapper((en.tempo_jour || '-').toLowerCase())}</time>` +
@@ -9944,8 +10532,23 @@ function evenementHTML(e){
   const ecoleDemain = e.ecole_demain
     ? '<span class="agj-ecole-demain">école demain</span>'
     : '';
-  return `<div class="agj-ev${e.principal ? ' princ' : ''}${e.passe ? ' passe' : ''}">` +
-    `<p class="agj-t">${titreEnfant(e.titre, e.couleur)}</p>` +
+  // Comme les prénoms des enfants : seul le nom choisi pour l'agenda est coloré
+  // et préfixe le titre (« Papa : Coag »), le titre garde sa couleur d'origine.
+  const titre = titreEnfant(e.titre, e.couleur);
+  const perso = nomAgendaPerso(e.calendrier_id);
+  const coul = e.couleur ? '' : couleurAgenda(e.calendrier_id);
+  let prefixe = '';
+  if (!e.couleur && (perso || coul) && !nomAgendaMasque(e.calendrier_id)){
+    const label = perso || e.calendrier || '';
+    if (label){
+      const col = coul || couleurAgendaDefaut(e.calendrier_id);
+      prefixe = `<span class="agj-cal" style="color:${echapper(col)}">${echapper(label)}</span> : `;
+    }
+  }
+  const nomCal = nomAgenda(e.calendrier_id, e.calendrier);
+  return `<div class="agj-ev${e.principal ? ' princ' : ''}${e.passe ? ' passe' : ''}"` +
+    ` data-cal-id="${echapper(e.calendrier_id || '')}" title="${echapper(nomCal || '')}">` +
+    `<p class="agj-t">${prefixe}${titre}</p>` +
     `<p class="agj-h"><svg class="agj-i" viewBox="0 0 24 24" aria-hidden="true">` +
     `<circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8"/></svg>` +
     `${ecoleDemain}${echapper(quand)}${lieu}${demain}</p></div>`;

@@ -40,6 +40,7 @@ nettement · **Option** = enrichit si présent.
 | **Lampes** | `light.*` | Hue, Zigbee, Wi-Fi | Option |
 | **Prises** | `switch.*` dont le nom contient `prise`, `plug`, `socket`, `interrupteur` ou `lampe` | Shelly, Tuya, Zigbee | Option |
 | **Caméras** | `camera.*` | Reolink, Frigate, caméra générique | Option |
+| **Finance** | rien dans Home Assistant : les symboles suivis se choisissent dans l'éditeur de la carte, les cours viennent de l'API Yahoo Finance (accès Internet) | - | Toujours disponible |
 | **Piles** | capteurs de pile (`device_class: battery`) | Zigbee, Matter/Thread, appareils Wi-Fi | Option |
 | **Citation du jour** | **rien** : liste embarquée dans le panneau | - | Toujours disponible |
 
@@ -167,6 +168,11 @@ Pour les prises, le nom doit contenir `prise`, `plug`, `socket`, `interrupteur` 
 `lampe` ; les noms contenant `slzb`, `zigbee2mqtt`, `reprise`, `routeur` ou `box` sont
 écartés (bruit technique).
 
+Une caméra `camera.*` détectée dans Home Assistant se pose seule sur la page Caméras, à la
+première case libre, y compris une caméra ajoutée après l'installation. Une carte retirée à
+la main (×) n'est pas reposée ; la case de la caméra dans **Réglages → Cartes** de la page
+Caméras la remet. Sans caméra, la page le dit et peut être supprimée.
+
 ### Piles
 Tous les capteurs `device_class: battery`, triés du plus faible au plus chargé.
 - les **batteries de traction** des véhicules sont exclues ;
@@ -192,6 +198,7 @@ Sans elles, seule la carte concernée disparaît : le reste du panneau fonctionn
 | **Véhicule électrique** | intégration du véhicule (MG iSMART, Tesla, Kia…, HACS) | pas de carte Véhicule ni de ligne véhicule |
 | **École** | calendriers scolaires nommés | carte École vide |
 | **Piles** | appareils à pile remontant leur niveau | carte Piles vide |
+| **Finance** | accès Internet vers l'API Yahoo Finance | ni cours ni bougies |
 
 Tout le reste (météo, agenda, lampes, prises, caméras, énergie, piles, citation)
 repose sur des domaines standard de Home Assistant.

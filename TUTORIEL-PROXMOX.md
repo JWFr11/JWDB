@@ -300,13 +300,13 @@ Copie **un seul** des deux blocs, selon le cas.
 Installation par le script (le plus courant, dossier `/opt/jwdb`) :
 
 ```bash
-cd /opt/jwdb && git pull && docker compose up -d --build
+cd /opt/jwdb && git pull && docker compose up -d --build && git rev-parse --short HEAD > data/commit && chown 1000:1000 data/commit
 ```
 
 Clone fait à la main (dossier `/root/JWDB`) :
 
 ```bash
-cd /root/JWDB && git pull && docker compose up -d --build
+cd /root/JWDB && git pull && docker compose up -d --build && git rev-parse --short HEAD > data/commit && chown 1000:1000 data/commit
 ```
 
 Si `cd` répond « No such file or directory », le dossier n'est pas celui-là :
@@ -314,8 +314,9 @@ Si `cd` répond « No such file or directory », le dossier n'est pas celui-là 
 
 Ce que ça fait : `cd` va dans le dossier de l'application ; `git pull`
 récupère la dernière version ; `docker compose up -d --build` reconstruit et
-redémarre. Le dossier `data/` n'est jamais touché : profil, thème et code
-d'accès survivent.
+redémarre ; la fin de la ligne note le commit installé dans `data/commit`, que
+lit la section Mise à jour pour afficher la bonne version. Le dossier `data/`
+n'est jamais touché : profil, thème et code d'accès survivent.
 
 Si l'installation a été faite avec le script, une seule commande suffit :
 
@@ -362,7 +363,9 @@ façons :
   sur un réseau que tu ne contrôles pas (Wi-Fi public, réseau d'invités).
 - **Ne l'ouvre jamais sur Internet** (pas de redirection de port sur la box).
   Pour un accès à distance, passe par un VPN (Tailscale, WireGuard) : le
-  panneau accepte les noms `*.ts.net`.
+  panneau accepte les noms `*.ts.net`. Derrière un reverse proxy HTTPS, ajoute
+  `JWDB_PROXY=1` au fichier `.env` : les essais de code sont alors comptés par
+  l'adresse réelle du visiteur.
 - Le jeton Home Assistant reste sur le conteneur, dans `data/config.json`
   (droits `600`). Il n'est jamais envoyé au navigateur ; les images de caméra
   passent par le serveur.

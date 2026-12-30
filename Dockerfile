@@ -23,6 +23,10 @@ COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint.sh
 RUN chmod +x /usr/local/bin/docker-entrypoint.sh \
  && mkdir -p /data && chown 1000:1000 /data
 
+# Date de construction : docker-entrypoint.sh la compare à celle de /data/app
+# (code posé par le bouton de mise à jour) et prend le plus récent des deux.
+RUN date -u +%s > /app/.build-date
+
 EXPOSE 9142
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=20s --retries=3 \

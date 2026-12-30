@@ -35,7 +35,7 @@ NOMS_PAGES_DEFAUT = {
     "energie": "Énergie",
     "agenda": "Agenda",
     "cameras": "Caméras",
-    "bourse": "Bourse",
+    "bourse": "Finance",
 }
 
 # Disposition par défaut des pages secondaires (le dashboard vient de la scène).
@@ -170,7 +170,10 @@ def profil_vierge(nom: str = "Ma maison", url: str = "") -> dict:
         "enfants": {},
         "energie": deepcopy(ENERGIE_DEFAUT),
         "ecran": deepcopy(ECRAN_DEFAUT),
-        "bourse_page": True,          # la page Bourse est livrée avec le profil neuf
+        "bourse_page": True,          # la page Bourse (nom affiché « Finance ») est livrée avec le profil neuf
+        "bourse_finance": True,       # renommage « Bourse » → « Finance » déjà appliqué
+        "pages_supprimees": [],       # pages de base retirées par l'utilisateur
+        "cameras_ignorees": [],       # caméras retirées à la main de la page Caméras
     }
 
 
@@ -324,6 +327,24 @@ def _valider_pieces_plan(pieces, contexte: str = "plan.pieces") -> None:
                     or not all(isinstance(v, (int, float)) for v in pos)
                 ):
                     raise ProfilInvalide(f"pièce {piece.get('cle')} : textes_pos invalide")
+        angles = piece.get("angles")
+        if angles is not None:
+            if not isinstance(angles, dict):
+                raise ProfilInvalide(f"pièce {piece.get('cle')} : angles doit être un objet")
+            for coin, coupe in angles.items():
+                if coin not in ("tl", "tr", "br", "bl"):
+                    raise ProfilInvalide(f"pièce {piece.get('cle')} : angle inconnu ({coin})")
+                if (
+                    not isinstance(coupe, list)
+                    or len(coupe) != 2
+                    or not all(
+                        isinstance(v, (int, float))
+                        and not isinstance(v, bool)
+                        and 0 <= v <= max(piece.get("w", 0), piece.get("h", 0))
+                        for v in coupe
+                    )
+                ):
+                    raise ProfilInvalide(f"pièce {piece.get('cle')} : angle {coin} invalide")
 
 
 def _valider(profil: dict) -> None:
@@ -531,6 +552,20 @@ def _valider(profil: dict) -> None:
             if not RE_PAGE.match(nom) or nom not in pages:
                 raise ProfilInvalide(f"ordre_pages : page inconnue ({nom})")
 
+    if "dashboard" not in pages:
+        raise ProfilInvalide("page dashboard manquante")
+    sup = profil.get("pages_supprimees", [])
+    if not isinstance(sup, list):
+        raise ProfilInvalide("pages_supprimees invalide")
+    for nom in sup:
+        if not isinstance(nom, str) or not RE_PAGE.match(nom) or nom == "dashboard":
+            raise ProfilInvalide(f"page supprimée invalide : {nom}")
+    ign = profil.get("cameras_ignorees", [])
+    if not isinstance(ign, list) or not all(
+        isinstance(x, str) and 0 < len(x) <= 128 for x in ign
+    ):
+        raise ProfilInvalide("cameras_ignorees invalide")
+
     agendas = profil.get("agendas", [])
     if not isinstance(agendas, list) or not all(isinstance(a, str) for a in agendas):
         raise ProfilInvalide("agendas doit être une liste d'entités")
@@ -634,22 +669,52 @@ def migrer(profil: dict) -> dict:
     if ancien < 3:
         p["pages"] = pages_depuis_scene(p["layout"], p["emplacements"])
     p.setdefault("pages", deepcopy(PAGES_DEFAUT))
+    sup = p.get("pages_supprimees")
+    if not isinstance(sup, list):
+        sup = []
+    sup = [
+        x for x in dict.fromkeys(sup)
+        if isinstance(x, str) and RE_PAGE.match(x) and x != "dashboard"
+    ]
+    p["pages_supprimees"] = sup
+    ign = p.get("cameras_ignorees")
+    if not isinstance(ign, list):
+        ign = []
+    p["cameras_ignorees"] = [
+        x for x in dict.fromkeys(ign) if isinstance(x, str) and 0 < len(x) <= 128
+    ]
+    # Une page de base retirée par l'utilisateur n'est pas recréée ici : seul le
+    # dashboard reste toujours présent. Une page recréée (même identifiant)
+    # disparaît de pages_supprimees côté fusionner().
     for nom in PAGES:
-        p["pages"].setdefault(nom, deepcopy(PAGES_DEFAUT.get(nom, [])))
+        if nom not in sup:
+            p["pages"].setdefault(nom, deepcopy(PAGES_DEFAUT.get(nom, [])))
+    for nom in sup:
+        p["pages"].pop(nom, None)
+    if "dashboard" not in p["pages"]:
+        p["pages"]["dashboard"] = deepcopy(PAGES_DEFAUT["dashboard"])
     noms = p.get("noms_pages")
     if not isinstance(noms, dict):
         noms = {}
     for nom, defaut in NOMS_PAGES_DEFAUT.items():
-        noms.setdefault(nom, defaut)
+        if nom not in sup and nom in p["pages"]:
+            noms.setdefault(nom, defaut)
     for nom in p["pages"]:
         noms.setdefault(nom, NOMS_PAGES_DEFAUT.get(nom, nom.replace("-", " ").capitalize()))
+    # Page « Bourse » → « Finance » (une seule fois : un nom choisi ensuite est gardé)
+    if not p.get("bourse_finance"):
+        if noms.get("bourse") == "Bourse":
+            noms["bourse"] = "Finance"
+        p["bourse_finance"] = True
+    # Un nom ou un ordre qui vise une page retirée ferait refuser le profil.
+    noms = {nom: libelle for nom, libelle in noms.items() if nom in p["pages"]}
     p["noms_pages"] = noms
     ordre_pages = p.get("ordre_pages")
     if not isinstance(ordre_pages, list):
         ordre_pages = []
     ordre_pages = [x for x in ordre_pages if isinstance(x, str) and x in p["pages"]]
     for nom in PAGES:
-        if nom not in ordre_pages:
+        if nom not in sup and nom in p["pages"] and nom not in ordre_pages:
             ordre_pages.append(nom)
     for nom in p["pages"]:
         if nom not in ordre_pages:
@@ -742,8 +807,8 @@ def fusionner(base: dict, modification: dict) -> dict:
     """Applique une modification partielle en gardant tout ce qui n'est pas touché.
 
     Le client peut modifier `cartes`, `ordre`, `theme`, `pages`, `noms_pages`,
-    `pages_supprimees`, `ordre_pages`, `layout`, `emplacements`, `plan`,
-    `agendas`, `enfants`, `energie` et `agenda.masquer`. `maison` et les clés
+    `pages_supprimees`, `cameras_ignorees`, `ordre_pages`, `layout`, `emplacements`,
+    `plan`, `agendas`, `enfants`, `energie` et `agenda.masquer`. `maison` et les clés
     inconnues restent telles quelles.
     """
     p = deepcopy(base)
@@ -781,6 +846,9 @@ def fusionner(base: dict, modification: dict) -> dict:
             if not isinstance(cartes, list):
                 raise ProfilInvalide(f"pages.{nom} doit être une liste")
             p["pages"][nom] = deepcopy(cartes)
+            # page recréée (même identifiant) : elle n'est plus supprimée
+            if isinstance(p.get("pages_supprimees"), list):
+                p["pages_supprimees"] = [x for x in p["pages_supprimees"] if x != nom]
     if "noms_pages" in modification:
         noms = modification["noms_pages"]
         if not isinstance(noms, dict):
@@ -797,12 +865,24 @@ def fusionner(base: dict, modification: dict) -> dict:
         for nom in sup:
             if not RE_PAGE.match(nom):
                 raise ProfilInvalide(f"page supprimée invalide : {nom}")
-            if nom in PAGES:
-                raise ProfilInvalide(f"page de base non supprimable : {nom}")
+            if nom == "dashboard":
+                raise ProfilInvalide("page de référence non supprimable : dashboard")
             p.get("pages", {}).pop(nom, None)
             p.get("noms_pages", {}).pop(nom, None)
             if isinstance(p.get("ordre_pages"), list):
                 p["ordre_pages"] = [x for x in p["ordre_pages"] if x != nom]
+            # Les pages de base ne sont pas recréées par migrer() : on garde la trace.
+            if nom in PAGES:
+                marqueurs = p.setdefault("pages_supprimees", [])
+                if nom not in marqueurs:
+                    marqueurs.append(nom)
+    if "cameras_ignorees" in modification:
+        ign = modification["cameras_ignorees"]
+        if not isinstance(ign, list) or not all(isinstance(x, str) for x in ign):
+            raise ProfilInvalide("cameras_ignorees invalide")
+        p["cameras_ignorees"] = list(dict.fromkeys(
+            x.strip()[:128] for x in ign if x.strip()
+        ))[:500]
     if "ordre_pages" in modification:
         ordre = modification["ordre_pages"]
         if not isinstance(ordre, list) or not all(isinstance(x, str) for x in ordre):

@@ -43,7 +43,7 @@ import acces
 import decouvrir
 import profil as mod_profil
 
-VERSION = "1.0.7-beta"
+VERSION = "1.0.8-beta"
 DEMARRE = time.time()
 
 RACINE = pathlib.Path(__file__).resolve().parent
@@ -570,6 +570,7 @@ def jours_liste(evts: list[dict], nb: int, principal: str,
                         "heure": e["debut"][11:16] if len(e["debut"]) > 10 else "",
                         "fin": e["fin"][11:16] if len(e["fin"]) > 10 else "",
                         "calendrier": e.get("calendrier", ""),
+                        "calendrier_id": e.get("entite", ""),
                         "lieu": e.get("lieu", ""),
                         "principal": e.get("entite") == principal,
                         "journee": len(e["debut"]) <= 10,
@@ -813,6 +814,82 @@ def enfants_depuis_pronote(dec: dict, profil: dict) -> dict:
         print(f"[jwdb] enfants repérés dans Pronote : {', '.join(trouves)}", flush=True)
     except Exception as exc:                                  # noqa: BLE001
         print(f"[jwdb] enfants non enregistrés ({exc})", flush=True)
+    return profil
+
+
+TAILLE_CAMERA_AUTO = (4, 5)     # caméra posée seule sur la page Caméras
+
+
+def _case_libre(cartes: list[dict], w: int, h: int) -> tuple[int, int] | None:
+    """Première case (x, y) de la grille où loger une carte w × h."""
+    g = mod_profil.GRILLE
+    occupe = [[False] * g for _ in range(g)]
+    for c in cartes:
+        x0, y0 = int(c.get("x", 0)), int(c.get("y", 0))
+        for y in range(max(0, y0), min(g, y0 + int(c.get("h", 1)))):
+            for x in range(max(0, x0), min(g, x0 + int(c.get("w", 1)))):
+                occupe[y][x] = True
+    for y in range(g - h + 1):
+        for x in range(g - w + 1):
+            if not any(occupe[yy][xx] for yy in range(y, y + h) for xx in range(x, x + w)):
+                return x, y
+    return None
+
+
+def page_cameras(profil: dict) -> str | None:
+    """Identifiant de la page qui reçoit les caméras : `cameras`, sinon celle nommée Caméras."""
+    pages = profil.get("pages")
+    if not isinstance(pages, dict):
+        return None
+    if "cameras" in pages and "cameras" not in (profil.get("pages_supprimees") or []):
+        return "cameras"
+    for pid, nom in (profil.get("noms_pages") or {}).items():
+        if pid in pages and isinstance(nom, str) and re.match(r"^cam[eé]ras?$", nom.strip(), re.I):
+            return pid
+    return None
+
+
+def cameras_depuis_decouverte(dec: dict, profil: dict) -> dict:
+    """Ajoute une carte `cam:<entité>` à la page Caméras pour chaque caméra vue.
+
+    Une caméra ajoutée dans Home Assistant après l'installation arrive donc
+    seule sur la page (celle d'identifiant `cameras`, ou à défaut une page
+    nommée « Caméras »). Une caméra retirée à la main (× sur sa carte) est
+    notée dans `cameras_ignorees` et n'est pas rajoutée ; la reprendre depuis
+    « Ajouter une carte » la sort de cette liste. Une page Caméras supprimée
+    n'est pas recréée.
+    """
+    pid = page_cameras(profil)
+    if pid is None:
+        return profil
+    pages = profil["pages"]
+    if not isinstance(pages.get(pid), list):
+        return profil
+    ignorees = {str(x) for x in (profil.get("cameras_ignorees") or []) if isinstance(x, str)}
+    presentes = {
+        str(c.get("id")).split("#", 1)[0]
+        for liste in pages.values() if isinstance(liste, list)
+        for c in liste if isinstance(c, dict) and str(c.get("id", "")).startswith("cam:")
+    }
+    ajoutes = []
+    for cam in cameras_utiles(dec):
+        eid = str(cam.get("entity_id") or "")
+        if not eid or f"cam:{eid}" in presentes or eid in ignorees:
+            continue
+        w, h = TAILLE_CAMERA_AUTO
+        place = _case_libre(pages[pid], w, h)
+        if place is None:
+            print("[jwdb] caméras : plus de place sur la page Caméras", flush=True)
+            break
+        pages[pid].append({"id": f"cam:{eid}", "x": place[0], "y": place[1], "w": w, "h": h})
+        presentes.add(f"cam:{eid}")
+        ajoutes.append(eid)
+    if ajoutes:
+        try:
+            mod_profil.enregistrer(PROFIL_CHEMIN, profil)
+            print(f"[jwdb] caméra(s) ajoutée(s) à la page Caméras : {', '.join(ajoutes)}", flush=True)
+        except Exception as exc:                                  # noqa: BLE001
+            print(f"[jwdb] caméras non enregistrées ({exc})", flush=True)
     return profil
 
 
@@ -1781,6 +1858,7 @@ def agenda_page(url: str, token: str, dec: dict, profil: dict, brut: dict,
                 "heure": e["debut"][11:16] if len(e["debut"]) > 10 else "",
                 "fin": e["fin"][11:16] if len(e["fin"]) > 10 else "",
                 "calendrier": e.get("calendrier", ""),
+                "calendrier_id": e.get("entite", ""),
                 "lieu": e.get("lieu", ""),
                 "principal": e.get("entite") == principal,
                 "journee": len(e["debut"]) <= 10,
@@ -1988,6 +2066,7 @@ def plan_donnees(profil: dict, etats: dict) -> dict:
                     "temperature": p.get("temperature") or "",
                     "humidite": p.get("humidite") or "",
                     "textes_pos": p.get("textes_pos") or {},
+                    "angles": p.get("angles") or {},
                     "lampes": lampes,
                 }
             )
@@ -2914,7 +2993,7 @@ def payload_etat(complet: bool = True, avec_profil: bool = True) -> dict:
         "noms_pages": p.get("noms_pages") or mod_profil.NOMS_PAGES_DEFAUT,
         "cameras": [
             {"id": c.get("entity_id"), "nom": c.get("nom") or c.get("entity_id")}
-            for c in (dec.get("familles") or {}).get("cameras", [])
+            for c in cameras_utiles(dec)
         ],
         "calendriers": [
             {"id": c.get("entity_id"), "nom": c.get("nom") or c.get("entity_id")}
@@ -2926,7 +3005,7 @@ def payload_etat(complet: bool = True, avec_profil: bool = True) -> dict:
         "version": VERSION,
         "mise_a_jour": dict(MAJ_ETAT),
         "auth": auth_requise(),
-        "code_env": bool(os.environ.get("PANNEAU_CODE")),
+        "code_env": bool(code_environ()),
     }
     if not avec_profil:
         # la photo du véhicule vit dans le profil : inutile de la renvoyer
@@ -3006,6 +3085,8 @@ def _recalculer(brut: dict, url: str, token: str, avec_agenda: bool = False) -> 
         profil = mod_profil.profil_vierge()
     # Pronote vu et aucun enfant réglé : on les crée une fois (ambre par défaut)
     profil = enfants_depuis_pronote(dec, profil)
+    # Nouvelle caméra dans Home Assistant : carte posée seule sur la page Caméras
+    profil = cameras_depuis_decouverte(dec, profil)
     choix = tuple(choix_calendriers(profil) or [])
     if (avec_agenda or time.time() - AGENDA_CACHE["ts"] > 300
             or AGENDA_CACHE.get("choix") != choix):
@@ -3806,6 +3887,10 @@ def _maj_par_code() -> tuple[int, dict]:
         if cible.exists():
             cible.rename(ancienne)
         neuve.rename(cible)
+        # Date d'installation : docker-entrypoint.sh compare cette date à celle
+        # de l'image et prend le code le plus récent. Sans elle, une image
+        # reconstruite ensuite restait ignorée au profit de ce dossier.
+        (cible / ".build-date").write_text(str(int(time.time())), encoding="utf-8")
         # commit installé, pour que la pastille et l'annonce soient justes
         if distant:
             (base / "commit").write_text(distant, encoding="utf-8")
@@ -3940,12 +4025,12 @@ def configurer(url: str, token: str, code: str | None = None,
         token = HA_CFG["token"]          # même HA : garder le jeton existant
     if not token:
         return 400, {"ok": False, "erreur": "Jeton manquant. Colle le jeton d'accès longue durée."}
-    if os.environ.get("PANNEAU_CODE"):
+    if code_environ():
         code = None                      # le code vient de l'environnement
     # Le panneau commande la maison : sur une installation neuve, le code n'est
     # pas facultatif. Sans lui, toute personne du réseau ouvre le panneau et
     # dispose du jeton Home Assistant enregistré juste à côté.
-    if not CODE_HASH and not os.environ.get("PANNEAU_CODE"):
+    if not CODE_HASH and not code_environ():
         if not (code or "").strip():
             return 400, {
                 "ok": False,
@@ -4045,6 +4130,11 @@ def rafraichir_donnees(profil: dict) -> None:
 
 
 # ---- code d'accès optionnel -------------------------------------------------
+
+def code_environ() -> str:
+    """Code imposé par l'environnement (PANNEAU_CODE), vide s'il est absent."""
+    return os.environ.get("PANNEAU_CODE", "").strip()
+
 
 def auth_requise() -> bool:
     """Le panneau demande-t-il un code ?"""
@@ -4198,15 +4288,26 @@ def _adresse_privee(adresse: str) -> bool:
 def _ip_client(handler) -> str:
     """Adresse à compter pour les essais de code.
 
-    Derrière un reverse proxy local (127.0.0.1 ou le réseau privé), la vraie
-    adresse est la première entrée de X-Forwarded-For. Elle n'est crue que si
-    la connexion vient d'une adresse privée : un client du réseau qui la
-    falsifierait ne gagne que le plafond global de 30 essais par minute.
+    Derrière un reverse proxy, la vraie adresse du client est la première
+    entrée de X-Forwarded-For. Elle n'est crue que si l'administrateur a
+    déclaré le proxy avec JWDB_PROXY=1 et que la connexion vient d'une adresse
+    privée : sinon n'importe quel appareil du réseau pourrait changer cet
+    en-tête à chaque essai et échapper au blocage après 10 échecs.
     """
     directe = handler.client_address[0]
-    xff = (handler.headers.get("X-Forwarded-For") or "").split(",")[0].strip()
+    proxy = os.environ.get("JWDB_PROXY", "").strip().lower() in ("1", "true", "oui", "yes")
+    if not proxy:
+        return directe
+    # Dernière entrée : celle ajoutée par le proxy. La plupart des reverse
+    # proxy (nginx, Caddy) ajoutent la vraie adresse à la suite de ce que le
+    # client a envoyé : prendre la première laisserait le client choisir.
+    xff = (handler.headers.get("X-Forwarded-For") or "").split(",")[-1].strip()
     if xff and _adresse_privee(directe) and len(xff) <= 64:
-        return xff
+        try:
+            ipaddress.ip_address(xff)
+            return xff
+        except ValueError:
+            pass
     return directe
 
 
@@ -4447,6 +4548,11 @@ class Handler(BaseHTTPRequestHandler):
     # HTTP/1.1 : les réponses ont un Content-Length (ou « Connection: close »
     # pour le flux SSE), donc les connexions peuvent rester ouvertes.
     protocol_version = "HTTP/1.1"
+    # Une connexion gardée ouverte et silencieuse (tablette en veille, Wi-Fi
+    # coupé) rendait sa place pour toujours : au bout de 64, plus personne ne
+    # pouvait se connecter (503). Le flux /events écrit un ping toutes les
+    # 20 s, il reste donc largement sous ce délai.
+    timeout = 30
 
     def log_message(self, fmt, *args):  # silence
         pass
@@ -5123,7 +5229,7 @@ class Handler(BaseHTTPRequestHandler):
             except (ValueError, json.JSONDecodeError) as exc:
                 self._json(400, {"ok": False, "erreur": str(exc)})
                 return
-            if os.environ.get("PANNEAU_CODE"):
+            if code_environ():
                 self._json(400, {
                     "ok": False,
                     "erreur": "Le code est géré par la variable PANNEAU_CODE.",
@@ -5272,15 +5378,16 @@ def main(argv=None) -> int:
     # une instance de test sans --token-file ne doit pas toucher ~/ha.token.
     TOKEN_CHEMIN = token_path if args.token_file else None
     config = lire_config(CONFIG_CHEMIN)
-    code_env = os.environ.get("PANNEAU_CODE", "").strip()
+    SECRET = secret_sessions(CONFIG_CHEMIN)
+    code_env = code_environ()
     if code_env:
         if not acces.code_acceptable(code_env):
             raise SystemExit("PANNEAU_CODE invalide : 4 caractères minimum, sans espace.")
-        CODE_HASH = acces.hacher(code_env)
+        # Sel stable : les sessions survivent au redémarrage.
+        CODE_HASH = acces.hacher_stable(code_env, SECRET)
     else:
         CODE_HASH = str(config.get("code") or "")
     definir_fuseau(str(config.get("fuseau") or os.environ.get("TZ") or ""))
-    SECRET = secret_sessions(CONFIG_CHEMIN)
     _charger_revoques()
 
     url = (args.url or os.environ.get("HA_URL", "") or str(config.get("url") or "")).strip().rstrip("/")

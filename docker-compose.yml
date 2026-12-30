@@ -22,6 +22,8 @@ services:
       TZ: ${TZ:-Europe/Paris}
       # Domaines supplémentaires autorisés (reverse proxy), séparés par des virgules
       JWDB_HOSTS: ${JWDB_HOSTS:-}
+      # Reverse proxy : 1 pour croire X-Forwarded-For, vide sinon.
+      JWDB_PROXY: ${JWDB_PROXY:-}
     volumes:
       - ./data:/data
     extra_hosts:
@@ -30,8 +32,9 @@ services:
     security_opt:
       - no-new-privileges:true
     # Aucun privilège Linux : le panneau n'ouvre pas de port réservé, ne change
-    # pas de propriétaire et ne monte rien. Une faille dans l'appli ne donne
-    # donc rien de plus que lire des pages.
+    # pas de propriétaire et ne monte rien. Ces restrictions limitent ce qu'une
+    # faille peut faire sur l'hôte, mais le conteneur garde accès à /data et
+    # donc au jeton Home Assistant : une faille permet de commander la maison.
     cap_drop:
       - ALL
     read_only: true

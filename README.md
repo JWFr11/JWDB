@@ -12,9 +12,12 @@
 Panneau Home Assistant distribuable : il découvre l'installation, propose les cartes
 réellement possibles, et se règle à la souris. Un seul fichier de profil décrit la maison.
 
-- **4 pages de base** : Dashboard (grille 20 × 20), Énergie, Agenda, Caméras ;
-  pages personnalisées possibles (nom, ordre, ajout, suppression) ; les onglets de pages
-  du bandeau ont tous la largeur du plus grand.
+- **Pages** : Dashboard (grille 20 × 20, toujours présent), Énergie, Agenda, Finance et Caméras ;
+  pages personnalisées possibles ; toutes peuvent être supprimées sauf Dashboard (nom, ordre,
+  ajout, suppression) ; les onglets de pages du bandeau ont tous la largeur du plus grand.
+- **Caméras** : une caméra `camera.*` détectée dans Home Assistant (même ajoutée après
+  l'installation) se pose seule sur la page Caméras ; une caméra retirée à la main n'est pas
+  remise. Sans caméra dans HA, la page le dit et peut être supprimée.
 - **Temps réel** : une connexion WebSocket vers HA, poussée SSE vers les écrans (2 s).
 - **Aucun CDN** : toutes les polices sont servies par le panneau (polices système,
   Zen Maru Gothic, Shippori Mincho, M PLUS Rounded 1c, Zen Kaku Gothic New, Kiwi Maru,
@@ -24,7 +27,9 @@ réellement possibles, et se règle à la souris. Un seul fichier de profil déc
   dans **Réglages → Mise en page → Connexion**.
 - **Code d'accès obligatoire à l'installation** : haché avec un sel (PBKDF2) dans `config.json`, cookie HttpOnly, cinq essais par minute.
 - **Plan multi-niveaux** : RDC, étages et cave, avec une pastille de sélection à gauche du plan ;
-  les lampes du plan sont cliquables (cercle de 36 px de diamètre, cible tactile de 80 px). Le bouton
+  une pièce se redimensionne par ses bords, et tirer un coin vers l'intérieur coupe l'angle
+  (« Remettre les angles droits » revient au rectangle) ; les lampes du plan sont cliquables
+  (cercle de 36 px de diamètre, cible tactile de 80 px). Le bouton
   « Générer depuis les pièces Home Assistant » reprend les étages et areas de HA, même sans
   capteur ; un filtre aide à retrouver une lampe ou une prise (`switch`) dans l’éditeur.
 - **Apparence** : thème enregistré (thèmes préinstallés ou personnels), fond d'écran du thème,
@@ -46,7 +51,8 @@ réellement possibles, et se règle à la souris. Un seul fichier de profil déc
   préinstallés sont préchargés dans le dossier géré.
 - **Cartes** : Accueil, La maison parle, Plan de la maison, Énergie, Courbe 24 h,
   Bilan (les valeurs de la journée et les repères en colonnes), Agenda, Calendrier,
-  École - horaires, Caméras,
+  École - horaires, Finance (cours et bougies des symboles suivis, lus sur l'API
+  Yahoo Finance), Caméras,
   Véhicule (charge, batterie, autonomie), Lampes (pastilles cliquables), Prises pilotables,
   Piles, Citation du jour. Chaque carte se règle dans son éditeur, ouvert par le crayon ✎
   de sa ligne dans **Réglages → Cartes** : la page reste affichée en entier à gauche (à ses
@@ -104,11 +110,13 @@ python3 panneau.py --host 0.0.0.0 --port 9142
 
 ## Le profil (schema 5)
 
-`profil.json` décrit tout ce qui est réglable : `maison`, `theme`, `pages` (grille 20 × 20),
+`profil.json` décrit tout ce qui est réglable : `maison`, `theme`, `pages` (grille 20 × 20 ;
+`pages_supprimees` garde la trace des pages retirées pour qu'elles ne reviennent pas),
 `noms_pages`, `ordre_pages`, `plan` (étages et pièces sur un canevas 1600 × 900 ; `pieces`
-reste le RDC des profils existants ; `etages` peut venir des étages HA), `cartes` (options des
-cartes), `agenda.masquer`, `enfants` (prénom → calendrier d'école), `energie` (tarifs, heures
-creuses, `abonnement_jour` = abonnement annuel ÷ 365), `ecran`.
+reste le RDC des profils existants ; `etages` peut venir des étages HA ; une pièce peut porter
+des `angles` coupés), `cartes` (options des cartes), `cameras_ignorees` (caméras retirées à
+la main de la page Caméras), `agenda.masquer`, `enfants` (prénom → calendrier d'école),
+`energie` (tarifs, heures creuses, `abonnement_jour` = abonnement annuel ÷ 365), `ecran`.
 
 Le thème contient `accent`, `fond`, `fond_couleur`, `fond_alpha`, `carte_couleur`, `image`
 (version de `fond.jpg`), `fond_theme` (fond d'écran du thème, `false` = fond uni), `police`,
@@ -192,7 +200,8 @@ l'auteur s'élargit si le nom ne tient pas. Une phrase trop longue est réduite 
   mural. Pour un réseau avec des objets IoT, mets un code : **Réglages → Mise en page → bas du
   volet → Code d'accès** (ou le champ « Code d'accès » de l'assistant au premier démarrage).
   « Se déconnecter » est à côté de « Retirer le code ».
-- Le code est stocké haché (PBKDF2, 200 000 itérations, sel aléatoire), jamais en clair.
+- Le code est stocké haché (PBKDF2, 200 000 itérations), jamais en clair ; le sel est
+  aléatoire dans `config.json`, ou dérivé du secret quand le code vient de `PANNEAU_CODE`.
 - Cookie `HttpOnly`, `SameSite=Lax`, 30 jours, et `Secure` quand la requête arrive par HTTPS
   (reverse proxy). Chaque session porte un identifiant signé : « Se déconnecter » la révoque
   côté serveur, et cette révocation survit à un redémarrage. Changer le code invalide toutes
@@ -206,7 +215,10 @@ l'auteur s'élargit si le nom ne tient pas. Une phrase trop longue est réduite 
   (`/photo-vehicule`, photo du cadre photo). Les autres réponses JSON et images n'en portent pas.
 - Hôtes autorisés : IP, noms courts, `.local`, `.lan`, `.home`, `.ts.net` ; un domaine
   personnalisé s'ajoute avec `JWDB_HOSTS=mon.domaine.fr`.
-- Ne pas exposer le panneau sur Internet sans un reverse proxy avec HTTPS.
+- Ne pas exposer le panneau sur Internet sans un reverse proxy avec HTTPS. Derrière un proxy,
+  ajouter aussi `JWDB_PROXY=1` pour que les essais de code soient comptés par adresse réelle.
+- Après 10 essais en 10 minutes, une adresse est bloquée 10 minutes ; 5 essais par minute
+  au plus, et 30 par minute tous appareils confondus.
 
 ## Mise à jour
 
@@ -219,8 +231,10 @@ succès, le panneau se recharge de lui-même ; le profil et les photos ne sont p
 Sur une installation Docker faite par `install.sh`, le bouton tire le dépôt puis reconstruit
 l'image (service `jwdb-maj.service` de l'hôte) ; sur une installation déjà en place, relancer
 `sudo bash /opt/jwdb/install.sh` réécrit ce service. Sans ce service, le panneau remplace
-lui-même le code dans le volume (`data/app`) et redémarre, sans reconstruire l'image. Dans les
-deux cas la mise à jour exige un clic : le panneau signale les nouveautés, il ne les installe pas seul.
+lui-même le code dans le volume (`data/app`) et redémarre, sans reconstruire l'image ; ce code
+porte sa date d'installation, l'image la sienne : au démarrage, le plus récent des deux est
+celui qui tourne, donc une image reconstruite ensuite reprend la main. Dans les deux cas la
+mise à jour exige un clic : le panneau signale les nouveautés, il ne les installe pas seul.
 
 ## Développement
 

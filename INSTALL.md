@@ -131,9 +131,10 @@ sur **Mise en page**, en haut :
   affiché), calendriers et horaires d'école de l'Agenda, lignes personnalisées, sources de
   « La maison parle », seuils et photo du Véhicule, pastilles des piles, etc. Le **Plan**
   reste modifié en plein écran par le bouton « Modifier le plan » affiché sur sa carte
-  pendant la modification (glisser une pièce, poignée pour redimensionner, liste pour
-  choisir le thermomètre, l'humidité et les lampes ; « Générer depuis les pièces Home
-  Assistant » construit la grille depuis tes pièces HA).
+  pendant la modification (glisser une pièce, poignée pour redimensionner, tirer un coin vers
+  l'intérieur pour couper l'angle, liste pour choisir le thermomètre, l'humidité et les
+  lampes ; « Générer depuis les pièces Home Assistant » construit la grille depuis tes pièces
+  HA).
 
 **Enregistrer** persiste dans `data/profil.json`.
 
@@ -154,13 +155,13 @@ bloc à copier seul, jamais l'un avec l'autre.
 **Installation par le script** (cas courant, dossier `/opt/jwdb`) :
 
 ```bash
-cd /opt/jwdb && git pull && docker compose up -d --build
+cd /opt/jwdb && git pull && docker compose up -d --build && git rev-parse --short HEAD > data/commit && chown 1000:1000 data/commit
 ```
 
 **Installation par un clone fait à la main** dans le dossier personnel :
 
 ```bash
-cd ~/JWDB && git pull && docker compose up -d --build
+cd ~/JWDB && git pull && docker compose up -d --build && git rev-parse --short HEAD > data/commit && chown 1000:1000 data/commit
 ```
 
 Pour retrouver le dossier d'une installation : `docker compose ls` affiche le
@@ -204,7 +205,8 @@ sudo systemctl enable --now panneau`.
 
 Le panneau demande un **code d'accès dès l'installation** : il commande la maison
 (lampes, prises) et donne accès aux caméras. Cinq essais par minute sont acceptés,
-puis l'adresse est bloquée dix minutes après dix échecs.
+puis l'adresse est bloquée dix minutes après dix essais.
 
 Le port 9142 est publié sur toutes les interfaces de la machine. Ne l'expose pas sur
-Internet sans un reverse proxy avec HTTPS et authentification.
+Internet sans un reverse proxy avec HTTPS et authentification. Derrière un proxy, ajoute
+`JWDB_PROXY=1` pour que les essais de code soient comptés par l'adresse réelle du client.

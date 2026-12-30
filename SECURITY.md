@@ -22,13 +22,15 @@ le fichier concerné. Une réponse arrive sous quelques jours.
 - Le **jeton Home Assistant** est écrit dans `config.json` (droits `600`) à
   côté du profil, et n'est jamais renvoyé au navigateur. Les images de caméra
   passent par le serveur (`/api/camera/…`), le jeton reste côté serveur.
-- Le **code d'accès** est stocké **haché** (PBKDF2 + sel) dans `config.json` ;
-  la session est un cookie HMAC `HttpOnly`.
-- Rien n'est envoyé ailleurs qu'à l'adresse Home Assistant configurée, à une
-  exception près : toutes les 30 minutes, le panneau interroge l'API GitHub du
+- Le **code d'accès** est stocké **haché** (PBKDF2 + sel) dans `config.json` ; fourni par
+  `PANNEAU_CODE`, il n'y est pas écrit et le sel est dérivé du secret. La session est un
+  cookie HMAC `HttpOnly`.
+- Rien n'est envoyé ailleurs qu'à l'adresse Home Assistant configurée, aux
+  exceptions près : toutes les 30 minutes, le panneau interroge l'API GitHub du
   dépôt (dernière étiquette, dernier commit) pour savoir si une mise à jour
-  existe. Aucune donnée de la maison n'y passe. Aucun CDN, aucune police
-  distante, aucune statistique.
+  existe ; la carte Bourse interroge l'API Yahoo Finance, et seuls les symboles
+  suivis (par exemple `AI.PA`) partent dans la requête. Aucune donnée de la
+  maison n'y passe. Aucun CDN, aucune police distante, aucune statistique.
 
 ## Réglages recommandés
 
@@ -38,11 +40,14 @@ le fichier concerné. Une réponse arrive sous quelques jours.
 2. **Ne publie jamais le port 9142 sur Internet.** Pour un accès à distance,
    passe par un reverse proxy avec TLS et authentification, et renseigne
    `JWDB_HOSTS` avec le nom de domaine utilisé (le serveur refuse les autres
-   en-têtes `Host`).
+   en-têtes `Host`). Pense aussi à `JWDB_PROXY=1` : sans lui, l'en-tête
+   `X-Forwarded-For` n'est pas cru et tous les essais de code comptent pour
+   l'adresse du proxy.
 3. Le conteneur tourne **sans privilèges** : `cap_drop: ALL`,
    `no-new-privileges`, système de fichiers en lecture seule (`read_only`) avec
-   `/tmp` en mémoire, et l'application abandonne root pour `PUID:PGID`. Le
-   volume `./data` reste le seul endroit inscriptible.
+   `/tmp` en mémoire, et l'image tourne directement avec l'utilisateur
+   `PUID:PGID` sans jamais passer par root. Le volume `./data` reste le seul
+   endroit inscriptible.
 4. `./data` contient le jeton et le profil : sauvegarde-le, ne le publie pas,
    et garde-le en `600`.
 
